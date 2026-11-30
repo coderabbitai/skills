@@ -5,7 +5,7 @@ helping developers trust AI written code.
 
 This source candidate targets OpenCode V2. It combines an HTTP skill catalog
 served from this repository with CodeRabbit's hosted MCP connection. The catalog
-contains the existing five portable skills and their supporting files.
+contains the four portable skills and their supporting files.
 
 **Availability:** the examples below point to `main`. The HTTP catalog becomes
 available there after the source change is merged. No OpenCode marketplace

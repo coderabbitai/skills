@@ -76,7 +76,7 @@ Installation options for the skills installer:
 
 #### OpenCode V2 skills and MCP
 
-The [OpenCode source candidate](docs/opencode.md) loads the five shared skills
+The [OpenCode source candidate](docs/opencode.md) loads the four shared skills
 directly from this repository's HTTP catalog and connects the hosted MCP through
 OpenCode's native OAuth. Choose the US or EU configuration in that guide.
 The `main` catalog URL becomes available after the source change is merged;
