@@ -21,6 +21,7 @@ This file is the repository's operating inventory for where CodeRabbit skills an
 | Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.2.2` manifest references the shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
 | VS Code / Cursor / Windsurf IDE extension | Live, separate distribution | CodeRabbit IDE extension docs | Complements skills; not a replacement for `SKILL.md` installs. |
 | GitHub Marketplace app (PR reviews) | Live, separate product channel | CodeRabbit GitHub Marketplace listing | Product distribution, not a skills install path. |
+| Junie CLI custom marketplace | Source catalog candidate; installation unqualified | `.claude-plugin/marketplace.json`, canonical root Claude plugin, [Junie source guide](docs/junie-marketplace.md) | Junie documents Claude-format marketplace imports. This index references existing source without copied skills or new endpoints. Built-in JetBrains catalog placement, granted-scope parity and MCP Apps rendering are not established. |
 
 ## CodeRabbit Secure availability
 

@@ -1,0 +1,14 @@
+{
+  "name": "coderabbit",
+  "owner": {
+    "name": "CodeRabbit",
+    "email": "support@coderabbit.ai"
+  },
+  "plugins": [
+    {
+      "name": "coderabbit",
+      "source": "./",
+      "description": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code."
+    }
+  ]
+}
