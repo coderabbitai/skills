@@ -20,7 +20,9 @@ CodeRabbit user. GitHub sign-in links it already; Enterprise SSO users may
 need to link it in CodeRabbit or ask an administrator. See
 [MCP availability](https://docs.coderabbit.ai/api/mcp#availability).
 
-Choose the endpoint for your organization:
+Use one CodeRabbit connection. Keep the server name `coderabbit` (or the
+display name `CodeRabbit`) for either region; the endpoint is the regional
+choice, not a second connector. Choose the endpoint for your organization:
 
 | Region | URL |
 | --- | --- |
@@ -68,7 +70,7 @@ amp mcp remote --personal add CodeRabbit https://mcp.coderabbit.ai/ --auth oauth
 amp mcp remote --personal login CodeRabbit
 ```
 
-For EU, use `CodeRabbit-EU` and `https://mcp.eu.coderabbit.ai/` instead. Do not
+For EU, keep the name `CodeRabbit` and use `https://mcp.eu.coderabbit.ai/`. Do not
 choose a workspace scope unless you intend to create a shared configuration.
 Amp may reject providers it marks unsupported. Check the requested scopes
 before approving sign-in; a successful connection alone does not establish
@@ -122,7 +124,7 @@ Add the hosted server:
 copilot mcp add --transport http coderabbit https://mcp.coderabbit.ai/
 ```
 
-For EU, use `coderabbit-eu` and `https://mcp.eu.coderabbit.ai/`. Alternatively,
+For EU, keep the name `coderabbit` and use `https://mcp.eu.coderabbit.ai/`. Alternatively,
 merge the supplied [US](../packaging/hosted-clients/copilot.us.json) or
 [EU](../packaging/hosted-clients/copilot.eu.json) snippet into
 `~/.copilot/mcp-config.json`. Preserve existing servers. Complete sign-in in
@@ -178,25 +180,22 @@ Sources: [Custom Agents](https://help.emergent.sh/custom-agents),
 
 ## LM Studio
 
-Copy the URI for your region into your browser's address bar with LM Studio
-installed, then approve opening LM Studio. GitHub strips this custom protocol
-from Markdown link targets, so the installation URIs are provided as text.
+Copy the default installation URI into your browser's address bar with LM
+Studio installed, then approve opening LM Studio. GitHub strips this custom
+protocol from Markdown link targets, so the URI is provided as text.
 
-US:
+Add CodeRabbit (default endpoint):
 
 ```text
 lmstudio://add_mcp?name=coderabbit&config=eyJ1cmwiOiJodHRwczovL21jcC5jb2RlcmFiYml0LmFpLyJ9
 ```
 
-EU:
-
-```text
-lmstudio://add_mcp?name=coderabbit-eu&config=eyJ1cmwiOiJodHRwczovL21jcC5ldS5jb2RlcmFiYml0LmFpLyJ9
-```
+For an EU organization, use the EU JSON snippet below before signing in. Keep
+the entry named `coderabbit`; only its URL changes.
 
 Alternatively, merge the [US](../packaging/hosted-clients/lmstudio.us.json)
 or [EU](../packaging/hosted-clients/lmstudio.eu.json) snippet through
-**Program > Install > Edit mcp.json**. Each URI contains only the server URL.
+**Program > Install > Edit mcp.json**. The URI contains only the server URL.
 
 Adding the entry is separate from authentication. CodeRabbit requires native
 OAuth with PKCE and the permissions for your workflow. If your LM Studio

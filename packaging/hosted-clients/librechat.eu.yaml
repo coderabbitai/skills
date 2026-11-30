@@ -1,6 +1,6 @@
 # Merge into librechat.yaml; preserve existing servers.
 mcpServers:
-  coderabbit-eu:
+  coderabbit:
     type: streamable-http
     url: https://mcp.eu.coderabbit.ai/
     startup: false

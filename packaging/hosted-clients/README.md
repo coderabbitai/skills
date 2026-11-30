@@ -1,8 +1,9 @@
 # Hosted MCP client configuration
 
 Choose one region and merge the corresponding snippet into your host's existing
-configuration; do not overwrite other servers. Follow the
-[client guide](../../docs/hosted-mcp-clients.md) for file locations,
+configuration; do not overwrite other servers. Both regional snippets use the
+same `coderabbit` entry. Choose one endpoint, rather than adding both snippets.
+Follow the [client guide](../../docs/hosted-mcp-clients.md) for file locations,
 authentication, scope limitations, and availability.
 
 The files contain public endpoint configuration only. They do not include

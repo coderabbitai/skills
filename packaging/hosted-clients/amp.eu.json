@@ -1,6 +1,6 @@
 {
   "amp.mcpServers": {
-    "coderabbit-eu": {
+    "coderabbit": {
       "url": "https://mcp.eu.coderabbit.ai/"
     }
   }
