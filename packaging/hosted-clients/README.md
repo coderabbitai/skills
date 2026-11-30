@@ -1,8 +1,7 @@
 # Hosted MCP client configuration
 
-Choose one region and merge the corresponding snippet into your host's existing
-configuration; do not overwrite other servers. Both regional snippets use the
-same `coderabbit` entry. Choose one endpoint, rather than adding both snippets.
+Merge the snippet for your host into its existing configuration; preserve other
+servers. Each host has one `coderabbit` entry at `https://mcp.coderabbit.ai/`.
 Follow the [client guide](../../docs/hosted-mcp-clients.md) for file locations,
 authentication, scope limitations, and availability.
 

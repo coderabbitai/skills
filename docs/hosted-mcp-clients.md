@@ -20,14 +20,8 @@ CodeRabbit user. GitHub sign-in links it already; Enterprise SSO users may
 need to link it in CodeRabbit or ask an administrator. See
 [MCP availability](https://docs.coderabbit.ai/api/mcp#availability).
 
-Use one CodeRabbit connection. Keep the server name `coderabbit` (or the
-display name `CodeRabbit`) for either region; the endpoint is the regional
-choice, not a second connector. Choose the endpoint for your organization:
-
-| Region | URL |
-| --- | --- |
-| US | `https://mcp.coderabbit.ai/` |
-| EU | `https://mcp.eu.coderabbit.ai/` |
+Add one server named `coderabbit` (display name `CodeRabbit`) using
+`https://mcp.coderabbit.ai/`.
 
 The server uses Streamable HTTP and browser OAuth with PKCE. It does not accept
 a CodeRabbit REST API key as an alternative to OAuth. Each connection is for
@@ -70,14 +64,13 @@ amp mcp remote --personal add CodeRabbit https://mcp.coderabbit.ai/ --auth oauth
 amp mcp remote --personal login CodeRabbit
 ```
 
-For EU, keep the name `CodeRabbit` and use `https://mcp.eu.coderabbit.ai/`. Do not
-choose a workspace scope unless you intend to create a shared configuration.
+Choose a workspace scope only if you intend to create a shared configuration.
 Amp may reject providers it marks unsupported. Check the requested scopes
 before approving sign-in; a successful connection alone does not establish
 review-tool access.
 
-Alternatively, merge the supplied [US settings](../packaging/hosted-clients/amp.us.json)
-or [EU settings](../packaging/hosted-clients/amp.eu.json) into your local Amp
+Alternatively, merge the supplied [settings](../packaging/hosted-clients/amp.json)
+into your local Amp
 configuration. Local settings and Amp-hosted remote definitions are distinct
 installation paths; choose one.
 
@@ -87,10 +80,8 @@ Sources: [Amp skills](https://ampcode.com/docs/customize/skills),
 ## Augment Code
 
 In the Augment extension, open **Settings**, then **MCP > + Add remote MCP**.
-Choose **HTTP**, name the server `CodeRabbit`, and enter the endpoint for your
-region. Use **Authenticate** when Augment requests OAuth. You can also use
-**Import from JSON** with the supplied [US](../packaging/hosted-clients/augment.us.json)
-or [EU](../packaging/hosted-clients/augment.eu.json) configuration.
+Choose **HTTP**, name the server `CodeRabbit`, and enter `https://mcp.coderabbit.ai/`. Use **Authenticate** when Augment requests OAuth. You can also use
+**Import from JSON** with the supplied [configuration](../packaging/hosted-clients/augment.json).
 
 In Cosmos, custom MCP configurations are managed in **Settings > Connectors**.
 Adding a personal connection does not add CodeRabbit to Augment's public
@@ -104,8 +95,7 @@ Sources: [extension setup](https://docs.augmentcode.com/setup-augment/mcp),
 ## Warp
 
 In Warp, open **Settings > Agents > MCP servers**, choose **+ Add**, and paste
-the [US configuration](../packaging/hosted-clients/warp.us.json) or
-[EU configuration](../packaging/hosted-clients/warp.eu.json). Start the server
+the [configuration](../packaging/hosted-clients/warp.json). Start the server
 and complete Warp's OAuth flow. Check the requested permissions as described
 above.
 
@@ -124,9 +114,7 @@ Add the hosted server:
 copilot mcp add --transport http coderabbit https://mcp.coderabbit.ai/
 ```
 
-For EU, keep the name `coderabbit` and use `https://mcp.eu.coderabbit.ai/`. Alternatively,
-merge the supplied [US](../packaging/hosted-clients/copilot.us.json) or
-[EU](../packaging/hosted-clients/copilot.eu.json) snippet into
+Alternatively, merge the supplied [configuration](../packaging/hosted-clients/copilot.json) into
 `~/.copilot/mcp-config.json`. Preserve existing servers. Complete sign-in in
 Copilot's MCP interface when prompted. The `tools` allowlist and OAuth scopes
 are separate: `tools: ["*"]` does not grant permissions or approve tool calls.
@@ -147,8 +135,7 @@ Sources: [CLI MCP setup](https://docs.github.com/en/copilot/how-tos/copilot-cli/
 ## LibreChat
 
 A LibreChat deployment operator can merge the
-[US configuration](../packaging/hosted-clients/librechat.us.yaml) or
-[EU configuration](../packaging/hosted-clients/librechat.eu.yaml) into
+[configuration](../packaging/hosted-clients/librechat.yaml) into
 `librechat.yaml`, then restart the deployment. The snippet uses native OAuth,
 dynamic client registration, explicit canonical scopes, and `startup: false`
 so authentication belongs to each user. Each user connects through LibreChat's
@@ -171,7 +158,7 @@ and accepts an endpoint or standard `mcpServers` JSON, but its custom-server
 authentication documentation describes bearer tokens, API keys and headers;
 it does not establish the PKCE browser OAuth flow CodeRabbit requires.
 
-The canonical endpoints and skills are available, but a direct hosted
+The canonical endpoint and skills are available, but a direct hosted
 CodeRabbit connection is pending confirmation of compatible OAuth in Emergent.
 Do not substitute a REST API key or paste an OAuth session token into chat.
 
@@ -190,11 +177,7 @@ Add CodeRabbit (default endpoint):
 lmstudio://add_mcp?name=coderabbit&config=eyJ1cmwiOiJodHRwczovL21jcC5jb2RlcmFiYml0LmFpLyJ9
 ```
 
-For an EU organization, use the EU JSON snippet below before signing in. Keep
-the entry named `coderabbit`; only its URL changes.
-
-Alternatively, merge the [US](../packaging/hosted-clients/lmstudio.us.json)
-or [EU](../packaging/hosted-clients/lmstudio.eu.json) snippet through
+Alternatively, merge the [configuration](../packaging/hosted-clients/lmstudio.json) through
 **Program > Install > Edit mcp.json**. The URI contains only the server URL.
 
 Adding the entry is separate from authentication. CodeRabbit requires native
