@@ -30,15 +30,20 @@ marketplace packages.
 
 ## Hosted MCP and local reviews
 
+Choose the connection for your organization's region before authorizing.
 The existing Claude manifest declares the US endpoint
-`https://mcp.coderabbit.ai/` and its explicit OAuth scopes. Complete Junie's
-browser-based authorization in the host, choose the intended CodeRabbit
-organization, and inspect the permissions actually granted. The manifest's
-requested scopes do not prove that Junie imports or grants them unchanged.
+`https://mcp.coderabbit.ai/` and its explicit OAuth scopes. For a US
+organization, complete Junie's browser-based authorization for that
+connection and select the intended CodeRabbit organization.
 
-For an EU organization, use Junie's manual hosted-server setup with
-`https://mcp.eu.coderabbit.ai/` and follow the regional guidance in the
+For an EU organization, skip the declared US connection. Use Junie's manual
+hosted-server setup with `https://mcp.eu.coderabbit.ai/`, authorize that EU
+connection, and follow the regional guidance in the
 [MCP connection guide](mcp.md). Never copy tokens between hosts or regions.
+
+Inspect the permissions actually granted for the selected connection. The
+manifest's requested scopes do not prove that Junie imports or grants them
+unchanged.
 
 Local uncommitted-code reviews use the separate CodeRabbit CLI and its own
 authentication, as described by the canonical `code-review` and
