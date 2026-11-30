@@ -20,8 +20,15 @@ CodeRabbit user. GitHub sign-in links it already; Enterprise SSO users may
 need to link it in CodeRabbit or ask an administrator. See
 [MCP availability](https://docs.coderabbit.ai/api/mcp#availability).
 
-Add one server named `coderabbit` (display name `CodeRabbit`) using
-`https://mcp.coderabbit.ai/`.
+**These recipes, configuration snippets, and the LM Studio installation URI
+target CodeRabbit's US region only.** Add one server named `coderabbit`
+(display name `CodeRabbit`) using `https://mcp.coderabbit.ai/`.
+
+If you sign in at `app.eu.coderabbit.ai`, do not use these US recipes or the
+installation URI unchanged. Follow the official
+[regional connection guidance](https://docs.coderabbit.ai/api/mcp#availability)
+for your organization instead. The connection name remains `coderabbit`;
+this guide does not provide a separate EU configuration set.
 
 The server uses Streamable HTTP and browser OAuth with PKCE. It does not accept
 a CodeRabbit REST API key as an alternative to OAuth. Each connection is for
@@ -171,7 +178,7 @@ Copy the default installation URI into your browser's address bar with LM
 Studio installed, then approve opening LM Studio. GitHub strips this custom
 protocol from Markdown link targets, so the URI is provided as text.
 
-Add CodeRabbit (default endpoint):
+Add CodeRabbit (US endpoint only):
 
 ```text
 lmstudio://add_mcp?name=coderabbit&config=eyJ1cmwiOiJodHRwczovL21jcC5jb2RlcmFiYml0LmFpLyJ9
