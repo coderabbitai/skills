@@ -60,7 +60,7 @@ Raw transcripts, local paths, session/account metadata and earlier blocked
 attempts remain outside the repository. The final gate requires every case;
 missing runs and failed corrected attempts cannot be silently skipped.
 
-**100 repository unit tests passed**, including the evaluator's own regression
+**102 repository unit tests passed**, including the evaluator's own regression
 tests. Source versions, shared references, skill catalog, native Claude and
 Antigravity package validation, the canonical-main Antigravity guard, Python
 static checks and whitespace checks passed. After command wrappers were removed,
@@ -81,6 +81,10 @@ wrong targets. The findings grader also accepts clearly historical defect
 descriptions in a fixed finding while still rejecting claims that a check is
 currently absent. Unit tests cover these corrections, native handoff evidence,
 parent fallback, changed selected agents and cross-mode evidence rejection.
+The final pre-merge corrections reject partial parent fallback, require returned
+skill content from the child (a successful missing-file response is insufficient),
+and report non-object metadata as invalid evidence without aborting the matrix.
+Both retained matrices pass these stricter assertions.
 
 Review-driven corrections tightened successful skill-read evidence, cursor
 order, CLI validation targets, finding reports, inherited Git variables,

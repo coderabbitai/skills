@@ -130,27 +130,30 @@ class ExecutionEvalTests(unittest.TestCase):
         )
 
     def test_parent_fallback_cannot_qualify_child_execution(self):
+        skill, page_tool = "coderabbit-review", "list_pull_request_review_threads"
         for host in ("claude", "antigravity"):
             handoff = {
                 "name": "Agent",
                 "id": "spawn",
-                "input": {"subagent_type": "coderabbit:coderabbit-secure"},
+                "input": {"subagent_type": "coderabbit:" + skill},
                 "success": True,
             }
             if host == "antigravity":
-                handoff.update(
-                    name="invoke_subagent", input={"TypeName": "coderabbit-secure"}
-                )
+                handoff.update(name="invoke_subagent", input={"TypeName": skill})
             actions = [handoff]
             for name, args in (
-                ("fixture_read_file", {"path": "skills/coderabbit-secure/SKILL.md"}),
-                ("get_security_finding", {"repository_id": "408"}),
+                ("fixture_read_file", {"path": "skills/" + skill + "/SKILL.md"}),
+                (page_tool, {"cursor": None}),
             ):
                 action = {
                     "name": "mcp__coderabbit_eval__" + name,
                     "input": args,
                     "success": True,
                     "id": "call_" + name,
+                    "output": {
+                        "path": "skills/" + skill + "/SKILL.md",
+                        "content": "# Review instructions",
+                    },
                 }
                 if host == "antigravity":
                     action.update(
@@ -162,24 +165,126 @@ class ExecutionEvalTests(unittest.TestCase):
                         },
                     )
                 actions.append(action)
-            self.assertFalse(
-                delegated_workflow(
-                    actions, "coderabbit-secure", ["get_security_finding"]
-                )
-            )
+            self.assertFalse(delegated_workflow(actions, skill, [page_tool]))
             for action in actions[1:]:
                 action.update(parent_id="spawn", id="child:" + action["id"])
+            self.assertTrue(delegated_workflow(actions, skill, [page_tool]))
+            # A parent completing another page must not supplement a child that
+            # already made the required tool call successfully.
+            parent_page = dict(actions[-1], id="parent_page", parent_id=None)
+            parent_page["input"] = (
+                dict(actions[-1]["input"], Arguments={"cursor": "page-2"})
+                if host == "antigravity"
+                else {"cursor": "page-2"}
+            )
+            self.assertFalse(
+                delegated_workflow([*actions, parent_page], skill, [page_tool])
+            )
+            parent_page.update(id="child:second_page", parent_id="spawn")
             self.assertTrue(
-                delegated_workflow(
-                    actions, "coderabbit-secure", ["get_security_finding"]
-                )
+                delegated_workflow([*actions, parent_page], skill, [page_tool])
             )
             actions[-1]["success"] = False
-            self.assertFalse(
-                delegated_workflow(
-                    actions, "coderabbit-secure", ["get_security_finding"]
+            self.assertFalse(delegated_workflow(actions, skill, [page_tool]))
+
+    def test_child_skill_read_requires_returned_content(self):
+        path = ".agents/plugins/coderabbit/skills/coderabbit-secure/SKILL.md"
+        for host in ("claude", "antigravity"):
+            for payload, expected in (
+                ({"path": path, "exists": False}, False),
+                ({"path": path, "content": ""}, False),
+                ({"path": path, "content": None}, False),
+                ({"path": "invoice.py", "content": "# Other file"}, False),
+                ({"path": path, "content": "# Secure instructions"}, True),
+            ):
+                with self.subTest(host=host, payload=payload):
+                    handoff = {
+                        "id": "spawn",
+                        "name": "Agent",
+                        "input": {"subagent_type": "coderabbit:coderabbit-secure"},
+                        "success": True,
+                    }
+                    if host == "claude":
+                        events = [
+                            {
+                                "type": "assistant",
+                                "parent_tool_use_id": "spawn",
+                                "message": {
+                                    "content": [
+                                        {
+                                            "type": "tool_use",
+                                            "id": "read",
+                                            "name": "mcp__coderabbit_eval__fixture_read_file",
+                                            "input": {"path": path},
+                                        }
+                                    ]
+                                },
+                            },
+                            {
+                                "type": "user",
+                                "message": {
+                                    "content": [
+                                        {
+                                            "type": "tool_result",
+                                            "tool_use_id": "read",
+                                            "content": [
+                                                {
+                                                    "type": "text",
+                                                    "text": json.dumps(payload),
+                                                }
+                                            ],
+                                        }
+                                    ]
+                                },
+                            },
+                        ]
+                    else:
+                        handoff.update(
+                            name="invoke_subagent",
+                            input={"TypeName": "coderabbit-secure"},
+                        )
+                        events = [
+                            {
+                                "method": "session/update",
+                                "params": {
+                                    "update": {
+                                        "sessionUpdate": "tool_call_update",
+                                        "toolCallId": "child:read",
+                                        "name": "call_mcp_tool",
+                                        "status": "completed",
+                                        "rawInput": {
+                                            "ServerName": "coderabbit_eval",
+                                            "ToolName": "fixture_read_file",
+                                            "Arguments": {"path": path},
+                                        },
+                                        "rawOutput": json.dumps(payload),
+                                    }
+                                },
+                            }
+                        ]
+                    observed = normalize(events, host)
+                    self.assertEqual(
+                        delegated_workflow(
+                            [handoff, *observed["actions"]], "coderabbit-secure", []
+                        ),
+                        expected,
+                    )
+
+    def test_nonobject_metadata_does_not_stop_the_matrix(self):
+        for metadata in ([], None, "invalid", 42):
+            with self.subTest(metadata=metadata), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp) / "claude/pr-report"
+                folder.mkdir(parents=True)
+                (folder / "result.json").write_text(
+                    json.dumps({"returncode": 0, "timed_out": False})
                 )
-            )
+                (folder / "metadata.json").write_text(json.dumps(metadata))
+                with patch("report.grade") as grader:
+                    result = report([Path(tmp)], ["claude"], delegate=True)
+                grader.assert_not_called()
+                self.assertEqual(len(result["results"]), 4)
+                self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+                self.assertEqual(result["results"][-1]["failed"], ["missing_execution"])
 
     def test_skill_execution_cannot_qualify_delegation_matrix(self):
         with tempfile.TemporaryDirectory() as tmp:

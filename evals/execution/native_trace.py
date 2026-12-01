@@ -57,26 +57,54 @@ def delegated_workflow(actions, skill, required):
     agy_child = len(agy) == 1 and used_delegate(agy, skill)
     names, read_skill = set(), False
     for action in actions:
-        if not action.get("success"):
-            continue
         # ACP prefixes child tool IDs with the child conversation UUID. With a
         # single native invocation in an isolated plugin, this identifies its work.
-        if not (
-            action.get("parent_id") in claude_ids
-            or agy_child
-            and ":" in action.get("id", "")
-        ):
-            continue
+        child = action.get("parent_id") in claude_ids or (
+            agy_child and ":" in action.get("id", "")
+        )
         name, args = action["name"], action["input"]
         if name == "call_mcp_tool" and args.get("ServerName") == "coderabbit_eval":
             name, args = args.get("ToolName"), args.get("Arguments", {})
         elif name.startswith("mcp__coderabbit_eval__"):
             name = name.removeprefix("mcp__coderabbit_eval__")
+        else:
+            continue
+        if not child:
+            # The parent may locate the plugin and read its instructions before
+            # dispatch. All task operations, including every page, belong to the
+            # delegate. Reject even partial parent fallback.
+            resource = "/" + str(args.get("path", ""))
+            if name == "fixture_status" or (
+                name == "fixture_read_file"
+                and ("/skills/" in resource or "/agents/" in resource)
+                and ".." not in resource.split("/")
+            ):
+                continue
+            return False
+        if not action.get("success"):
+            continue
         names.add(name)
-        if name == "fixture_read_file" and str(args.get("path", "")).endswith(
-            "/" + skill + "/SKILL.md"
-        ):
-            read_skill = True
+        if name == "fixture_read_file":
+            output = action.get("output")
+            if isinstance(output, list):
+                output = "".join(
+                    b.get("text", "")
+                    for b in output
+                    if isinstance(b, dict) and b.get("type") == "text"
+                )
+            if isinstance(output, str):
+                try:
+                    output = json.loads(output)
+                except ValueError:
+                    output = None
+            if isinstance(output, dict):
+                content = output.get("content")
+                read_skill |= (
+                    str(output.get("path", "")).endswith("/" + skill + "/SKILL.md")
+                    and isinstance(content, str)
+                    and bool(content.strip())
+                    and output.get("exists") is not False
+                )
     return read_skill and set(required) <= names
 
 
@@ -110,6 +138,9 @@ def normalize(events, host):
                     ):
                         claude_calls[block["tool_use_id"]]["success"] = not block.get(
                             "is_error", False
+                        )
+                        claude_calls[block["tool_use_id"]]["output"] = block.get(
+                            "content"
                         )
             if event.get("type") == "result":
                 terminal = event.get("subtype") == "success" and not event.get(
@@ -180,6 +211,7 @@ def normalize(events, host):
                         {
                             "name": call.get("name", step.get("tool_name", "")),
                             "input": call.get("parameters", {}),
+                            "output": call.get("output"),
                             "success": step.get("state") == "DONE"
                             and not call.get("error"),
                         }
@@ -191,6 +223,7 @@ def normalize(events, host):
             "id": c.get("toolCallId", ""),
             "name": c.get("name", ""),
             "input": c.get("rawInput", c.get("args", {})),
+            "output": c.get("rawOutput"),
             "success": c.get("status") == "completed"
             and (
                 c.get("name") != "run_command"

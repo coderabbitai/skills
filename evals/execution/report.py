@@ -40,6 +40,8 @@ def report(inputs, hosts, delegate=False):
                         metadata = json.loads(
                             (path.parent / "metadata.json").read_text()
                         )
+                        if not isinstance(metadata, dict):
+                            raise ValueError("metadata.json must contain a JSON object")
                         if (metadata.get("execution_mode") == "delegate") != delegate:
                             raise ValueError(
                                 "Evidence execution mode does not match the requested matrix"
