@@ -53,6 +53,7 @@ def report(inputs, hosts, delegate=False):
                             previous["timed_out"],
                         )
                 except (
+                    AttributeError,
                     OSError,
                     ValueError,
                     KeyError,

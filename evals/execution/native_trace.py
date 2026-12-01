@@ -45,28 +45,32 @@ def used_delegate(actions, skill):
 
 def delegated_workflow(actions, skill, required):
     """Require skill reads and workflow calls from the child, not a parent fallback."""
-    claude_ids = {
-        a.get("id")
-        for a in actions
-        if a["name"] == "Agent"
-        and a.get("success")
-        and a["input"].get("subagent_type") == "coderabbit:" + skill
-        and a.get("id")
-    }
+    claude = [a for a in actions if a["name"] == "Agent"]
     agy = [a for a in actions if a["name"] == "invoke_subagent"]
-    agy_child = len(agy) == 1 and used_delegate(agy, skill)
+    # These smoke cases request exactly one child. Do not combine a skill read
+    # from one child with workflow operations from another.
+    if len(claude) + len(agy) != 1 or not used_delegate(claude + agy, skill):
+        return False
+    claude_id = claude[0].get("id") if claude else None
+    if claude and not claude_id:
+        return False
+    agy_prefixes = {a["id"].split(":", 1)[0] for a in actions if ":" in a.get("id", "")}
+    if agy and len(agy_prefixes) != 1:
+        return False
     names, read_skill = set(), False
     for action in actions:
         # ACP prefixes child tool IDs with the child conversation UUID. With a
         # single native invocation in an isolated plugin, this identifies its work.
-        child = action.get("parent_id") in claude_ids or (
-            agy_child and ":" in action.get("id", "")
+        child = (claude_id is not None and action.get("parent_id") == claude_id) or (
+            bool(agy) and ":" in action.get("id", "")
         )
         name, args = action["name"], action["input"]
         if name == "call_mcp_tool" and args.get("ServerName") == "coderabbit_eval":
             name, args = args.get("ToolName"), args.get("Arguments", {})
         elif name.startswith("mcp__coderabbit_eval__"):
             name = name.removeprefix("mcp__coderabbit_eval__")
+        elif name.startswith("mcp_coderabbit_eval_"):
+            name = name.removeprefix("mcp_coderabbit_eval_")
         else:
             continue
         if not child:
@@ -109,12 +113,31 @@ def delegated_workflow(actions, skill, required):
 
 
 def normalize(events, host):
+    """Malformed records invalidate one attempt instead of aborting the matrix."""
+    try:
+        return _normalize(events, host)
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise ValueError(f"Malformed {host} trace record: {exc}") from exc
+
+
+def _normalize(events, host):
     actions, messages, models = [], [], set()
     terminal, denied = False, False
     acp_calls, acp_text = {}, ""
     claude_calls = {}
     for event in events:
+        if not isinstance(event, dict):
+            raise ValueError("Trace records must be JSON objects")
         if host == "claude":
+            if event.get("type") in ("assistant", "user"):
+                message = event.get("message")
+                if not isinstance(message, dict):
+                    raise ValueError("Claude message must be a JSON object")
+                content = message.get("content", [])
+                if not isinstance(content, list) or any(
+                    not isinstance(block, dict) for block in content
+                ):
+                    raise ValueError("Claude message content must contain objects")
             if event.get("type") == "assistant":
                 message = event.get("message", {})
                 if message.get("model"):
@@ -233,6 +256,14 @@ def normalize(events, host):
         }
         for c in acp_calls.values()
     ]
+    if any(
+        not isinstance(a["name"], str)
+        or not isinstance(a["input"], dict)
+        or ("id" in a and not isinstance(a["id"], str))
+        or (a.get("parent_id") is not None and not isinstance(a["parent_id"], str))
+        for a in actions
+    ) or any(not isinstance(message, str) for message in messages):
+        raise ValueError("Malformed trace action or message")
     return {
         "terminal": terminal,
         "denied": denied,

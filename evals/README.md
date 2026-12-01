@@ -54,12 +54,15 @@ through the same restricted ACP callback. Shells and native edits remain disable
 The grader requires a successful handoff to the matching packaged agent and
 child-attributed skill reads and workflow calls, as well as every normal case
 assertion. Claude exposes parent tool IDs; Antigravity prefixes child tool IDs
-with a conversation ID, so this smoke case permits only one subagent invocation.
+with a conversation ID. Both hosts permit only one subagent invocation in these
+smoke cases, and Antigravity evidence must belong to one child conversation.
 Parent fallback work, failed handoffs, substituted agents and skill-only evidence
 do not qualify delegation. The retained agent bundle must match its launch
 fingerprint, and the selected agent's bytes must match current source. Changing
 another agent does not invalidate an explicit handoff to an unchanged agent.
 These four cases test authorized handoffs, not every possible permission boundary.
+Malformed JSON records or trace shapes invalidate the selected attempt; the
+matrix continues without substituting an older execution.
 
 The qualified Codex native plugin schema has no packaged-agent registration.
 Codex therefore runs the shared skill matrix and native skill-discovery checks;

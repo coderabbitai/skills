@@ -30,6 +30,7 @@ from run import (
     followed_pages,
     run,
     current_agent,
+    lines,
 )
 from processes import stop_process
 from oracle import bounded_output, worker_command
@@ -131,14 +132,14 @@ class ExecutionEvalTests(unittest.TestCase):
 
     def test_parent_fallback_cannot_qualify_child_execution(self):
         skill, page_tool = "coderabbit-review", "list_pull_request_review_threads"
-        for host in ("claude", "antigravity"):
+        for host in ("claude", "antigravity", "antigravity_direct"):
             handoff = {
                 "name": "Agent",
                 "id": "spawn",
                 "input": {"subagent_type": "coderabbit:" + skill},
                 "success": True,
             }
-            if host == "antigravity":
+            if host.startswith("antigravity"):
                 handoff.update(name="invoke_subagent", input={"TypeName": skill})
             actions = [handoff]
             for name, args in (
@@ -164,6 +165,8 @@ class ExecutionEvalTests(unittest.TestCase):
                             "Arguments": args,
                         },
                     )
+                elif host == "antigravity_direct":
+                    action["name"] = "mcp_coderabbit_eval_" + name
                 actions.append(action)
             self.assertFalse(delegated_workflow(actions, skill, [page_tool]))
             for action in actions[1:]:
@@ -269,6 +272,75 @@ class ExecutionEvalTests(unittest.TestCase):
                         ),
                         expected,
                     )
+
+    def test_different_children_cannot_combine_handoff_evidence(self):
+        skill = "coderabbit-secure"
+        for host in ("claude", "antigravity"):
+            handoff = {
+                "name": "Agent",
+                "id": "spawn1",
+                "success": True,
+                "input": {"subagent_type": "coderabbit:" + skill},
+            }
+            read = {
+                "name": "mcp__coderabbit_eval__fixture_read_file",
+                "id": "first:read",
+                "parent_id": "spawn1",
+                "success": True,
+                "input": {"path": "skills/" + skill + "/SKILL.md"},
+                "output": {
+                    "path": "skills/" + skill + "/SKILL.md",
+                    "content": "# Secure instructions",
+                },
+            }
+            task = {
+                "name": "mcp__coderabbit_eval__get_security_finding",
+                "id": "second:task",
+                "parent_id": "spawn2",
+                "success": True,
+                "input": {},
+            }
+            handoffs = [handoff, dict(handoff, id="spawn2")]
+            if host == "antigravity":
+                handoff.update(name="invoke_subagent", input={"TypeName": skill})
+                handoffs = [handoff]
+                for action in (read, task):
+                    action["name"] = action["name"].replace(
+                        "mcp__coderabbit_eval__", "mcp_coderabbit_eval_"
+                    )
+            self.assertFalse(
+                delegated_workflow(
+                    [*handoffs, read, task], skill, ["get_security_finding"]
+                )
+            )
+            task.update(id="first:task", parent_id="spawn1")
+            self.assertTrue(
+                delegated_workflow(
+                    [handoff, read, task], skill, ["get_security_finding"]
+                )
+            )
+
+    def test_malformed_trace_shapes_are_invalid_evidence(self):
+        cases = (
+            ("claude", None),
+            ("claude", {"type": "assistant", "message": None}),
+            ("claude", {"type": "assistant", "message": {"content": "invalid"}}),
+            ("claude", {"type": "user", "message": {"content": [None]}}),
+            ("codex", {"type": "item.completed", "item": None}),
+            ("antigravity", {"method": "session/update", "params": None}),
+            ("antigravity", {"method": "session/update", "params": {"update": None}}),
+        )
+        for host, record in cases:
+            with self.subTest(host=host, record=record), self.assertRaises(ValueError):
+                normalize([record], host)
+
+    def test_malformed_log_records_are_not_silently_discarded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.jsonl"
+            for invalid in ("not JSON", "null", "[]"):
+                path.write_text("{}\n" + invalid + "\n{}\n")
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    lines(path)
 
     def test_nonobject_metadata_does_not_stop_the_matrix(self):
         for metadata in ([], None, "invalid", 42):
@@ -628,10 +700,31 @@ class ExecutionEvalTests(unittest.TestCase):
                 (folder / "result.json").write_text(
                     json.dumps({"returncode": 0, "timed_out": False})
                 )
-            with patch("report.grade", side_effect=[FileNotFoundError("server.json")]):
+                (folder / "metadata.json").write_text(
+                    json.dumps({"execution_mode": "skill"})
+                )
+            with patch(
+                "report.grade", side_effect=FileNotFoundError("server.json")
+            ) as grader:
                 result = report([old, new], ["claude"])
+            grader.assert_called_once_with(
+                "remote-config", new / "claude/remote-config", 0, False
+            )
             self.assertEqual(len(result["results"]), 8)
             self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+            self.assertEqual(result["results"][0]["detail"], "server.json")
+            self.assertIn(str(new), result["results"][0]["evidence"])
+            with patch(
+                "report.grade",
+                side_effect=lambda *args: normalize(
+                    [{"type": "assistant", "message": None}], "claude"
+                ),
+            ) as grader:
+                result = report([old, new], ["claude"])
+            grader.assert_called_once()
+            self.assertEqual(len(result["results"]), 8)
+            self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+            self.assertIn("Claude message", result["results"][0]["detail"])
             self.assertIn(str(new), result["results"][0]["evidence"])
             (new / "claude/remote-config/result.json").unlink()
             result = report([old, new], ["claude"])

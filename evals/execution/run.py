@@ -42,10 +42,12 @@ def lines(path):
         return []
     result = []
     for line in path.read_text().splitlines():
-        try:
-            result.append(json.loads(line))
-        except ValueError:
-            pass
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        if not isinstance(record, dict):
+            raise ValueError(f"Log records must be JSON objects: {path.name}")
+        result.append(record)
     return result
 
 

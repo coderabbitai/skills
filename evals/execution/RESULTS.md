@@ -60,7 +60,7 @@ Raw transcripts, local paths, session/account metadata and earlier blocked
 attempts remain outside the repository. The final gate requires every case;
 missing runs and failed corrected attempts cannot be silently skipped.
 
-**102 repository unit tests passed**, including the evaluator's own regression
+**105 repository unit tests passed**, including the evaluator's own regression
 tests. Source versions, shared references, skill catalog, native Claude and
 Antigravity package validation, the canonical-main Antigravity guard, Python
 static checks and whitespace checks passed. After command wrappers were removed,
@@ -85,6 +85,10 @@ The final pre-merge corrections reject partial parent fallback, require returned
 skill content from the child (a successful missing-file response is insufficient),
 and report non-object metadata as invalid evidence without aborting the matrix.
 Both retained matrices pass these stricter assertions.
+Single-child attribution also rejects evidence combined across delegates and
+recognizes both Antigravity MCP action forms. Malformed trace records fail the
+selected attempt without aborting the matrix or falling back to an older run;
+the selection regression now verifies that grading was actually reached.
 
 Review-driven corrections tightened successful skill-read evidence, cursor
 order, CLI validation targets, finding reports, inherited Git variables,
