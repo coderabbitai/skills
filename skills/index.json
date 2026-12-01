@@ -35,14 +35,6 @@
         "references/findings.md",
         "references/scans.md"
       ]
-    },
-    {
-      "name": "coderabbit-setup",
-      "version": "sha256-aa4c35d5801887df429cb7127e5c939e502fd6da88764f292d31cf13ec8ca8f6",
-      "files": [
-        "SKILL.md",
-        "references/local-review-card.md"
-      ]
     }
   ]
 }
