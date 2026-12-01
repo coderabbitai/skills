@@ -1,5 +1,12 @@
 # MCP-authorized CLI plugin packages
 
+For the current **Claude 1.4.0 directory correction**, use the
+[Claude directory profile](claude-directory/README.md). It produces a complete
+skills-and-agents release from canonical source, with a disclosure-focused README
+and no maintainer tools or historical runtime packages. Its release branch keeps
+the existing directory listing and repository-root path. The managed-runtime
+assemblers discussed below remain historical.
+
 > **Historical.** The package assembler (`scripts/assemble-plugin.py`), the
 > bundled-CLI launchers (`scripts/coderabbit`, `scripts/coderabbit-runtime`) and
 > the `assemble-mcp-plugin` workflow were removed in Claude plugin 1.3.0: the

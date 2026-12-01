@@ -1,5 +1,10 @@
 # Claude release inputs
 
+The current Claude 1.4.0 directory release uses the
+[Claude directory profile](../claude-directory/README.md). Its dedicated release
+branch contains only the installable shared skills, agents and Claude metadata.
+The instructions below describe older MCP/runtime candidates, not this profile.
+
 > **Historical.** The package assembler (`scripts/assemble-plugin.py`), the
 > bundled-CLI launchers (`scripts/coderabbit`, `scripts/coderabbit-runtime`) and
 > the `assemble-mcp-plugin` workflow were removed in Claude plugin 1.3.0: the
