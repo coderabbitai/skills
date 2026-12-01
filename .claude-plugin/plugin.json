@@ -18,7 +18,11 @@
     "coderabbit",
     "claude-code"
   ],
+  "documentationUrl": "https://docs.coderabbit.ai/api/platform-api#use-hosted-mcp",
+  "supportUrl": "https://www.coderabbit.ai/contact-us/support",
   "privacyPolicyUrl": "https://www.coderabbit.ai/privacy-policy",
+  "termsOfServiceUrl": "https://www.coderabbit.ai/terms-of-service",
+  "icon": "./.claude-plugin/icon.png",
   "mcpServers": {
     "coderabbit": {
       "type": "http",
