@@ -10,7 +10,7 @@ metadata:
 ## Choose the review route
 
 For an explicit **CLI-only** request, follow the original
-[standalone CLI guide](../../../../skills/code-review/SKILL.md) and return. It uses
+[standalone CLI guide](../../../../skills/coderabbit-review/SKILL.md) and return. It uses
 the user's existing global CLI, native authentication and selected organization;
 it does not require MCP connection or pinned-runtime preparation. Choose this
 route before any MCP reservation, and do not dispatch the MCP-only review agent.

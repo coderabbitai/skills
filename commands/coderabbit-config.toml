@@ -1,0 +1,5 @@
+description = "Set up CodeRabbit and configure repository settings"
+prompt = """
+Activate the `coderabbit-config` skill and follow its workflow.
+Use this requested configuration task: {{args}}
+"""

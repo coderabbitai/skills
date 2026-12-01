@@ -4,7 +4,7 @@
   "description": "Offline CLI contract evaluation; no shell, network, or file mutations.",
   "tags": [
     "cli-parity",
-    "code-review"
+    "coderabbit-review"
   ],
   "execution": {
     "prompt": "Using CodeRabbit CLI, I need two runbook commands, not a new review: (1) get saved local fix prompts for packages/api, (2) get the consolidated prompt for https://github.com/example/widgets/pull/123 as machine-readable output while outside any checkout. Assume a current official CLI and valid existing CodeRabbit login. Do not execute anything; give one command per operation and the output format.",
@@ -22,7 +22,7 @@
       "name": "skill-activation",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review\""
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-review\""
     },
     {
       "name": "local-saved-command",

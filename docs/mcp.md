@@ -11,7 +11,7 @@ is declared in `mcp_config.json` and uses Antigravity's native OAuth discovery.
 
 ## Set up
 
-Run `/coderabbit:setup` in the installed Claude plugin.
+Run `/coderabbit-config` in the installed Claude plugin.
 
 1. Connect CodeRabbit through Claude's native browser sign-in and select your
    organization. In Claude Code, use `/mcp` to inspect the connection.
@@ -30,14 +30,14 @@ can still be used but local review cannot run.
 
 Antigravity, Claude and Codex show local CLI findings directly in chat.
 To enable cards with the [latest stable CLI](https://cli.coderabbit.ai/releases/latest/VERSION)
-on a local host, ask “Set up inline CodeRabbit review cards.” The shared setup
+on a local host, ask “Set up inline CodeRabbit review cards.” The shared configuration
 skill uses the native host's MCP settings to register a compatible installed
 CLI as a local stdio server. When that connection confirms Apps support, the
 agent can request a receipt during the review and present the exact ID locally
 after completion. Selected fixes continue in the local checkout. Missing
 support or receipt leaves the findings in chat. The hosted connector receives
 neither CLI findings nor the card ID. Hosted-only clients continue using their
-existing account tools. See [local presenter setup](../skills/coderabbit-setup/references/local-review-card.md).
+existing account tools. See [local presenter setup](../skills/coderabbit-config/references/local-review-card.md).
 
 The declared remote connection provides tools within the granted scopes and
 your account's permissions. Use it for account, usage and accessible pull-request
@@ -47,7 +47,7 @@ connecting does not grant access to every CodeRabbit product.
 Local reviews do not call MCP `start_code_review`, reserve an MCP review, or use
 a review handoff. They use the CLI's authentication, review output and saved
 results. To retrieve local findings or fix prompts without rerunning, follow
-[the CLI workflow guide](../skills/code-review/references/cli-workflows.md).
+[the CLI workflow guide](../skills/coderabbit-review/references/cli-workflows.md).
 
 An existing MCP review may still be recovered through `get_code_review` using
 its original review ID and all result pages. Do not start a standalone CLI

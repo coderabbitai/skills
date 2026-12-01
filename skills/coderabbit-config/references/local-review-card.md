@@ -5,8 +5,7 @@ user asks for inline local review cards. Hosted-only sessions keep their hosted
 CodeRabbit connection. Registration adds a persistent server for the current
 OS user. An ordinary review request does not authorize changing host settings.
 
-1. Follow the installed `code-review` skill's
-   `references/auth-recovery.md` discovery procedure to verify the official
+1. Follow [trusted CLI discovery](auth-recovery.md#execution-boundary) to verify the official
    CLI and its canonical absolute path outside the repository. Use the path
    from that machine. For an official macOS release binary, verify
    CodeRabbit's Apple signing identity before registering a persistent server:

@@ -20,7 +20,7 @@ form, not through a public issue.
 - `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, and
   `plugin.json` describe host-specific packaging.
 - `mcp_config.json` and `.antigravity-plugin/` provide Antigravity's MCP
-  connection and marketplace overview. Its setup skill lives in `skills/`
+  connection and marketplace overview. Its configuration skill lives in `skills/`
   alongside the other portable skills.
 - `DISTRIBUTION_CHANNELS.md` records which channels are live, packaged, or still
   in development.
@@ -42,6 +42,14 @@ documentation for every agent or plugin host named by the change.
   the same filesystem, sandbox, authentication, or command model.
 - Update every affected native command, agent, manifest, README section, and
   distribution record in the same pull request.
+
+Individual skills must include their required references. The shared fix,
+PR-feedback and authentication procedures are maintained under
+`skills/coderabbit-review/references/`. After editing them, run
+`python3 .github/scripts/sync_skill_references.py` to update the copies bundled
+with Autofix and Config. Do not hand-edit those copies. Then run
+`python3 .github/scripts/generate_opencode_catalog.py` and commit the updated
+references and catalog together. CI checks both for drift.
 
 ## Validation
 

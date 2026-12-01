@@ -1,0 +1,5 @@
+description = "Fix existing CodeRabbit review findings"
+prompt = """
+Activate the `coderabbit-autofix` skill and follow its workflow.
+Use this requested review, PR, or finding selection: {{args}}
+"""

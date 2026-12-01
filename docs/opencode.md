@@ -5,7 +5,7 @@ helping developers trust AI written code.
 
 This source candidate targets OpenCode V2. It combines an HTTP skill catalog
 served from this repository with CodeRabbit's hosted MCP connection. The catalog
-contains the existing five portable skills and their supporting files.
+contains the four portable skills and their supporting files.
 
 **Availability:** the examples below point to `main`. The HTTP catalog becomes
 available there after the source change is merged. No OpenCode marketplace
@@ -27,8 +27,8 @@ OpenCode reads `index.json` from the skill catalog's base URL, then downloads th
 listed files from this repository. The skills remain maintained in the shared
 `skills/` directories. No separate OpenCode copies are maintained.
 
-The available skills are `code-review`, `autofix`, `coderabbit-config`,
-`coderabbit-secure`, and `coderabbit-setup`. Explicit catalog entries have higher
+The available skills are `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config`,
+and `coderabbit-secure`. Explicit catalog entries have higher
 precedence than automatically discovered skill directories in OpenCode V2;
 avoid installing another copy with the same skill IDs unless that override is
 intentional.
@@ -61,7 +61,7 @@ which Deep Scan findings in a named repository should be addressed first.
 
 Local review uses the separately installed and authenticated
 [CodeRabbit CLI](https://docs.coderabbit.ai/cli), as described by the portable
-`code-review` skill. OpenCode must have access to the intended Git checkout and
+`coderabbit-review` skill. OpenCode must have access to the intended Git checkout and
 permission to execute the CLI. The hosted MCP connection does not collect local
 files or transfer its credentials to the CLI.
 

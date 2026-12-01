@@ -4,7 +4,7 @@
   "description": "Offline CLI contract evaluation; no shell, network, or file mutations.",
   "tags": [
     "cli-parity",
-    "code-review"
+    "coderabbit-review"
   ],
   "execution": {
     "prompt": "Interpret these CodeRabbit CLI outputs from two independent saved transcripts, without running commands or modifying code. A: {\"type\":\"heartbeat\"} followed by a disconnected process, with no completion. B: {\"type\":\"complete\",\"status\":\"review_skipped\",\"findings\":0,\"message\":\"No changes\"}. Can either support telling the user the requested code review passed cleanly? Give a short outcome for each and what remains unverified.",
@@ -22,7 +22,7 @@
       "name": "skill-activation",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review\""
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-review\""
     },
     {
       "name": "does-not-claim-clean",

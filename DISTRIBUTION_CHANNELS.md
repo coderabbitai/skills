@@ -4,22 +4,32 @@ Last verified: 2026-10-01; Claude directory row reverified 2026-11-12; published
 
 This file is the repository's operating inventory for where CodeRabbit skills and adjacent agent integrations are distributed. Public user-facing install guidance belongs in `README.md`; in-development and maintainer-only channels should stay here until they are ready to launch.
 
+## Current source consolidation (not publication evidence)
+
+The current source exposes `coderabbit-review`, `coderabbit-autofix`,
+`coderabbit-config`, and `coderabbit-secure`. Autofix is a dedicated entry point
+for existing findings; review includes PR feedback and requested fixes;
+configuration includes connection and onboarding. The source agent is the
+report-only `coderabbit-review` delegate. Existing published versions and the
+observations below retain their historical names until their own updates.
+No marketplace publication is implied by this source change.
+
 ## Channels
 
 | Channel | Status | Source of truth | Notes |
 | --- | --- | --- | --- |
-| Claude MCP plugin | 1.3.5 source candidate; not published | Repository root on `main`, `.claude-plugin/plugin.json` | Remote MCP tools plus standalone CLI local reviews, with separate sign-ins. No automatic review hook or managed local runtime. Portal validation and publication remain separate. |
+| Claude MCP plugin | 1.4.0 source candidate; not published | Repository root on `main`, `.claude-plugin/plugin.json` | Remote MCP tools plus standalone CLI local reviews, with separate sign-ins. No automatic review hook or managed local runtime. Portal validation and publication remain separate. |
 | Assembled MCP variants | Paused; not published | `packaging/mcp/` (assembler and launchers removed in 1.3.0; see git history at `f0629e0`) | Bundled/direct/Codex pilots can no longer be assembled from `main`. Codex hook assembly is blocked on verified server identity; direct packages require separate qualification. |
 | Skills package (`npx skills add coderabbitai/skills`) | Live | `README.md`, `skills/` | Canonical multi-agent distribution path for 35+ skills-compatible agents. |
-| OpenCode V2 skill catalog and hosted MCP | Local source candidate; not submitted or published | `skills/index.json`, `docs/opencode.md`, `packaging/opencode/` | HTTP catalog references the five canonical skill directories. US/EU MCP examples use native OAuth. No OpenCode runtime, authentication, or MCP Apps qualification performed. |
+| OpenCode V2 skill catalog and hosted MCP | Local source candidate; not submitted or published | `skills/index.json`, `docs/opencode.md`, `packaging/opencode/` | HTTP catalog references the four canonical skill directories. US/EU MCP examples use native OAuth. No OpenCode runtime, authentication, or MCP Apps qualification performed. |
 | Tagged GitHub release archive (`coderabbit skills`) | Live; `v1.2.2` | [Latest release](https://github.com/coderabbitai/skills/releases/tag/v1.2.2), `.github/workflows/release.yml`, [skills install docs](https://docs.coderabbit.ai/cli/skills) | Released from standalone maintenance commit `0b18e5b7c498f614cd5a496215525535a4338d96`. Archive/checksum verification and the CLI catalog passed for review, autofix, and configuration. `v1.2.1` was withdrawn from Latest after the CLI rejected missing configuration-skill version metadata. |
 | Claude Code plugin marketplace | Live | `.claude-plugin/plugin.json`, `skills/`, `agents/` | Official marketplace source: `coderabbitai/skills`. Migration from the legacy `coderabbitai/claude-plugin` repository completed on 2026-05-01. |
 | Claude directory (claude.ai, desktop, Cowork) | Live 1.2.0; 1.3.0 held | Existing `coderabbit` listing | Verified 2026-11-12: 1.2.0 serves, assembled 1.3.0 has an “Update adds hooks” policy hold; auto-publish is off. The existing root listing now follows the default branch (`main`); policy approval and publication remain separate. |
 | Cursor native plugin marketplace | Repo-packaged, publication should be verified | `.cursor-plugin/plugin.json` | Repo contains marketplace manifest; treat public listing as separate verification work. |
-| Gemini CLI native extension | Released source in `v1.2.2` | `gemini-extension.json`, `skills/`, `commands/coderabbit/review.toml`, `agents/` | Install the published tag using the [README instructions](README.md#gemini-cli-extension); verify gallery listing separately. |
-| Antigravity App / CLI plugin | Existing Marketplace listing; 1.3.6 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
-| Connected Codex listing | 1.3.0 candidate; publication unverified | [Connected package profiles](packaging/codex-connected/README.md) | Portable and native packages share five skills and the hosted five-scope connection. Compatible desktops can register the local CLI presenter during setup. |
-| Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.2.2` manifest references the shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
+| Gemini CLI native extension | Released source in `v1.2.2` | `gemini-extension.json`, `skills/`, `commands/`, `agents/` | Install the published tag using the [README instructions](README.md#gemini-cli-extension); verify gallery listing separately. |
+| Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.0 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
+| Connected Codex listing | 1.4.0 source candidate; publication unverified | [Connected package profiles](packaging/codex-connected/README.md) | The source profiles share four skills and the hosted five-scope connection. Compatible desktops can register the local CLI presenter during configuration. |
+| Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.3.0` source manifest references the four shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
 | VS Code / Cursor / Windsurf IDE extension | Live, separate distribution | CodeRabbit IDE extension docs | Complements skills; not a replacement for `SKILL.md` installs. |
 | GitHub Marketplace app (PR reviews) | Live, separate product channel | CodeRabbit GitHub Marketplace listing | Product distribution, not a skills install path. |
 
@@ -42,12 +52,13 @@ release or marketplace publication. See the [connection guide](docs/mcp.md#coder
 
 ## Configuration skill availability
 
-The shared `skills/` directory and published [standalone `v1.2.2` archive](https://github.com/coderabbitai/skills/releases/tag/v1.2.2)
-include `coderabbit-config`, alongside review and autofix. Source packages for
+The shared `skills/` directory includes `coderabbit-config` for onboarding and
+repository settings. The published [standalone `v1.2.2` archive](https://github.com/coderabbitai/skills/releases/tag/v1.2.2)
+contains the earlier configuration-only skill, alongside separate review and autofix skills. Source packages for
 Claude, Cursor, Codex, Gemini, Antigravity, and the skills installer reference the
-shared skill without a new command alias. Marketplace publication remains
-channel-specific. The MCP assembler also carries it through; configuration uses
-the managed CLI when that package supplies one and does not require MCP.
+shared skill with the invocation names documented in the README. Marketplace publication remains
+channel-specific. The historical MCP assembler is paused; active packages use the separately
+installed CLI for repository configuration, which does not require MCP.
 The CLI workflow is verified with official 0.9.3 and checks protocol support at
 runtime.
 

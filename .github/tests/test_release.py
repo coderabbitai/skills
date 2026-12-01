@@ -26,7 +26,7 @@ class VersionPolicyTests(unittest.TestCase):
         self.write('VERSION', '1.4.0\n')
         for name in release.MANIFESTS:
             self.write(name, json.dumps({'name': 'coderabbit', 'version': '1.4.0'}, indent=2) + '\n')
-        for name in ('code-review', 'coderabbit-config'):
+        for name in ('coderabbit-review', 'coderabbit-config'):
             self.write(f'skills/{name}/SKILL.md', f'---\nname: {name}\ndescription: Review code\nmetadata:\n  version: "1.4.0"\n---\n\nReview instructions\n')
         self.commit()
         self.base = self.git('rev-parse', 'HEAD')
@@ -94,9 +94,9 @@ class VersionPolicyTests(unittest.TestCase):
             release.check(self.root)
 
     def test_wrong_skill_identity_and_duplicate_version_rejected(self):
-        path = self.root / 'skills/code-review/SKILL.md'
+        path = self.root / 'skills/coderabbit-review/SKILL.md'
         original = path.read_text()
-        for content in (original.replace('name: code-review', 'name: wrong'),
+        for content in (original.replace('name: coderabbit-review', 'name: wrong'),
                         original.replace('  version: "1.4.0"', '  version: "1.4.0"\n  version: "1.4.0"')):
             path.write_text(content)
             with self.assertRaises(ValueError):
@@ -194,7 +194,7 @@ class VersionPolicyTests(unittest.TestCase):
         self.assertEqual(manifest['archive']['url'], 'https://github.com/coderabbitai/skills/releases/download/v1.4.0/coderabbit-skills-v1.4.0.tar.gz')
         self.assertEqual((output / manifest['checksum']['name']).read_text(), f'{digest}  {archive.name}\n')
         with tarfile.open(archive) as package:
-            for name in ('code-review', 'coderabbit-config'):
+            for name in ('coderabbit-review', 'coderabbit-config'):
                 skill = package.extractfile(f'coderabbit-skills-1.4.0/skills/{name}/SKILL.md').read().decode()
                 self.assertIn('  version: "1.4.0"', skill)
             self.assertEqual(package.extractfile('coderabbit-skills-1.4.0/VERSION').read(), b'1.4.0\n')
@@ -237,10 +237,22 @@ class ConnectedPackageTests(unittest.TestCase):
                     ], check=True, capture_output=True)
                     with ZipFile(output) as package:
                         name = 'plugin.json' if profile == 'portal' else '.codex-plugin/plugin.json'
-                        self.assertEqual(json.loads(package.read(name))['version'], expected)
+                        manifest = json.loads(package.read(name))
+                        self.assertEqual(manifest['version'], expected)
+                        names = package.namelist()
+                        self.assertEqual(
+                            {path.split('/')[1] for path in names if path.startswith('skills/')},
+                            {'coderabbit-review', 'coderabbit-autofix', 'coderabbit-config', 'coderabbit-secure'},
+                        )
+                        onboarding = (manifest if profile == 'native' else
+                                      manifest['extensions']['com.openai'])['onboardingSkill']
+                        self.assertEqual(onboarding, './skills/coderabbit-config/SKILL.md')
+                        self.assertIn(onboarding.removeprefix('./'), names)
                         for skill in release.skills(root):
-                            relative = str(skill.relative_to(root))
-                            self.assertEqual(package.read(relative), skill.read_bytes())
+                            for source in skill.parent.rglob('*'):
+                                if source.is_file():
+                                    relative = str(source.relative_to(root))
+                                    self.assertEqual(package.read(relative), source.read_bytes())
                         self.assertIn('mcp.json' if profile == 'portal' else '.mcp.json', package.namelist())
 
 

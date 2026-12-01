@@ -18,13 +18,13 @@ def main():
     subprocess.run([sys.executable, str(root / '.github/release.py'), 'check'], check=True)
     manifest = json.loads((source / "plugin.json").read_text())
     mcp = json.loads((source / "mcp.json").read_text())
-    skills = ("code-review", "autofix", "coderabbit-config", "coderabbit-setup", "coderabbit-secure")
+    skills = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure")
     tracked = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", *(f"skills/{name}/" for name in skills)],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *(f"skills/{name}/" for name in skills)],
         cwd=root,
     ).decode().split("\0")
     files = ["LICENSE", "assets/logo.png", "assets/coderabbit-small.png"]
-    files.extend(path for path in tracked if path)
+    files.extend(sorted({path for path in tracked if path and (root / path).is_file()}))
     with ZipFile(args.output, "x", compression=ZIP_DEFLATED) as package:
         for path in files:
             package.write(root / path, path)
