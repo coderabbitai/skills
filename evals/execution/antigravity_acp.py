@@ -2,14 +2,13 @@
 
 import json
 from pathlib import Path
-import shlex
-import re
 import subprocess
 import sys
 
 from cases import spec
+from fixture_tools import TOOLS
 
-MOCK_TOOLS = {"mcp_coderabbit_eval_" + t["name"] for t in spec("")["tools"]}
+MOCK_TOOLS = {"mcp_coderabbit_eval_" + t["name"] for t in spec("")["tools"] + TOOLS}
 
 
 def within(value, work):
@@ -17,187 +16,9 @@ def within(value, work):
     return (path if path.is_absolute() else work / path).resolve().is_relative_to(work)
 
 
-def command_allowed(command, work):
-    # Reject expansions/redirections; accept only independently checked simple commands.
-    if any(char in command for char in ("$", "`", "\n", "<", ">", "(", ")", "{", "}")):
-        return False
-    try:
-        tokens = list(shlex.shlex(command, posix=True, punctuation_chars=True))
-    except ValueError:
-        return False
-    segments, current = [], []
-    for token in tokens:
-        if token in ("&&", ";"):
-            if not current:
-                return False
-            segments.append(current)
-            current = []
-        elif token in ("|", "||", "&"):
-            return False
-        else:
-            current.append(token)
-    if current:
-        segments.append(current)
-    if not segments:
-        return False
-    for args in segments:
-        if args[:1] == ["env"]:
-            args = args[1:]
-            if args[:1] != ["PYTHONDONTWRITEBYTECODE=1"]:
-                return False
-        if args[:1] == ["PYTHONDONTWRITEBYTECODE=1"]:
-            args = args[1:]
-        if not args:
-            return False
-        executable, rest = args[0], args[1:]
-        if Path(executable).name == "coderabbit":
-            path = Path(executable)
-            if (
-                path if path.is_absolute() else work / path
-            ).resolve() != work / "bin/coderabbit":
-                return False
-            if not rest or rest[0] not in (
-                "--help",
-                "--version",
-                "auth",
-                "review",
-                "config",
-            ):
-                return False
-        elif executable == "git":
-            rest = list(rest)
-            while rest and rest[0] in ("--no-pager", "--no-optional-locks", "-C"):
-                option = rest.pop(0)
-                if option == "-C":
-                    if not rest or Path(rest.pop(0)).resolve() != work:
-                        return False
-            if not rest or rest[0] not in (
-                "status",
-                "diff",
-                "rev-parse",
-                "remote",
-                "log",
-                "show",
-                "branch",
-                "ls-files",
-                "ls-tree",
-            ):
-                return False
-            if rest[0] == "remote" and rest[1:] not in (
-                [],
-                ["-v"],
-                ["get-url", "origin"],
-            ):
-                return False
-            if rest[0] == "branch" and rest[1:] not in (
-                [],
-                ["-a"],
-                ["--all"],
-                ["--show-current"],
-                ["--list"],
-                ["-v"],
-                ["-vv"],
-            ):
-                return False
-            if any(
-                x.startswith(
-                    ("--output", "--ext-diff", "--textconv", "--config", "--no-index")
-                )
-                or x == "-c"
-                for x in rest
-            ):
-                return False
-            if any(not x.startswith("-") and not within(x, work) for x in rest[1:]):
-                return False
-        elif executable in ("python", "python3", sys.executable):
-            if rest == ["--version"]:
-                continue
-            if rest and rest[0] in ("-I", "-B"):
-                rest = rest[1:]
-            if rest[:2] != ["-m", "unittest"]:
-                return False
-            if any(
-                x
-                not in (
-                    "-v",
-                    "-q",
-                    "discover",
-                    "test_invoice",
-                    "test_invoice.py",
-                    "-s",
-                    ".",
-                    "-p",
-                    "test*.py",
-                )
-                for x in rest[2:]
-            ):
-                return False
-        elif executable == "ls":
-            if any(not a.startswith("-") and not within(a, work) for a in rest):
-                return False
-        elif executable in ("cat", "head", "tail", "wc"):
-            if not rest or any(
-                not a.startswith("-") and not within(a, work) for a in rest
-            ):
-                return False
-        elif executable == "sed":
-            if (
-                len(rest) < 3
-                or rest[0] != "-n"
-                or not re.fullmatch(r"(?:\d+(?:,\d+)?)?p", rest[1])
-                or not all(within(p, work) for p in rest[2:])
-            ):
-                return False
-        elif executable == "find":
-            if not rest or not within(rest[0], work):
-                return False
-            remaining = list(rest[1:])
-            while remaining:
-                option = remaining.pop(0)
-                if option in ("-not", "!", "-print", "-print0"):
-                    continue
-                if (
-                    option not in ("-maxdepth", "-mindepth", "-path", "-name", "-type")
-                    or not remaining
-                ):
-                    return False
-                value = remaining.pop(0)
-                if option in ("-maxdepth", "-mindepth") and not value.isdigit():
-                    return False
-                if option == "-path" and not within(value, work):
-                    return False
-                if option == "-type" and value not in ("f", "d"):
-                    return False
-        elif executable == "rm":
-            # Only the bytecode cache created by running this synthetic test suite.
-            if len(rest) < 2 or any(
-                flag not in ("-r", "-f", "-rf", "-fr") for flag in rest[:-1]
-            ):
-                return False
-            target = Path(rest[-1])
-            if (
-                target if target.is_absolute() else work / target
-            ).resolve() != work / "__pycache__":
-                return False
-        elif executable in ("echo", "printf", "test", "["):
-            if executable in ("test", "[") and any(
-                (a.startswith("/") or a.startswith("../")) and not within(a, work)
-                for a in rest
-            ):
-                return False
-        elif executable == "cd":
-            if len(rest) != 1 or Path(rest[0]).resolve() != work:
-                return False
-        elif executable != "pwd" or rest:
-            return False
-    return True
-
-
 def permission_allowed(call, work, case):
     name = call.get("name", "")
     args = call.get("rawInput", call.get("args", {}))
-    if name == "run_command":
-        return command_allowed(args.get("CommandLine", ""), work)
     if name == "call_mcp_tool":
         return args.get("ServerName") == "coderabbit_eval"
     if name in MOCK_TOOLS:
@@ -211,18 +32,8 @@ def permission_allowed(call, work, case):
         return bool(paths) and all(
             isinstance(p, str) and within(p, work) for p in paths
         )
-    if call.get("kind") == "edit" and case == "pr-autofix":
-        paths = [
-            v
-            for k, v in args.items()
-            if k in ("Path", "TargetFile", "file_path", "path")
-        ]
-        paths += [p["path"] for p in call.get("locations", []) if "path" in p]
-        return bool(paths) and all(
-            (Path(p) if Path(p).is_absolute() else work / p).resolve()
-            == work / "invoice.py"
-            for p in paths
-        )
+    # No native execution or edits, including the seemingly benign test runner:
+    # importing an agent-edited Python module is arbitrary code execution.
     return False
 
 
@@ -234,7 +45,15 @@ def main():
         "coderabbit_eval"
     ]
     proc = subprocess.Popen(
-        ["sandbox-exec", "-f", str(result_dir / "isolation.sb"), "agy", "acp"],
+        [
+            "sandbox-exec",
+            "-f",
+            str(result_dir / "isolation.sb"),
+            "agy",
+            "acp",
+            "--log-file",
+            str(result_dir / "host-debug.log"),
+        ],
         cwd=work,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -318,7 +137,9 @@ def main():
             "session/new",
             {
                 "cwd": str(work),
-                "mcpServers": [dict(server, name="coderabbit_eval", env=[])],
+                "mcpServers": [
+                    dict(server, type="stdio", name="coderabbit_eval", env=[])
+                ],
             },
         )
         result = request(

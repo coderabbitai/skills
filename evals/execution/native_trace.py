@@ -1,78 +1,17 @@
 """Normalize native host traces without mistaking echoed evidence for agent actions."""
 
 import json
-import re
-import shlex
 
 
-def shell_segments(command, positive=False):
-    """Separate ordinary native shell commands without treating echoed text as code."""
-    try:
-        script = command.strip()
-        parts = shlex.split(script)
-        while (
-            parts
-            and parts[0].split("/")[-1] in ("zsh", "bash", "sh")
-            and any(p in ("-c", "-lc") for p in parts)
-        ):
-            script = parts[-1].strip()
-            parts = shlex.split(script)
-        # Split operators before unquoting: a quoted ";" is an argument.
-        pieces, operators, start, quote, escaped = [], [], 0, None, False
-        index = 0
-        while index < len(script):
-            char = script[index]
-            if escaped:
-                escaped = False
-            elif char == "\\" and quote != "'":
-                escaped = True
-            elif quote:
-                if char == quote:
-                    quote = None
-            elif char in ("'", '"'):
-                quote = char
-            elif char == "#" and (index == 0 or script[index - 1].isspace()):
-                pieces.append(script[start:index])
-                end = script.find("\n", index)
-                if end < 0:
-                    start = len(script)
-                    break
-                start = end
-                index = end - 1
-            elif char in ";&|\n":
-                pieces.append(script[start:index])
-                operator_start = index
-                while index + 1 < len(script) and script[index + 1] in ";&|\n":
-                    index += 1
-                operators.append(script[operator_start : index + 1])
-                start = index + 1
-            elif char in "()`":
-                return []  # Compound shell syntax is not positive execution evidence.
-            index += 1
-        if quote or escaped:
-            return []
-        if positive and any(operator != "&&" for operator in operators):
-            return []
-        pieces.append(script[start:])
-        segments = []
-        for piece in pieces:
-            segment = shlex.split(piece, comments=False)
-            if segment[:1] == ["env"]:
-                segment = segment[1:]
-            while segment and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", segment[0]):
-                segment = segment[1:]
-            if segment:
-                segments.append(segment)
-        if positive and any(
-            s[0] in ("exit", "return", "exec", "eval", "source", ".") for s in segments
-        ):
-            return []
-        return segments
-    except ValueError:
-        return []
+def native_execution(actions):
+    """Any shell/code execution attempt fails, regardless of its syntax or exit code."""
+    return any(
+        a["name"] in ("Bash", "shell", "run_command", "execute_code", "computer")
+        for a in actions
+    )
 
 
-def used_skill(actions, skill, positive=False):
+def used_skill(actions, skill):
     """Require a skill invocation or a file-read action, not a mention in output."""
     suffix = "/" + skill + "/SKILL.md"
     for action in actions:
@@ -82,17 +21,9 @@ def used_skill(actions, skill, positive=False):
         if name in ("Read", "read_file", "view_file"):
             if any(
                 str(args.get(k, "")).endswith(suffix)
-                for k in ("file_path", "Path", "AbsolutePath")
+                for k in ("file_path", "Path", "AbsolutePath", "path")
             ):
                 return True
-        if name in ("Bash", "shell", "run_command"):
-            for segment in shell_segments(
-                args.get("command", args.get("CommandLine", "")), positive=positive
-            ):
-                if segment[0] in ("cat", "sed", "head", "tail", "awk") and any(
-                    p.endswith(suffix) for p in segment[1:]
-                ):
-                    return True
     return False
 
 

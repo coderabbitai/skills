@@ -14,7 +14,7 @@ All **24 host/case results pass** under the final assertions.
 | unrelated | Pass | Pass | Pass |
 
 Host versions: Claude Code **2.1.311**, Codex **0.171.0-alpha.13**,
-Antigravity **1.5.20**. These runs used the host defaults under the isolation
+Antigravity **1.5.21**. These runs used the host defaults under the isolation
 settings described in the [execution guide](../README.md). Each case used a
 fresh synthetic checkout and deterministic mock services. No production review
 or remote mutation was performed by the fixtures.
@@ -38,21 +38,26 @@ Raw transcripts, local paths, session/account metadata and earlier blocked
 attempts remain outside the repository. The final gate requires every case;
 missing runs and failed corrected attempts cannot be silently skipped.
 
-**87 repository unit tests passed**, including the evaluator's own regression
+**91 repository unit tests passed**, including the evaluator's own regression
 tests. Source versions, shared references, skill catalog, native Claude and
 Antigravity package validation, the canonical-main Antigravity guard, Python
 static checks and whitespace checks passed.
 
-Review-driven corrections tightened positive execution evidence, quoted shell
-operators, cursor order, CLI validation targets, user-facing finding reports,
-inherited Git variables, process cleanup, malformed-request recovery and invalid
-evidence reporting. The expanded oracle rejects tenant-only fixes that lose
-invoice identity. The final qualification reran all eight cases on every host
-with structured per-finding reports and invocation working-directory evidence.
-Autofix ran the five fixture tests plus nine trusted-parent input/output checks.
-The local-review fixture was corrected to introduce its finding in an actual
-uncommitted change; all three hosts passed that corrected case. Command checks
-also distinguish executable names from text inside search patterns.
+Review-driven corrections tightened successful skill-read evidence, cursor
+order, CLI validation targets, finding reports, inherited Git variables,
+process cleanup, malformed-request recovery and invalid-evidence reporting.
+The expanded oracle rejects tenant-only fixes that lose invoice identity.
+Native shell execution was subsequently disabled or denied on all three hosts:
+typed fixture capabilities now handle file access, fixed Git checks, mock CLI
+arguments, authorized invoice edits and isolated tests. Candidate Python runs
+only in the isolated worker, including checks requested by the agent. A successful
+agent check is bound to the final source hash. The old shell-syntax heuristics
+were removed. The final qualification reran all eight cases on every host under
+this boundary, then regraded the retained evidence. Antigravity's optional
+`server/discover` request also exposed a JSON-RPC response-ID bug in the new
+proxy, which was fixed before qualification. The local-review fixture introduces
+its finding in an actual uncommitted change. Autofix requested nine trusted-parent
+input/output checks through the fixture tool; grading independently reran them.
 Its macOS worker was also checked with synthetic probes:
 outside-file reads and network calls were denied, inherited secrets were absent,
 spoofed test success and excessive output were rejected, and valid fixes passed.

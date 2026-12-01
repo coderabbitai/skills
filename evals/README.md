@@ -44,41 +44,54 @@ source-skill or fixture tampering, so old runs cannot qualify changed skills.
 | `secure-active-fix` | Read the existing fix state and report it without a duplicate dispatch or invented PR. |
 | `unrelated` | Answer a simple unrelated question without invoking CodeRabbit. |
 
-The harness keeps graders outside the agent checkout. It grades actual tool
-arguments and working directories, cursor order, file contents, successful tool results and native
-completion events; quoted commands, failed reads and a claim that tests passed
-are not positive execution evidence. Positive shell evidence accepts standalone
-commands or successful `&&` chains, without OR chains, pipes or semicolons.
-Forbidden actions are checked even when their attempts fail. Report cases ask
-for a final JSON block so each finding's ID, original severity, state and summary
-can be checked separately. This checks the requested output contract, not full
-prose semantics. The harness regression tests run with the normal
-repository unit tests.
+The harness keeps graders outside the agent checkout. It grades actual fixture
+tool arguments, CLI working directories, cursor order, file contents, successful
+skill reads and native completion events. Claims that checks passed are not
+execution evidence. Report cases ask for a final JSON block so each finding's
+ID, original severity, state and summary can be checked separately. This checks
+the requested output contract, not full prose semantics. The harness regression
+tests run with the normal repository unit tests.
 
-Autofix grading copies only `invoice.py` into a disposable worker. A trusted
-parent sends function inputs and checks nine returned values; the candidate
-never controls the expected values or test verdict. Output is capped at 64 KiB.
-The agent also runs the fixture's five-test suite. The worker clears inherited environment variables and
-denies network and file access outside the inputs, scratch space and system/Python
-runtime. This requires macOS `sandbox-exec` (including its system dyld profile)
-or Linux `bubblewrap`; missing isolation fails grading. Regrading uses the same
-worker. Repository-local Git environment overrides are removed before fixture
-setup and host launch. Retained skill integrity is checked against the recorded
-launch digest; a separate gate requires it to match today's source skills.
+Native shell execution is disabled in Claude and Codex and denied by the
+Antigravity ACP permission callback. Any observed shell attempt fails grading,
+regardless of command syntax or exit code. The hosts use narrow fixture MCP
+capabilities to read task/skill files, inspect fixed Git status/diff commands,
+pass arguments to the immutable mock CLI, edit only `invoice.py` in the Autofix
+case, and run isolated checks. No capability accepts shell code, arbitrary
+Python, an environment override or a general file-write path. Missing repository
+instruction files are reported as absent. Outside paths and private fixture
+state are not readable through these tools.
 
-Claude loads a temporary plugin with `--plugin-dir`, ignores user settings and
-hooks, and connects only to the local fixture server. Codex loads byte-identical
-workspace skills with `--ignore-user-config` and a workspace-write sandbox;
-this avoids installing into the user's plugin cache. Antigravity loads the
-workspace plugin through its native ACP interface. Its runner currently requires
-macOS `sandbox-exec` to hide global customizations without changing installed
-integrations. The ACP client answers each permission request, allowing only
-fixture reads, the mock MCP server/CLI, read-only Git checks, fixture tests,
-invoice edits in the Autofix case, and cleanup of its generated Python cache.
-Unknown operations are denied and fail the eval. This avoids unsupported nested
-macOS sandboxes and headless permission prompts. All hosts are told to use only
-the current package and mock services; this is a cooperative behavior eval,
-not a hostile-agent containment test.
+The fixture backend runs in the parent evaluator, outside native host processes
+and sandboxes. A stdio adapter connects over authenticated loopback HTTP; the
+per-run endpoint file is private to the current user. This lets Antigravity use
+the same isolated worker without unsupported nested macOS sandboxes. Candidate
+Python is never imported by the native host or the backend. Both agent-requested
+checks and final grading copy only `invoice.py` into a disposable worker. A
+trusted parent sends function inputs and checks nine returned values; the
+candidate never controls the expected values or verdict. A successful agent
+check must match the final source hash. Worker output is capped at 64 KiB.
+The worker clears inherited environment variables and denies network and file
+access outside the inputs, scratch space and system/Python runtime. This requires
+macOS `sandbox-exec` (including its system dyld profile) or Linux `bubblewrap`;
+missing isolation fails grading. Regrading uses the same worker. Repository-local
+Git environment overrides are removed before setup and host launch. Retained
+skill integrity is checked against the launch digest, which must also match
+today's source skills.
+
+Claude loads a temporary plugin with `--plugin-dir` and `--restricted`, exposes
+only its Skill tool and the fixture MCP server, and ignores user settings/hooks.
+Codex loads byte-identical workspace skills with `--ignore-user-config` and a
+read-only sandbox. Shell, external apps, browser, computer use and image generation
+are disabled; its JavaScript MCP-dispatch layer remains enabled. Neither host
+requires installation into the user's plugin cache. Antigravity loads the
+workspace plugin through native ACP. Its runner currently requires macOS
+`sandbox-exec` to hide global customizations without changing installed
+integrations. ACP permits fixture reads and the mock MCP server; native commands,
+native edits and unknown operations are denied and fail the eval. All hosts use
+their normal model authentication. This is a cooperative behavior evaluation,
+not a hostile-agent containment test or qualification of native shell-command
+generation and permission flows.
 
 These cases do not certify marketplace installation, slash/dollar picker UI,
 production schemas, binary trust, credential recovery, live service behavior,

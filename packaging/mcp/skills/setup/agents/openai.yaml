@@ -1,4 +1,4 @@
 interface:
   display_name: "Set up CodeRabbit"
   short_description: "Connect CodeRabbit and tailor reviews to your repository"
-  default_prompt: "Use $coderabbit:setup to connect CodeRabbit and offer repository-specific review settings, or continue a review I already requested."
+  default_prompt: "Use this independently assembled MCP package's setup skill to connect CodeRabbit and offer repository-specific review settings, or continue a review I already requested. The current root plugin uses coderabbit-config instead."
