@@ -7,7 +7,11 @@
   "plugins": [
     {
       "name": "coderabbit",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "coderabbitai/skills",
+        "ref": "main"
+      },
       "description": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code."
     }
   ]

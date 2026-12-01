@@ -1,16 +1,23 @@
 # CodeRabbit source marketplace for Junie CLI
 
-This repository's `.claude-plugin/marketplace.json` indexes the existing
-CodeRabbit plugin at the repository root. It reuses the canonical skills,
-agents, branding and hosted MCP declaration; it does not copy them into a
-separate Junie package.
+The [Junie catalog](../packaging/junie/marketplace.json) references the existing
+CodeRabbit plugin in `coderabbitai/skills` on `main`. It reuses the canonical
+skills, agents, branding and hosted MCP declaration from that plugin.
+
+The catalog lives under `packaging/junie/` and is loaded by its direct JSON
+URL. It adds no catalog to `.claude-plugin/` and changes no existing plugin
+manifest, component or connection setting.
 
 ## Status
 
-This is a source catalog candidate. Junie documents support for Claude-format
-marketplaces, but installation, component loading, OAuth scope handling and
-runtime behavior of this package have not been qualified in Junie. It is not
-a listing in the built-in `JetBrains/junie-extensions` catalog, and it does not
+This is a source catalog candidate using Junie's documented support for
+Claude-format marketplaces loaded from an HTTP(S) JSON URL. The entry uses
+the Claude marketplace format's GitHub source object to reference the
+canonical plugin on `main`.
+
+Installation, remote source resolution, component loading, OAuth scope
+handling and runtime behavior have not been qualified in Junie. This is not
+a listing in the built-in `JetBrains/junie-extensions` catalog and does not
 establish MCP Apps rendering or compatibility with JetBrains AI Assistant.
 
 ## Add the source marketplace
@@ -18,28 +25,36 @@ establish MCP Apps rendering or compatibility with JetBrains AI Assistant.
 In an interactive Junie CLI session:
 
 1. Open `/extensions`, select **Marketplaces**, and choose **Add marketplace**.
-2. Enter `https://github.com/coderabbitai/skills`.
+2. Enter the catalog URL:
+   `https://raw.githubusercontent.com/coderabbitai/skills/main/packaging/junie/marketplace.json`.
 3. Find `coderabbit` in the `coderabbit` marketplace and choose the intended
    project or user installation scope. Review the referenced package before
    installing it.
 
-Junie also documents `/extensions marketplace add coderabbitai/skills` for
-adding the source inline. Use **Update** in the installed extension's menu to
-pull later source changes; Junie does not automatically replace cached git
-marketplace packages.
+The same catalog can be added inline:
+
+```text
+/extensions marketplace add https://raw.githubusercontent.com/coderabbitai/skills/main/packaging/junie/marketplace.json
+```
+
+Use the JSON URL, not the repository shorthand: this repository does not
+provide a root marketplace index. The URL becomes available on `main` after
+the catalog change is merged. Use **Update** in the installed extension's
+menu to pull later source changes; Junie does not automatically replace
+cached git or URL marketplace packages.
 
 ## Hosted MCP and local reviews
 
-Choose the connection for your organization's region before authorizing.
-The existing Claude manifest declares the US endpoint
-`https://mcp.coderabbit.ai/` and its explicit OAuth scopes. For a US
-organization, complete Junie's browser-based authorization for that
-connection and select the intended CodeRabbit organization.
+The marketplace reuses the canonical connection named `coderabbit` at
+`https://mcp.coderabbit.ai/` and its explicit OAuth scopes.
+**This setup targets CodeRabbit's US region only.** For a US organization,
+complete Junie's browser-based authorization for that connection and select
+the intended CodeRabbit organization.
 
-For an EU organization, skip the declared US connection. Use Junie's manual
-hosted-server setup with `https://mcp.eu.coderabbit.ai/`, authorize that EU
-connection, and follow the regional guidance in the
-[MCP connection guide](mcp.md). Never copy tokens between hosts or regions.
+If you sign in at `app.eu.coderabbit.ai`, do not authorize this US setup.
+Follow the official
+[regional connection guidance](https://docs.coderabbit.ai/api/mcp#availability)
+instead. This catalog does not add a separate regional package or connection.
 
 Inspect the permissions actually granted for the selected connection. The
 manifest's requested scopes do not prove that Junie imports or grants them
@@ -51,13 +66,21 @@ authentication, as described by the canonical `code-review` and
 does not start a review or upload local files. Host permissions and available
 tools still govern which workflows can run.
 
+## Claude source boundary
+
+The Claude directory listing also follows `main`. Merging this catalog may
+trigger its normal source scan, but this change does not edit Claude's
+`.claude-plugin/` metadata, canonical skills, agents, commands or MCP
+declaration. The Junie catalog is installation metadata outside those paths;
+it does not duplicate or override the plugin's version or components.
+
+The catalog does not change the Claude listing's publishing settings or
+submit a version for review. Directory importer behavior has not been tested.
+
 ## Maintainer references
 
 - [Junie extension marketplaces](https://junie.jetbrains.com/docs/junie-cli-extensions.html)
 - [Junie MCP configuration and OAuth](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html)
 - [Claude-compatible marketplace format](https://code.claude.com/docs/en/plugins/create-marketplace)
+- [GitHub plugin source fields](https://code.claude.com/docs/en/plugins/marketplace-reference#github-plugin-source)
 - [Canonical CodeRabbit plugin](../.claude-plugin/plugin.json)
-
-The marketplace entry uses `source: "./"`, relative to this repository's root.
-The plugin manifest remains authoritative for its version and connection;
-the catalog does not declare a second plugin version or another endpoint.
