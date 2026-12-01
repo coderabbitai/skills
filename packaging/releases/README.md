@@ -14,7 +14,7 @@ The instructions below describe older MCP/runtime candidates, not this profile.
 
 The repository-root Claude 1.3.0 candidate combines remote MCP with standalone
 CLI local reviews. It declares no review hook and has no managed-runtime pins.
-Its source is `main`; directory validation and publication remain separate.
+Its source was `main`; directory validation and publication remained separate.
 
 The 1.3.0 and 1.3.1 files below are historical inputs for the MCP handoff packages.
 Independently assembled variants still use the instructions below; they do not
@@ -43,14 +43,17 @@ python3 scripts/assemble-plugin.py --client claude \
 The matching Claude hook package includes the [MCP changelog](claude-1.3.0.md).
 Other clients, versions or launcher modes omit these release notes and their link.
 Qualify the exact package before publication. Keep the plugin name `coderabbit`
-and the existing directory submission. The historical 1.3.0 candidate used a
-separate distribution ref. The repository-root listing now follows `main`; do not
-switch it back to an assembled distribution branch.
+and the existing directory submission. The historical assembled 1.3.0 candidate
+used a separate distribution ref; the later repository-root candidate followed
+`main`. The current 1.4.0 directory release instead tracks
+`codex/claude-directory-1.4.0`, generated with the Claude directory profile linked
+above. Do not submit these historical assembled runtime packages for that release.
 
 For independently assembled variants, use a channel-specific ref such as
 `claude-mcp-1.3.0`, not a `v*` tag: `v*` tags trigger the shared standalone release
 workflow. A GitHub release for an assembled variant must not replace the shared
-skills release as Latest. The native repository-root listing follows `main`.
+skills release as Latest. These historical variant refs are separate from the
+current directory release branch.
 Disable directory auto-publish before switching its tracked ref, verify the
 imported version and data-handling disclosure, then complete the directory's
 review/publish flow.
