@@ -18,6 +18,7 @@
     "coderabbit",
     "claude-code"
   ],
+  "privacyPolicyUrl": "https://www.coderabbit.ai/privacy-policy",
   "mcpServers": {
     "coderabbit": {
       "type": "http",
