@@ -15,6 +15,17 @@ spec.loader.exec_module(sync_refs)
 
 
 class StandaloneSkillTests(unittest.TestCase):
+    def test_each_agent_resolves_its_matching_canonical_skill(self):
+        skills = {p.parent.name for p in (ROOT / 'skills').glob('*/SKILL.md')}
+        agents = {p.stem: p for p in (ROOT / 'agents').glob('*.md')}
+        self.assertEqual(set(agents), skills)
+        for name, path in agents.items():
+            with self.subTest(agent=name):
+                self.assertRegex(path.read_text(), rf'(?m)^name: {re.escape(name)}$')
+                targets = [(path.parent / link).resolve() for link in re.findall(r'\]\(([^)]+/SKILL.md)\)', path.read_text())]
+                self.assertEqual(targets, [(ROOT / 'skills' / name / 'SKILL.md').resolve()])
+                self.assertTrue(targets[0].is_file())
+
     def test_each_skill_can_resolve_its_references_when_installed_alone(self):
         for skill in (ROOT / 'skills').glob('*/SKILL.md'):
             with self.subTest(skill=skill.parent.name), tempfile.TemporaryDirectory() as directory:

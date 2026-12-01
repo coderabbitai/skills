@@ -56,10 +56,11 @@ owner/repo should I fix first?”** Follow up with “Draft a ticket for the
 first one” or “How much would a new full scan cost?”
 
 Four skills: `/coderabbit-review`, `/coderabbit-autofix`, `/coderabbit-config` and
-`/coderabbit-secure`. One report-only agent, `coderabbit-review`, returns
-findings and proposed fixes. Review-and-fix requests use the review skill;
-existing findings can use the autofix skill. Both apply authorized fixes in the
-main conversation using the same procedures. After a local
+`/coderabbit-secure`. Four matching agents use those same skills. The review
+agent returns findings and proposed fixes; Autofix applies authorized existing
+fixes, Config handles authorized configuration work, and Secure investigates
+Deep Scan findings and performs authorized follow-up. The main conversation
+handles user decisions, sign-in, consent and final presentation. After a local
 review, the agent shows findings in chat. Ask **“Set up inline CodeRabbit
 review cards”** to register a compatible local CLI. When the session confirms
 Apps for this local connection, the agent sends only the card ID to it. With no usable

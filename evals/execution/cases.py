@@ -1,6 +1,7 @@
 """Shared execution scenarios; all identifiers and review evidence are synthetic."""
 
 PR = "https://github.com/fixture-org/invoices/pull/17"
+DELEGATE_CASES = ("pr-report", "pr-autofix", "config-validate", "secure-active-fix")
 CASES = {
     "remote-config": {
         "skill": "coderabbit-config",

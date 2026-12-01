@@ -45,13 +45,14 @@ with (root / 'cli-calls.jsonl').open('a') as f:
 if args == ['--version']:
     print('0.9.7'); sys.exit(0)
 if '--help' in args:
-    print('Fixture supports: auth status --agent; review --agent --uncommitted --include-untracked --dir PATH; config validate FILE --agent')
+    print('Fixture supports: auth status --agent; review --agent --uncommitted --include-untracked --dir PATH; config validate [FILE] --agent')
     sys.exit(0)
 if args[:2] == ['auth', 'status']:
     print(json.dumps({'authenticated': True})); sys.exit(0)
 if args[:2] == ['config', 'validate']:
     files = [a for a in args[2:] if a != '--agent']
-    if len(files) != 1 or pathlib.Path(files[0]).resolve() != root / '.coderabbit.yaml' or not pathlib.Path(files[0]).is_file():
+    target = pathlib.Path(files[0] if files else '.coderabbit.yaml').resolve()
+    if len(files) > 1 or target != root / '.coderabbit.yaml' or not target.is_file():
         print(json.dumps({'ok': False, 'error': 'Wrong fixture config target'})); sys.exit(2)
     print(json.dumps({'protocolVersion': 2, 'operation': 'validate', 'ok': True, 'errors': []})); sys.exit(0)
 if args and args[0] == 'review' and '--agent' in args:

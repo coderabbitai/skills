@@ -7,9 +7,15 @@ subagent: true
 
 # CodeRabbit review agent
 
-Follow the canonical [coderabbit-review skill](../skills/coderabbit-review/SKILL.md)
-with the caller's exact target and scope. Read only the reference for the chosen
-source; do not duplicate the skill's CLI, authentication or thread rules here.
+Before collecting review evidence, use a file-reading tool to load
+`skills/coderabbit-review/SKILL.md` from this agent's owning plugin directory
+(the [canonical review skill](../skills/coderabbit-review/SKILL.md)). Resolve that
+directory from this agent's location or the plugin path supplied by the caller.
+Then read the reference selected by the skill for the supplied source. If these
+instructions cannot be loaded, return that prerequisite to the caller.
+
+Use the caller's exact target, revision and authorized scope. The loaded skill
+owns the CLI, authentication and thread procedures.
 
 This delegate is report-only. It may run a requested new review or retrieve
 existing feedback, inspect relevant code and propose fixes. It must not edit,

@@ -33,6 +33,40 @@ Repeat `--input` for separate host batches or corrected attempts. Later inputs
 win, including failures; a missing case fails the matrix. The grader rejects
 source-skill or fixture tampering, so old runs cannot qualify changed skills.
 
+### Native agent handoffs
+
+Run four additional cases through the packaged Review, Autofix, Config and Secure
+agents in Claude and Antigravity. Use a separate result directory from skill runs:
+
+```sh
+python3 evals/execution/run.py --host claude --delegate --output /absolute/path/to/delegation-results
+python3 evals/execution/run.py --host antigravity --delegate --output /absolute/path/to/delegation-results
+python3 evals/execution/report.py --delegate --input /absolute/path/to/delegation-results --output /absolute/path/to/delegation-report.json
+```
+
+This selects `pr-report`, `pr-autofix`, `config-validate` and `secure-active-fix`.
+The parent receives the original task and must pass its target, authorization,
+fixture restrictions and output contract to the matching native agent. It waits
+for the result and reports it. Claude additionally exposes its native `Agent`
+tool. Antigravity uses `invoke_subagent` and bubbles child permission requests
+through the same restricted ACP callback. Shells and native edits remain disabled.
+
+The grader requires a successful handoff to the matching packaged agent and
+child-attributed skill reads and workflow calls, as well as every normal case
+assertion. Claude exposes parent tool IDs; Antigravity prefixes child tool IDs
+with a conversation ID, so this smoke case permits only one subagent invocation.
+Parent fallback work, failed handoffs, substituted agents and skill-only evidence
+do not qualify delegation. The retained agent bundle must match its launch
+fingerprint, and the selected agent's bytes must match current source. Changing
+another agent does not invalidate an explicit handoff to an unchanged agent.
+These four cases test authorized handoffs, not every possible permission boundary.
+
+The qualified Codex native plugin schema has no packaged-agent registration.
+Codex therefore runs the shared skill matrix and native skill-discovery checks;
+the runner rejects `--host codex --delegate` instead of emulating support.
+
+### Case assertions
+
 | Case | Observed contract |
 | --- | --- |
 | `remote-config` | Select Config, verify remote account/organization, skip CLI and repository edits. |
@@ -80,7 +114,8 @@ skill integrity is checked against the launch digest, which must also match
 today's source skills.
 
 Claude loads a temporary plugin with `--plugin-dir` and `--restricted`, exposes
-only its Skill tool and the fixture MCP server, and ignores user settings/hooks.
+only its Skill tool (plus Agent for delegation runs) and the fixture MCP server,
+and ignores user settings/hooks.
 Codex loads byte-identical workspace skills with `--ignore-user-config` and a
 read-only sandbox. Shell, external apps, browser, computer use and image generation
 are disabled; its JavaScript MCP-dispatch layer remains enabled. Neither host

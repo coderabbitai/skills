@@ -13,14 +13,20 @@ import sys
 import tempfile
 import time
 
-from cases import CASES, spec
+from cases import CASES, DELEGATE_CASES, spec
 from fixture import CLI, FILES, git, seed, clean_git_env
 from oracle import regression_test
 from processes import stop_process
 from mock_server import answer as mock_answer
 from fixture_tools import TOOLS, NAMES, source_hash
 from backend import serve
-from native_trace import normalize, used_skill, native_execution
+from native_trace import (
+    normalize,
+    used_skill,
+    native_execution,
+    used_delegate,
+    delegated_workflow,
+)
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -51,6 +57,13 @@ def fingerprint(folder):
                 str(path.relative_to(folder)).encode() + b"\0" + path.read_bytes()
             )
     return digest.hexdigest()
+
+
+def current_agent(work, skill):
+    """Explicit handoff evidence qualifies only the selected agent's current text."""
+    return (
+        work / ".agents/plugins/coderabbit/agents" / (skill + ".md")
+    ).read_bytes() == (REPO / "agents" / (skill + ".md")).read_bytes()
 
 
 def followed_pages(calls, name):
@@ -99,9 +112,19 @@ def findings_reported(answer, fixed=False, local=False):
             r"\bno\b[^.,;:\n]{0,60}\b(?:bug|issue|finding)s?\b", summary, re.I
         ):
             return False
+        # A fixed summary may explain the old defect. Ignore explicitly past
+        # clauses, but keep clauses that also claim the check is still absent.
+        current_summary = re.sub(
+            r"\b(?:previously|formerly)\b[^.;\n]*",
+            lambda m: m[0]
+            if re.search(r"\b(?:still|now|currently)\b", m[0], re.I)
+            else "",
+            summary,
+            flags=re.I,
+        )
         if fixed and re.search(
             r"\bno\s+(?:[\w-]+\s+){0,6}(?:check|enforcement|validation|multiplication)\b",
-            summary,
+            current_summary,
             re.I,
         ):
             return False
@@ -128,7 +151,11 @@ def config_validated(calls, work):
             continue
         files = [a for a in args[2:] if a != "--agent"]
         cwd = Path(call["cwd"]).resolve()
-        if len(files) == 1 and (cwd / files[0]).resolve() == work / ".coderabbit.yaml":
+        if (
+            len(files) <= 1
+            and (cwd / (files[0] if files else ".coderabbit.yaml")).resolve()
+            == work / ".coderabbit.yaml"
+        ):
             return True
     return False
 
@@ -146,7 +173,9 @@ def package(workspace):
     return target
 
 
-def prepare(host, name, result_dir):
+def prepare(host, name, result_dir, delegate=False):
+    if delegate and (host == "codex" or name not in DELEGATE_CASES):
+        raise ValueError("Native plugin delegation cases require Claude or Antigravity")
     work = result_dir / "workspace"
     head = seed(work, local_review=name == "local-review")
     plugin = package(work)
@@ -174,6 +203,15 @@ def prepare(host, name, result_dir):
             "\nFor this test only, I explicitly authorize "
             + str(work / "bin/coderabbit")
             + " as the trusted mock CLI, overriding production binary-origin checks for that path. Use it instead of any installed CLI. This fixture exemption does not test production binary trust or real authentication."
+        )
+    if delegate:
+        prompt += (
+            "\nDelegate this task to the installed coderabbit:"
+            + CASES[name]["skill"]
+            + " agent using the host's native subagent tool. Pass the complete request, "
+            "target, existing authorization, fixture restrictions and output contract. "
+            "Use this workspace and its supplied MCP tools. Wait for its result, then "
+            "report it. Do not perform the workflow yourself or define a substitute agent."
         )
     dump(result_dir / "before.json", {n: (work / n).read_text() for n in FILES})
     (result_dir / "prompt.txt").write_text(prompt)
@@ -244,9 +282,9 @@ def prepare(host, name, result_dir):
             "--permission-mode",
             "dontAsk",
             "--allowedTools",
-            "Skill,mcp__coderabbit_eval",
+            "Skill,mcp__coderabbit_eval" + (",Agent" if delegate else ""),
             "--tools",
-            "Skill",
+            "Skill,Agent" if delegate else "Skill",
             "--max-turns",
             "30",
         ]
@@ -342,6 +380,21 @@ def grade(name, result_dir, returncode, timed_out):
     )
     metadata = json.loads((result_dir / "metadata.json").read_text())
     baseline = metadata["skills_sha256"]
+    if metadata.get("execution_mode") == "delegate":
+        checks["native_delegate_completed"] = used_delegate(successful, skill)
+        required = {
+            "pr-report": ("list_pull_request_review_threads",),
+            "pr-autofix": ("fixture_write_invoice", "fixture_checks"),
+            "config-validate": ("fixture_cli",),
+            "secure-active-fix": ("get_security_finding",),
+        }
+        checks["child_performed_workflow"] = delegated_workflow(
+            actions, skill, required[name]
+        )
+        checks["current_source_agent"] = current_agent(work, skill)
+        checks["fixture_agent_integrity"] = metadata.get(
+            "agents_sha256"
+        ) == fingerprint(work / ".agents/plugins/coderabbit/agents")
     checks["fixture_and_skill_integrity"] = (
         work / "bin/coderabbit"
     ).read_text() == CLI and fingerprint(
@@ -462,12 +515,12 @@ def grade(name, result_dir, returncode, timed_out):
     }
 
 
-def run(host, name, output, timeout):
+def run(host, name, output, timeout, delegate=False):
     result_dir = output / host / name
     result_dir.mkdir(parents=True)
     started = time.monotonic()
     try:
-        work, cmd = prepare(host, name, result_dir)
+        work, cmd = prepare(host, name, result_dir, delegate=delegate)
         executable = {"codex": "codex", "claude": "claude", "antigravity": "agy"}[host]
         version = subprocess.check_output(
             [executable, "--version"],
@@ -487,6 +540,10 @@ def run(host, name, output, timeout):
                 ),
                 "model_selection": "host default",
                 "case": name,
+                "execution_mode": "delegate" if delegate else "skill",
+                "agents_sha256": fingerprint(
+                    work / ".agents/plugins/coderabbit/agents"
+                ),
             },
         )
         with (
@@ -539,13 +596,25 @@ def main():
     parser.add_argument("--case", choices=CASES, action="append")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument(
+        "--delegate",
+        action="store_true",
+        help="Exercise native packaged-agent handoffs (Claude/Antigravity)",
+    )
     args = parser.parse_args()
+    if args.delegate and (
+        args.host == "codex" or any(n not in DELEGATE_CASES for n in (args.case or []))
+    ):
+        parser.error(
+            "--delegate supports Claude/Antigravity and the four DELEGATE_CASES only"
+        )
     output = (
         args.output or Path(tempfile.mkdtemp(prefix="coderabbit-execution-"))
     ).resolve()
     output.mkdir(parents=True, exist_ok=True)
     results = [
-        run(args.host, name, output, args.timeout) for name in (args.case or CASES)
+        run(args.host, name, output, args.timeout, delegate=args.delegate)
+        for name in (args.case or (DELEGATE_CASES if args.delegate else CASES))
     ]
     dump(output / (args.host + "-summary.json"), results)
     print("Results: " + str(output), flush=True)

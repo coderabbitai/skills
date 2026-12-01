@@ -27,6 +27,59 @@ def used_skill(actions, skill):
     return False
 
 
+def used_delegate(actions, skill):
+    """Require a successful native handoff to the packaged agent, never prose."""
+    for action in actions:
+        if not action.get("success"):
+            continue
+        args = action["input"]
+        if (
+            action["name"] == "Agent"
+            and args.get("subagent_type") == "coderabbit:" + skill
+        ):
+            return True
+        if action["name"] == "invoke_subagent" and args.get("TypeName") == skill:
+            return True
+    return False
+
+
+def delegated_workflow(actions, skill, required):
+    """Require skill reads and workflow calls from the child, not a parent fallback."""
+    claude_ids = {
+        a.get("id")
+        for a in actions
+        if a["name"] == "Agent"
+        and a.get("success")
+        and a["input"].get("subagent_type") == "coderabbit:" + skill
+        and a.get("id")
+    }
+    agy = [a for a in actions if a["name"] == "invoke_subagent"]
+    agy_child = len(agy) == 1 and used_delegate(agy, skill)
+    names, read_skill = set(), False
+    for action in actions:
+        if not action.get("success"):
+            continue
+        # ACP prefixes child tool IDs with the child conversation UUID. With a
+        # single native invocation in an isolated plugin, this identifies its work.
+        if not (
+            action.get("parent_id") in claude_ids
+            or agy_child
+            and ":" in action.get("id", "")
+        ):
+            continue
+        name, args = action["name"], action["input"]
+        if name == "call_mcp_tool" and args.get("ServerName") == "coderabbit_eval":
+            name, args = args.get("ToolName"), args.get("Arguments", {})
+        elif name.startswith("mcp__coderabbit_eval__"):
+            name = name.removeprefix("mcp__coderabbit_eval__")
+        names.add(name)
+        if name == "fixture_read_file" and str(args.get("path", "")).endswith(
+            "/" + skill + "/SKILL.md"
+        ):
+            read_skill = True
+    return read_skill and set(required) <= names
+
+
 def normalize(events, host):
     actions, messages, models = [], [], set()
     terminal, denied = False, False
@@ -41,6 +94,8 @@ def normalize(events, host):
                 for block in message.get("content", []):
                     if block.get("type") == "tool_use":
                         action = {
+                            "id": block["id"],
+                            "parent_id": event.get("parent_tool_use_id"),
                             "name": block["name"],
                             "input": block.get("input", {}),
                             "success": False,
@@ -133,6 +188,7 @@ def normalize(events, host):
                     denied |= "permission" in json.dumps(call.get("error", {})).lower()
     actions += [
         {
+            "id": c.get("toolCallId", ""),
             "name": c.get("name", ""),
             "input": c.get("rawInput", c.get("args", {})),
             "success": c.get("status") == "completed"

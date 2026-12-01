@@ -7,11 +7,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-from cases import CASES
+from cases import CASES, DELEGATE_CASES
 from run import dump, grade
 
 
-def report(inputs, hosts):
+def report(inputs, hosts, delegate=False):
     selected = {}
     for root in inputs:
         for host in hosts:
@@ -21,7 +21,7 @@ def report(inputs, hosts):
                     selected[host, folder.name] = folder / "result.json"
     results = []
     for host in hosts:
-        for name in CASES:
+        for name in DELEGATE_CASES if delegate else CASES:
             path = selected.get((host, name))
             if path is None:
                 result = {"passed": False, "failed": ["missing_execution"]}
@@ -37,6 +37,13 @@ def report(inputs, hosts):
                             "detail": previous.get("blocked"),
                         }
                     else:
+                        metadata = json.loads(
+                            (path.parent / "metadata.json").read_text()
+                        )
+                        if (metadata.get("execution_mode") == "delegate") != delegate:
+                            raise ValueError(
+                                "Evidence execution mode does not match the requested matrix"
+                            )
                         result = grade(
                             name,
                             path.parent,
@@ -68,10 +75,19 @@ def main():
         "--host", choices=("claude", "codex", "antigravity"), action="append"
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--delegate", action="store_true")
     args = parser.parse_args()
+    if args.delegate and "codex" in (args.host or []):
+        parser.error("Codex does not register the packaged Markdown delegates")
     result = report(
         [p.resolve() for p in args.input],
-        args.host or ["claude", "codex", "antigravity"],
+        args.host
+        or (
+            ["claude", "antigravity"]
+            if args.delegate
+            else ["claude", "codex", "antigravity"]
+        ),
+        delegate=args.delegate,
     )
     dump(args.output, result)
     for row in result["results"]:

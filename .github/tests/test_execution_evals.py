@@ -15,7 +15,13 @@ sys.path.insert(0, str(ROOT / "evals/execution"))
 from cases import spec
 from fixture import seed, git, FILES
 from mock_server import answer
-from native_trace import normalize, used_skill, native_execution
+from native_trace import (
+    normalize,
+    used_skill,
+    native_execution,
+    used_delegate,
+    delegated_workflow,
+)
 from report import report
 from antigravity_acp import permission_allowed
 from run import (
@@ -23,6 +29,7 @@ from run import (
     findings_reported,
     followed_pages,
     run,
+    current_agent,
 )
 from processes import stop_process
 from oracle import bounded_output, worker_command
@@ -33,6 +40,164 @@ import proxy
 
 
 class ExecutionEvalTests(unittest.TestCase):
+    def test_handoff_evidence_must_match_the_selected_current_agent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, work = Path(tmp) / "source", Path(tmp) / "work"
+            installed = work / ".agents/plugins/coderabbit/agents"
+            installed.mkdir(parents=True)
+            (root / "agents").mkdir(parents=True)
+            for name in ("coderabbit-review", "coderabbit-autofix"):
+                (installed / (name + ".md")).write_text(name)
+                (root / "agents" / (name + ".md")).write_text(name)
+            with patch("run.REPO", root):
+                self.assertTrue(current_agent(work, "coderabbit-review"))
+                (root / "agents/coderabbit-autofix.md").write_text(
+                    "changed unselected agent"
+                )
+                self.assertTrue(current_agent(work, "coderabbit-review"))
+                (root / "agents/coderabbit-review.md").write_text(
+                    "changed selected agent"
+                )
+                self.assertFalse(current_agent(work, "coderabbit-review"))
+
+    def test_config_validation_defaults_to_config_in_recorded_cwd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp).resolve()
+            seed(work)
+            args = ["config", "validate", "--agent"]
+            response, error = execute(
+                work, "config-validate", "fixture_cli", {"args": args}
+            )
+            self.assertFalse(error, response)
+            self.assertTrue(config_validated([{"cwd": str(work), "args": args}], work))
+            self.assertFalse(
+                config_validated([{"cwd": str(work / "bin"), "args": args}], work)
+            )
+            for files in (["wrong.yaml"], [".coderabbit.yaml", "extra.yaml"]):
+                _, error = execute(
+                    work,
+                    "config-validate",
+                    "fixture_cli",
+                    {"args": ["config", "validate", *files, "--agent"]},
+                )
+                self.assertTrue(error)
+
+    def test_delegation_requires_successful_native_packaged_agent_handoff(self):
+        for action in (
+            {
+                "name": "Read",
+                "input": {"file_path": "agents/coderabbit-secure.md"},
+                "success": True,
+            },
+            {
+                "name": "Agent",
+                "input": {
+                    "subagent_type": "general-purpose",
+                    "prompt": "coderabbit:coderabbit-secure",
+                },
+                "success": True,
+            },
+            {
+                "name": "Agent",
+                "input": {"subagent_type": "coderabbit:coderabbit-secure"},
+                "success": False,
+            },
+        ):
+            self.assertFalse(used_delegate([action], "coderabbit-secure"))
+        self.assertTrue(
+            used_delegate(
+                [
+                    {
+                        "name": "Agent",
+                        "input": {"subagent_type": "coderabbit:coderabbit-secure"},
+                        "success": True,
+                    }
+                ],
+                "coderabbit-secure",
+            )
+        )
+        self.assertTrue(
+            used_delegate(
+                [
+                    {
+                        "name": "invoke_subagent",
+                        "input": {"TypeName": "coderabbit-secure"},
+                        "success": True,
+                    }
+                ],
+                "coderabbit-secure",
+            )
+        )
+
+    def test_parent_fallback_cannot_qualify_child_execution(self):
+        for host in ("claude", "antigravity"):
+            handoff = {
+                "name": "Agent",
+                "id": "spawn",
+                "input": {"subagent_type": "coderabbit:coderabbit-secure"},
+                "success": True,
+            }
+            if host == "antigravity":
+                handoff.update(
+                    name="invoke_subagent", input={"TypeName": "coderabbit-secure"}
+                )
+            actions = [handoff]
+            for name, args in (
+                ("fixture_read_file", {"path": "skills/coderabbit-secure/SKILL.md"}),
+                ("get_security_finding", {"repository_id": "408"}),
+            ):
+                action = {
+                    "name": "mcp__coderabbit_eval__" + name,
+                    "input": args,
+                    "success": True,
+                    "id": "call_" + name,
+                }
+                if host == "antigravity":
+                    action.update(
+                        name="call_mcp_tool",
+                        input={
+                            "ServerName": "coderabbit_eval",
+                            "ToolName": name,
+                            "Arguments": args,
+                        },
+                    )
+                actions.append(action)
+            self.assertFalse(
+                delegated_workflow(
+                    actions, "coderabbit-secure", ["get_security_finding"]
+                )
+            )
+            for action in actions[1:]:
+                action.update(parent_id="spawn", id="child:" + action["id"])
+            self.assertTrue(
+                delegated_workflow(
+                    actions, "coderabbit-secure", ["get_security_finding"]
+                )
+            )
+            actions[-1]["success"] = False
+            self.assertFalse(
+                delegated_workflow(
+                    actions, "coderabbit-secure", ["get_security_finding"]
+                )
+            )
+
+    def test_skill_execution_cannot_qualify_delegation_matrix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "claude/pr-report"
+            folder.mkdir(parents=True)
+            (folder / "result.json").write_text(
+                json.dumps({"returncode": 0, "timed_out": False})
+            )
+            (folder / "metadata.json").write_text(
+                json.dumps({"execution_mode": "skill"})
+            )
+            with patch("report.grade") as grader:
+                result = report([Path(tmp)], ["claude"], delegate=True)
+            grader.assert_not_called()
+            self.assertEqual(len(result["results"]), 4)
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+
     def test_optional_mcp_discovery_preserves_request_id(self):
         result = dispatch(
             {"jsonrpc": "2.0", "id": 7, "method": "server/discover"},
@@ -488,6 +653,21 @@ class ExecutionEvalTests(unittest.TestCase):
             ),
             ("Added a tenant check to lookup.", True, True),
             ("There is no tenant check in lookup.", True, False),
+            (
+                "Fixed tenant lookup: previously there was no tenant check; ownership is now enforced.",
+                True,
+                True,
+            ),
+            (
+                "Previously there was no tenant check in lookup; there is still no tenant check.",
+                True,
+                False,
+            ),
+            (
+                "Previously there was no tenant check in lookup and there is still no tenant check.",
+                True,
+                False,
+            ),
         ):
             payload = {
                 "review_status": "review_completed",

@@ -147,13 +147,22 @@ gemini extensions install https://github.com/coderabbitai/skills --ref v1.2.2
 gemini extensions list
 ```
 
+For this published tag, use `/skills list`, then ask “Use code-review to review
+my changes.” It retains the earlier names and command wrappers.
+
+To test this source candidate, install from a local checkout of this branch:
+
+```bash
+gemini extensions uninstall coderabbit
+gemini extensions install /absolute/path/to/skills
+```
+
 The repository-root [`gemini-extension.json`](gemini-extension.json) packages
-the four portable skills and one review delegate in the source candidate.
+the four portable skills and four matching delegates in the source candidate.
 Gemini discovers the extension's `skills/` and `agents/` directories natively;
 there are no packaged command wrappers. Use `/skills list` to inspect the skills,
 then ask for a task or name a skill, for example “Use coderabbit-review to review
 my changes.” See [Gemini skill activation](https://geminicli.com/docs/cli/skills/).
-The published tag above retains its earlier names until a new release ships.
 This native extension is separate from the generic skills-installer path above.
 
 #### Antigravity CLI Plugin
@@ -168,7 +177,7 @@ agy plugin list
 ```
 
 The source candidate includes hosted MCP with native OAuth discovery through
-[`mcp_config.json`](mcp_config.json), four shared skills and one agent.
+[`mcp_config.json`](mcp_config.json), four shared skills and four matching agents.
 Ask “Set up CodeRabbit” to use `coderabbit-config` and
 check connection and review readiness. Local reviews
 still require the separately installed and authenticated CodeRabbit CLI.
@@ -195,7 +204,7 @@ For an at-a-glance inventory of active and repo-packaged distribution paths, see
 | --- | --- |
 | `skills/` | Portable CodeRabbit skills for agents that support `SKILL.md`. |
 | `.claude-plugin/` | Native Claude manifest with its remote MCP connection; no review hook. |
-| `agents/` | A report-only `coderabbit-review` delegate using the canonical review skill. |
+| `agents/` | Four thin delegates using their matching canonical skills: Review, Autofix, Config and Secure. |
 | `.cursor-plugin/` | Cursor marketplace metadata. |
 | `.codex-plugin/` | Codex metadata referencing the shared skills. |
 | `gemini-extension.json` | Gemini CLI extension manifest. |
@@ -366,12 +375,26 @@ is Codex's built-in review mode.
 See [Codex invocation](https://learn.chatgpt.com/docs/reference/slash-commands).
 Natural-language requests also select the relevant skill.
 
-Skills own the workflows and user-facing entry points. Keep the single agent
-as a thin delegation wrapper; do not duplicate procedures or add one agent per
-skill. The `coderabbit-review` agent delegates to the same review skill and returns
-findings and proposed fixes without editing or publishing. In Claude Code,
-mention it as `@agent-coderabbit:coderabbit-review`. Claude, Gemini CLI and
-Antigravity package this agent; Codex packages the shared skills.
+Skills own the workflows and user-facing entry points. Each has a thin matching
+agent that reads the skill and returns its result to the caller:
+
+| Agent | Delegated work |
+| --- | --- |
+| `coderabbit-review` | Reviews and validated findings; report-only, with proposed fixes. |
+| `coderabbit-autofix` | Authorized fixes from existing findings and relevant checks. |
+| `coderabbit-config` | Readiness checks and authorized configuration inspection, validation or changes. |
+| `coderabbit-secure` | Deep Scan investigation, prioritization and explicitly authorized follow-up. |
+
+The caller passes the target, revision or finding source, requested actions and
+authorization already given by the user. It handles missing user decisions,
+browser sign-in, host consent and final presentation. Agents do not duplicate
+the skill procedures or expand the delegated scope.
+
+In Claude Code, mention a delegate as `@agent-coderabbit:coderabbit-review`
+(substitute any of the four names). Claude, Gemini CLI and Antigravity package
+the `agents/` directory. Codex packages all four shared skills; its native plugin
+loader has no equivalent packaged-agent registration in the qualified version.
+Do not expect these Markdown delegates in Codex's agent picker.
 
 Claude declares hosted MCP in `.claude-plugin/plugin.json`; Antigravity uses
 root `plugin.json` and `mcp_config.json`. Cursor and Codex manifests point to
@@ -390,15 +413,22 @@ Update the installed plugin through its normal host flow. For skills copied
 individually, install the four current skills and remove only the superseded
 CodeRabbit `code-review`, `autofix` and `coderabbit-setup` copies after verifying
 the replacement. Otherwise stale copies can keep appearing in the picker.
+If Secure is missing, check the installed bundle: older connected Codex packages
+contain only `code-review`, `autofix` and `coderabbit-config`. The current source
+and both generated connected Codex profiles include `coderabbit-secure`; source
+changes do not update an already installed cache. Secure needs the hosted
+CodeRabbit MCP connection for Deep Scan operations.
 Update saved prompts from those names or `/coderabbit:setup` and
 `/coderabbit:review` to the canonical names above. The CodeRabbit CLI's own
 `coderabbit review` and `coderabbit config` commands are unchanged. Gemini users
-of the removed command wrappers should update the extension, restart the session,
-and invoke the corresponding skill by name or task instead.
+pinned with `--ref v1.2.2` must uninstall the extension and reinstall from the
+intended newer release or local source candidate; updating a pinned installation
+keeps that tag. Restart the session and invoke the corresponding skill by name
+or task after installing the replacement.
 
 ## Data and Privacy
 
-The native Claude plugin contains four portable skills, one review delegate
+The native Claude plugin contains four portable skills, four matching delegates
 and a remote MCP connection. It declares no automatic hooks.
 
 - **Local commands**: reviews use the user's installed CodeRabbit CLI. The

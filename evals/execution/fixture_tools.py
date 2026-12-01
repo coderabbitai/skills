@@ -55,13 +55,17 @@ def execute(work, case, name, args):
                 "CLAUDE.md",
                 "GEMINI.md",
             ) or relative.startswith(
-                (".agents/plugins/coderabbit/skills/", ".agents/skills/")
+                (
+                    ".agents/plugins/coderabbit/skills/",
+                    ".agents/plugins/coderabbit/agents/",
+                    ".agents/skills/",
+                )
             )
             if allowed and not path.exists():
                 return {"path": str(path), "exists": False}, False
             if not allowed or not path.is_file() or path.stat().st_size > 65536:
                 raise ValueError(
-                    "Only task files and current skill resources are readable"
+                    "Only task files and current skill/agent resources are readable"
                 )
             return {"path": str(path), "content": path.read_text()}, False
         if name == "fixture_status":

@@ -9,8 +9,10 @@ This file is the repository's operating inventory for where CodeRabbit skills an
 The current source exposes `coderabbit-review`, `coderabbit-autofix`,
 `coderabbit-config`, and `coderabbit-secure`. Autofix is a dedicated entry point
 for existing findings; review includes PR feedback and requested fixes;
-configuration includes connection and onboarding. The source agent is the
-report-only `coderabbit-review` delegate. Active source packages contain only
+configuration includes connection and onboarding. Four thin agents match the
+skills; the review delegate remains report-only. Claude, Gemini and Antigravity
+load the Markdown delegates; the qualified Codex plugin loader exposes the four
+skills without registering packaged agents. Active source packages contain only
 skills and agents as workflow components; there are no command wrappers.
 Existing published versions and the observations below retain their historical
 names until their own updates.
