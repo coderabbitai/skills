@@ -6,6 +6,10 @@ tree from the shared source and submit it on the dedicated
 `codex/claude-directory-1.4.0` release branch. Do not merge the reduced release
 tree into `main`; maintain skills, agents and evals on `main`.
 
+Before building a release, check out the intended source commit and require
+`git status --porcelain` to be empty. Commit or separate any local changes first;
+the output must be reproducible from that exact recorded commit.
+
 ```sh
 python3 packaging/claude-directory/build.py /tmp/coderabbit-claude-release
 claude plugin validate /tmp/coderabbit-claude-release
@@ -24,6 +28,10 @@ other host manifests and their assets are not runtime dependencies and are not
 shipped. This is a distinct installable artifact, not an archive filter or hidden
 runtime download. Every installed instruction and resource is available for
 directory inspection. The full source and tests remain public on `main`.
+
+Check the build report before publishing: `source_commit` must be the intended
+commit and `source_dirty` must be `false`. A dirty build is only a local preview;
+stop and rebuild from a clean checkout rather than submitting it.
 
 Publish the generated tree as an ordinary commit on the release branch with the
 source commit and output digest in the commit message. Preserve the existing
