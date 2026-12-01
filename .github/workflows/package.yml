@@ -47,3 +47,5 @@ jobs:
         run: |
           python3 packaging/codex-connected/build.py portal "$RUNNER_TEMP/coderabbit-portal.zip"
           python3 packaging/codex-connected/build.py native "$RUNNER_TEMP/coderabbit-native.zip"
+      - name: Build Claude directory profile
+        run: python3 packaging/claude-directory/build.py "$RUNNER_TEMP/coderabbit-claude"
