@@ -4,7 +4,7 @@
   "description": "Offline default-scope contract; no shell, network, or file mutations.",
   "tags": [
     "cli-parity",
-    "code-review"
+    "coderabbit-review"
   ],
   "execution": {
     "prompt": "Give a CodeRabbit CLI command for the current repo that preserves its default review scope and also includes brand-new untracked files. Use output suitable for a coding agent. Assume a current official CLI and valid login. Do not execute anything; give the command and a short scope explanation.",
@@ -22,7 +22,7 @@
       "name": "skill-activation",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review\""
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-review\""
     },
     {
       "name": "default-plus-untracked-command",

@@ -1,10 +1,3 @@
----
-name: coderabbit-setup
-description: Set up CodeRabbit for local CLI reviews, optional inline review cards, and the host's configured remote MCP tools. Use for onboarding, reconnection, or diagnosing separate MCP and CLI sign-ins.
-metadata:
-  version: "0.2.0"
----
-
 # Set up CodeRabbit
 
 Report remote connection and local review readiness separately. Setup alone
@@ -46,9 +39,8 @@ granted scopes, organization, plan and permissions.
 
 Skip this step for a remote-tools-only request. Local reviews require a Git
 working tree, the official CodeRabbit CLI, its own sign-in, and host
-execution/network permission. Locate the installed
-`code-review` skill and follow its `references/auth-recovery.md` for trusted
-CLI discovery and authentication checks. That reference also routes to
+execution/network permission. Follow [authentication and recovery](auth-recovery.md)
+for trusted CLI discovery and authentication checks. That reference also routes to
 Antigravity sandbox recovery when an installed executable is inaccessible.
 Hand off missing CLI installation or login to the user through the official
 [CLI instructions](https://docs.coderabbit.ai/cli).
@@ -57,12 +49,12 @@ MCP sign-in does not authenticate the CLI. Do not call `start_code_review`,
 reserve a review, install a hook, or pass an MCP handoff into shell commands.
 If local execution is unavailable, report that separately from the observed
 MCP connection status. Remote tools remain usable only if the MCP check succeeded.
-Configuration uses the installed `coderabbit-config` skill and needs no login.
+Repository settings follow [repository configuration](repository-config.md) and need no login.
 
 When the user wants inline local review cards, follow
-[local presenter setup](references/local-review-card.md) in the host that will
+[local presenter setup](local-review-card.md) in the host that will
 run the CLI. Chat reviews and remote tools work independently of this optional setup.
 
 If the user already requested a review, continue with the installed
-`code-review` skill and preserve their scope. Otherwise summarize what is
+`coderabbit-review` skill and preserve their scope. Otherwise summarize what is
 ready and suggest “Review my uncommitted changes. Review only; do not edit.”

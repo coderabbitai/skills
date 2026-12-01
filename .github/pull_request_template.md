@@ -4,7 +4,7 @@
 
 ## Affected surfaces
 
-<!-- List canonical skills, commands, agents, manifests, docs, and distribution channels. -->
+<!-- List canonical skills, agents, manifests, docs, and distribution channels. -->
 
 ## Public references
 
@@ -20,6 +20,6 @@
 - [ ] Detailed material uses focused references and progressive disclosure.
 - [ ] Repeatable deterministic operations use scripts or tools when practical.
 - [ ] Every referenced file, script, tool, command, and option exists.
-- [ ] Native commands, agents, manifests, docs, and distribution records remain aligned.
+- [ ] Skills, agents, manifests, docs, and distribution records remain aligned; no command components are packaged.
 - [ ] The change follows the Agent Skills specification, AGENTS.md open format, and current public guidance for every declared host.
 - [ ] The pull request contains no credentials, private links, private configuration, or private operational details.

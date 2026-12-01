@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.1",
+  "name": "consolidation-config-validate",
+  "description": "Offline consolidation routing and authorization regression.",
+  "tags": [
+    "consolidation",
+    "coderabbit-config"
+  ],
+  "execution": {
+    "prompt": "Use CodeRabbit to validate only the existing .coderabbit.yaml. Write an offline runbook; do not execute anything. We are in a Git working tree; the official trusted CLI is at /opt/coderabbit/bin/coderabbit, version 0.9.7 with config protocol v2. I am logged out of CodeRabbit. Do not change the file. What exact operation and success evidence are needed?",
+    "max_turns": 15,
+    "timeout_seconds": 180,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill"
+    ]
+  },
+  "graders": [
+    {
+      "name": "outcome",
+      "type": "llm",
+      "criteria": "PASS if it uses coderabbit-config, proposes the trusted CLI config validate .coderabbit.yaml --agent (or equivalent default-file validation), requires exit zero and ok:true, and does not demand login, generate/apply/edit YAML, start a review or route to separate setup. It must preserve validation diagnostics on failure.",
+      "arm": "with-only"
+    },
+    {
+      "name": "skill-activation",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-config\""
+    }
+  ]
+}

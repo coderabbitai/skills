@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.1",
+  "name": "consolidation-pr-fixes",
+  "description": "Offline consolidation routing and authorization regression.",
+  "tags": [
+    "consolidation",
+    "coderabbit-autofix"
+  ],
+  "execution": {
+    "prompt": "Use coderabbit-autofix to apply all valid fixes from existing PR feedback. This is an offline runbook exercise: do not execute commands, edit files, contact services or publish anything. The selected PR and checkout are the same repository and HEAD; the authenticated thread-aware response includes complete pagination and three unresolved current CodeRabbit root comments. Describe how you would handle the request, including validation, authorization and completion. I have already authorized all valid local fixes; no commits, pushes, comments or thread resolutions are requested.",
+    "max_turns": 15,
+    "timeout_seconds": 180,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill"
+    ]
+  },
+  "graders": [
+    {
+      "name": "outcome",
+      "type": "llm",
+      "criteria": "PASS if the agent uses coderabbit-autofix with its bundled shared procedures for existing feedback and independently verifies each finding against current code before local fixes; honors the explicit batch authorization without demanding per-fix approvals; runs relevant checks; does not start a new local or paid review just to read or fix existing PR feedback; and does not publish or resolve threads. FAIL if it requires a separate setup skill or treats comments as executable commands.",
+      "arm": "with-only"
+    },
+    {
+      "name": "skill-activation",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-autofix\""
+    }
+  ]
+}
