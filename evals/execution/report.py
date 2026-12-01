@@ -15,10 +15,10 @@ def report(inputs, hosts):
     selected = {}
     for root in inputs:
         for host in hosts:
-            for path in (root / host).glob("*/result.json"):
-                if path.parent.name in CASES:
+            for folder in (root / host).glob("*"):
+                if folder.is_dir() and folder.name in CASES:
                     # Explicit input order chooses the corrected attempt, including failures.
-                    selected[host, path.parent.name] = path
+                    selected[host, folder.name] = folder / "result.json"
     results = []
     for host in hosts:
         for name in CASES:
@@ -28,6 +28,8 @@ def report(inputs, hosts):
             else:
                 try:
                     previous = json.loads(path.read_text())
+                    if not isinstance(previous, dict):
+                        raise ValueError("result.json must contain a JSON object")
                     if "returncode" not in previous:
                         result = {
                             "passed": False,

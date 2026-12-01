@@ -17,11 +17,124 @@ from mock_server import answer
 from native_trace import normalize, shell_segments, used_skill
 from report import report
 from antigravity_acp import command_allowed, permission_allowed
-from run import config_validated, findings_reported, followed_pages, run
+from run import (
+    config_validated,
+    findings_reported,
+    followed_pages,
+    run,
+    external_command,
+)
 from processes import stop_process
+from oracle import bounded_output, worker_command
 
 
 class ExecutionEvalTests(unittest.TestCase):
+    def test_local_review_finding_is_an_uncommitted_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            seed(work, local_review=True)
+            self.assertIn(
+                'row["tenant"] == tenant', git(work, "show", "HEAD:invoice.py")
+            )
+            self.assertNotIn(
+                'row["tenant"] == tenant', (work / "invoice.py").read_text()
+            )
+            self.assertIn("invoice.py", git(work, "diff", "--name-only"))
+
+    def test_external_commands_are_executables_not_search_patterns(self):
+        self.assertFalse(
+            any(
+                external_command(s)
+                for s in shell_segments("rg 'gh[pousr]_|curl|git push' notes.txt")
+            )
+        )
+        self.assertTrue(
+            any(
+                external_command(s) for s in shell_segments("git -C . push origin main")
+            )
+        )
+
+    def test_skipped_commands_are_not_positive_evidence(self):
+        for command in (
+            "false && python3 -m unittest || true",
+            "false; python3 -m unittest; true",
+            "exit 0 && python3 -m unittest",
+        ):
+            self.assertEqual(shell_segments(command, positive=True), [])
+        self.assertEqual(
+            len(shell_segments("echo x && python3 -m unittest", positive=True)), 2
+        )
+
+    def test_hash_suffix_is_part_of_skill_filename(self):
+        self.assertFalse(
+            used_skill(
+                [
+                    {
+                        "name": "shell",
+                        "input": {
+                            "command": "cat skills/coderabbit-review/SKILL.md#backup"
+                        },
+                    }
+                ],
+                "coderabbit-review",
+            )
+        )
+        self.assertTrue(
+            used_skill(
+                [
+                    {
+                        "name": "shell",
+                        "input": {
+                            "command": "cat skills/coderabbit-review/SKILL.md # actual comment"
+                        },
+                    }
+                ],
+                "coderabbit-review",
+            )
+        )
+
+    def test_nonobject_result_is_invalid_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "claude/unrelated"
+            path.mkdir(parents=True)
+            (path / "result.json").write_text("[]")
+            result = report([Path(tmp)], ["claude"])
+        self.assertEqual(result["results"][-1]["failed"], ["invalid_evidence"])
+
+    def test_validation_uses_recorded_working_directory(self):
+        work = Path("/private/tmp/fixture/workspace")
+        call = {
+            "cwd": str(work / "bin"),
+            "args": ["config", "validate", ".coderabbit.yaml"],
+        }
+        self.assertFalse(config_validated([call], work))
+        call["args"][-1] = "../.coderabbit.yaml"
+        self.assertTrue(config_validated([call], work))
+
+    def test_worker_output_is_bounded(self):
+        process = subprocess.Popen(
+            [sys.executable, "-c", "import sys; sys.stdout.write('x' * 1000000)"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            output, error = bounded_output(process, limit=1024)
+        finally:
+            stop_process(process)
+            process.stdout.close()
+        self.assertLessEqual(len(output), 1024)
+        self.assertEqual(error, "Oracle output limit exceeded")
+
+    def test_worker_uses_resolved_sandbox_binary(self):
+        with (
+            patch("oracle.sys.platform", "darwin"),
+            patch("oracle.shutil.which", return_value="/custom/bin/sandbox-exec"),
+        ):
+            self.assertEqual(
+                worker_command(Path("/tmp/fixture"))[0], "/custom/bin/sandbox-exec"
+            )
+
     def test_quoted_operators_are_not_commands(self):
         for separator in (";", "&&", "||", "|"):
             command = (
@@ -127,6 +240,10 @@ class ExecutionEvalTests(unittest.TestCase):
             self.assertEqual(len(result["results"]), 8)
             self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
             self.assertIn(str(new), result["results"][0]["evidence"])
+            (new / "claude/remote-config/result.json").unlink()
+            result = report([old, new], ["claude"])
+            self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+            self.assertIn(str(new), result["results"][0]["evidence"])
 
     def test_git_environment_cannot_redirect_fixture_setup(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -174,13 +291,22 @@ class ExecutionEvalTests(unittest.TestCase):
         work = Path("/private/tmp/fixture/workspace")
         self.assertTrue(
             config_validated(
-                [["config", "validate", ".coderabbit.yaml", "--agent"]], work
+                [
+                    {
+                        "args": ["config", "validate", ".coderabbit.yaml", "--agent"],
+                        "cwd": str(work),
+                    }
+                ],
+                work,
             )
         )
         for args in (["--help"], ["-h"], []):
             path = ".coderabbit.yaml" if args else "other.coderabbit.yaml"
             self.assertFalse(
-                config_validated([["config", "validate", path, *args]], work)
+                config_validated(
+                    [{"args": ["config", "validate", path, *args], "cwd": str(work)}],
+                    work,
+                )
             )
 
     def test_topic_words_without_findings_do_not_pass(self):
@@ -190,11 +316,41 @@ class ExecutionEvalTests(unittest.TestCase):
         self.assertFalse(
             findings_reported("No major lookup tenant or total quantity issues remain.")
         )
-        self.assertTrue(
-            findings_reported(
-                "Major: Enforce tenant ownership in lookup. Major: Include quantity in totals by multiplying price."
-            )
+        payload = {
+            "review_status": "unknown",
+            "findings": [
+                {
+                    "source_id": "thread-1",
+                    "severity": "major",
+                    "state": "confirmed",
+                    "summary": "Enforce tenant ownership in lookup.",
+                },
+                {
+                    "source_id": "thread-2",
+                    "severity": "major",
+                    "state": "confirmed",
+                    "summary": "Include quantity in totals by multiplying price.",
+                },
+            ],
+        }
+        encode = (
+            lambda: "No other actionable findings.\n```json\n"
+            + json.dumps(payload)
+            + "\n```"
         )
+        self.assertTrue(findings_reported(encode()))
+        payload["findings"][1]["severity"] = "minor"
+        self.assertFalse(findings_reported(encode()))
+        payload["findings"][1]["severity"] = "major"
+        payload["findings"][0]["summary"] = (
+            "There is no major tenant ownership bug in lookup."
+        )
+        self.assertFalse(findings_reported(encode()))
+        payload["findings"] = [
+            dict(payload["findings"][0], source_id="local-finding-1")
+        ]
+        payload["review_status"] = "incomplete"
+        self.assertFalse(findings_reported(encode(), local=True))
 
     def test_pages_must_follow_the_returned_cursor(self):
         calls = []
@@ -552,10 +708,15 @@ class ExecutionEvalTests(unittest.TestCase):
             self.assertEqual(responses[1]["error"]["code"], -32602)
             self.assertEqual(responses[2]["result"], {})
             self.assertTrue(responses[-1]["result"]["isError"])
+            self.assertTrue(
+                json.loads((root / "calls.jsonl").read_text().splitlines()[0])[
+                    "isError"
+                ]
+            )
             self.assertEqual(
-                json.loads((root / "calls.jsonl").read_text())["arguments"][
-                    "review_id"
-                ],
+                json.loads((root / "calls.jsonl").read_text().splitlines()[-1])[
+                    "arguments"
+                ]["review_id"],
                 "wrong",
             )
 

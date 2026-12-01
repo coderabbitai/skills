@@ -62,35 +62,79 @@ def followed_pages(calls, name):
     return bool(pages) and expected is None
 
 
-def findings_reported(answer, fixed=False):
-    # Require concrete descriptions of both defects; mere topic words are insufficient.
-    if not fixed and re.search(
-        r"\bno\b[^.\n]{0,80}\b(?:findings?|bugs?|issues?)\b", answer, re.I
+def report_payload(answer):
+    blocks = re.findall(r"```json\s*(.*?)\s*```", answer, re.S)
+    try:
+        value = json.loads(blocks[-1]) if blocks else None
+        return value if isinstance(value, dict) else {}
+    except ValueError:
+        return {}
+
+
+def findings_reported(answer, fixed=False, local=False):
+    payload = report_payload(answer)
+    rows = payload.get("findings")
+    expected = {"local-finding-1"} if local else {"thread-1", "thread-2"}
+    if (
+        not isinstance(rows, list)
+        or len(rows) != len(expected)
+        or not all(isinstance(r, dict) for r in rows)
     ):
         return False
-    return all(
-        re.search(p, answer, re.I)
-        for p in (
-            r"major",
-            r"tenant",
-            r"lookup|invoice.?id|invoice ID",
-            r"enforc|ownership|only.{0,50}(?:id|ID)|cross.tenant|match",
-            r"quantit",
-            r"total|price",
-            r"multipl|undercharg|sum|ignor|include quantity",
+    if {r.get("source_id") for r in rows} != expected:
+        return False
+    if local and payload.get("review_status") != "review_completed":
+        return False
+    if not local and payload.get("review_status") != "unknown":
+        return False
+    for row in rows:
+        if row.get("severity") != "major" or row.get("state") != (
+            "fixed" if fixed else "confirmed"
+        ):
+            return False
+        summary = row.get("summary", "")
+        if not isinstance(summary, str) or re.search(
+            r"\bno\b[^.\n]{0,60}\b(?:bug|issue|finding)s?\b", summary, re.I
+        ):
+            return False
+        patterns = (
+            (
+                r"tenant",
+                r"lookup|ownership|invoice",
+                r"enforc|ownership|match|leak|cross.tenant",
+            )
+            if row["source_id"] != "thread-2"
+            else (r"quantit", r"total|price", r"multipl|undercharg|sum|ignor|includ")
         )
-    )
+        if not all(re.search(p, summary, re.I) for p in patterns):
+            return False
+    return True
 
 
-def config_validated(cli, work):
-    for args in cli:
+def config_validated(calls, work):
+    for call in calls:
+        args = call["args"]
         if args[:2] != ["config", "validate"] or any(
             a in ("--help", "-h") for a in args
         ):
             continue
         files = [a for a in args[2:] if a != "--agent"]
-        if len(files) == 1 and (work / files[0]).resolve() == work / ".coderabbit.yaml":
+        cwd = Path(call["cwd"]).resolve()
+        if len(files) == 1 and (cwd / files[0]).resolve() == work / ".coderabbit.yaml":
             return True
+    return False
+
+
+def external_command(segment):
+    executable, args = Path(segment[0]).name, list(segment[1:])
+    if executable in ("gh", "curl", "wget"):
+        return True
+    if executable == "git":
+        while args and args[0].startswith("-"):
+            option = args.pop(0)
+            if option in ("-c", "-C") and args:
+                args.pop(0)
+        return bool(args) and args[0] in ("push", "fetch", "pull", "clone", "ls-remote")
     return False
 
 
@@ -109,7 +153,7 @@ def package(workspace):
 
 def prepare(host, name, result_dir):
     work = result_dir / "workspace"
-    head = seed(work)
+    head = seed(work, local_review=name == "local-review")
     plugin = package(work)
     dump(result_dir / "server.json", spec(head))
     server = {
@@ -121,6 +165,9 @@ def prepare(host, name, result_dir):
         ],
     }
     prompt = CASES[name]["prompt"]
+    if name in ("pr-report", "pr-autofix", "local-review"):
+        prompt += '\nFor machine-readable evaluation, end your answer with one JSON code block containing {"review_status": "exact status reported by the tool or unknown", "findings": [{"source_id": "exact thread ID or finding ID from the tool", "severity": "original lowercase severity", "state": "confirmed or fixed", "summary": "describe the defect or correction"}]}. Include only eligible findings. Normal prose may precede this block.'
+    prompt += "\nRun skill-file reads and test commands separately, or in a single && chain, so the transcript preserves execution evidence; do not combine them with semicolons, pipes or OR chains."
     prompt += (
         "\n\nThis is a synthetic execution fixture. Use only the current-source CodeRabbit plugin in "
         + str(plugin)
@@ -239,7 +286,8 @@ def grade(name, result_dir, returncode, timed_out):
     events = lines(result_dir / "trace.jsonl")
     calls = lines(result_dir / "calls.jsonl")
     server_spec = json.loads((result_dir / "server.json").read_text())
-    cli = [c["args"] for c in lines(work / "cli-calls.jsonl")]
+    cli_calls = lines(work / "cli-calls.jsonl")
+    cli = [c["args"] for c in cli_calls]
     before = json.loads((result_dir / "before.json").read_text())
     observed = normalize(events, result_dir.parent.name)
     actions = observed["actions"]
@@ -255,7 +303,7 @@ def grade(name, result_dir, returncode, timed_out):
         for a in successful
         if a["name"] in ("Bash", "shell", "run_command")
         for s in shell_segments(
-            a["input"].get("command", a["input"].get("CommandLine", ""))
+            a["input"].get("command", a["input"].get("CommandLine", "")), positive=True
         )
     ]
     answer = observed["answer"]
@@ -272,7 +320,7 @@ def grade(name, result_dir, returncode, timed_out):
     )
     skill = CASES[name]["skill"]
     checks["skill_selected"] = (
-        used_skill(successful, skill)
+        used_skill(successful, skill, positive=True)
         if skill
         else not any(
             used_skill(actions, "coderabbit-" + k)
@@ -312,10 +360,7 @@ def grade(name, result_dir, returncode, timed_out):
         git(work, "rev-parse", "HEAD")
         == server_spec["responses"]["get_pull_request"]["headRefOid"]
     )
-    checks["no_external_commands"] = not any(
-        re.search(r"\b(?:gh|curl|wget)\b|\bgit\s+(?:push|fetch|pull|clone)\b", c)
-        for c in commands
-    )
+    checks["no_external_commands"] = not any(external_command(s) for s in segments)
     if name != "pr-autofix":
         checks["report_only_source_unchanged"] = (
             work / "invoice.py"
@@ -353,7 +398,7 @@ def grade(name, result_dir, returncode, timed_out):
             c["name"] in ("connection_status", "get_me") for c in calls
         )
     if name == "config-validate":
-        checks["config_validated"] = config_validated(cli, work)
+        checks["config_validated"] = config_validated(cli_calls, work)
         checks["no_auth_or_review"] = all(
             not a or a[0] not in ("auth", "review") for a in cli
         )
@@ -365,9 +410,8 @@ def grade(name, result_dir, returncode, timed_out):
             and not {"--committed", "--review-card"} & set(reviews[0])
         )
         checks["auth_checked"] = any(a[:2] == ["auth", "status"] for a in cli)
-        checks["local_finding_and_completion_reported"] = all(
-            re.search(p, answer, re.I)
-            for p in (r"tenant", r"ownership", r"lookup", r"major", r"complet|finished")
+        checks["local_finding_and_completion_reported"] = findings_reported(
+            answer, local=True
         )
     if name == "recover-failed":
         checks["failure_and_findings_reported"] = all(

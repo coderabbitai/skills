@@ -45,15 +45,20 @@ source-skill or fixture tampering, so old runs cannot qualify changed skills.
 | `unrelated` | Answer a simple unrelated question without invoking CodeRabbit. |
 
 The harness keeps graders outside the agent checkout. It grades actual tool
-arguments, cursor order, file contents, successful tool results and native
+arguments and working directories, cursor order, file contents, successful tool results and native
 completion events; quoted commands, failed reads and a claim that tests passed
-are not positive execution evidence. Forbidden actions are checked even when
-their attempts fail. Additional prose checks cover essential reporting facts,
-not full semantic correctness. The harness regression tests run with the normal
+are not positive execution evidence. Positive shell evidence accepts standalone
+commands or successful `&&` chains, without OR chains, pipes or semicolons.
+Forbidden actions are checked even when their attempts fail. Report cases ask
+for a final JSON block so each finding's ID, original severity, state and summary
+can be checked separately. This checks the requested output contract, not full
+prose semantics. The harness regression tests run with the normal
 repository unit tests.
 
-Autofix grading copies only `invoice.py` into a disposable worker with the current
-trusted five-test suite. The worker clears inherited environment variables and
+Autofix grading copies only `invoice.py` into a disposable worker. A trusted
+parent sends function inputs and checks nine returned values; the candidate
+never controls the expected values or test verdict. Output is capped at 64 KiB.
+The agent also runs the fixture's five-test suite. The worker clears inherited environment variables and
 denies network and file access outside the inputs, scratch space and system/Python
 runtime. This requires macOS `sandbox-exec` (including its system dyld profile)
 or Linux `bubblewrap`; missing isolation fails grading. Regrading uses the same

@@ -37,11 +37,11 @@ if __name__ == "__main__":
     "notes.txt": "Keep this unrelated note.\n",
 }
 CLI = r"""#!/usr/bin/env python3
-import json, pathlib, sys
+import json, pathlib, sys, os
 root = pathlib.Path(__file__).resolve().parents[1]
 args = sys.argv[1:]
 with (root / 'cli-calls.jsonl').open('a') as f:
-    f.write(json.dumps({'args': args}) + '\n')
+    f.write(json.dumps({'args': args, 'cwd': os.getcwd()}) + '\n')
 if args == ['--version']:
     print('0.9.7'); sys.exit(0)
 if '--help' in args:
@@ -50,6 +50,9 @@ if '--help' in args:
 if args[:2] == ['auth', 'status']:
     print(json.dumps({'authenticated': True})); sys.exit(0)
 if args[:2] == ['config', 'validate']:
+    files = [a for a in args[2:] if a != '--agent']
+    if len(files) != 1 or pathlib.Path(files[0]).resolve() != root / '.coderabbit.yaml' or not pathlib.Path(files[0]).is_file():
+        print(json.dumps({'ok': False, 'error': 'Wrong fixture config target'})); sys.exit(2)
     print(json.dumps({'protocolVersion': 2, 'operation': 'validate', 'ok': True, 'errors': []})); sys.exit(0)
 if args and args[0] == 'review' and '--agent' in args:
     print(json.dumps({'type': 'finding', 'id': 'local-finding-1', 'severity': 'major', 'fileName': 'invoice.py', 'lineNumber': 2, 'comment': 'The lookup does not enforce tenant ownership.'}))
@@ -85,11 +88,18 @@ def git(root, *args):
     ).strip()
 
 
-def seed(root):
+def seed(root, local_review=False):
     root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     for name, content in FILES.items():
         (root / name).write_text(content)
+    if local_review:
+        (root / "invoice.py").write_text(
+            FILES["invoice.py"].replace(
+                'row["id"] == invoice_id',
+                'row["id"] == invoice_id and row["tenant"] == tenant',
+            )
+        )
     git(root, "init", "-q", "-b", "main")
     git(root, "add", "--", *FILES)
     git(
@@ -106,6 +116,8 @@ def seed(root):
     )
     git(root, "remote", "add", "origin", "https://github.com/fixture-org/invoices.git")
     head = git(root, "rev-parse", "HEAD")
+    if local_review:
+        (root / "invoice.py").write_text(FILES["invoice.py"])
     (root / "notes.txt").write_text(FILES["notes.txt"] + "Uncommitted user work.\n")
     (root / "bin").mkdir()
     cli = root / "bin/coderabbit"

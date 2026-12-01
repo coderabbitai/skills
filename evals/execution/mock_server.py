@@ -74,6 +74,18 @@ def main():
         elif method == "tools/call":
             params = request.get("params")
             if not isinstance(params, dict) or not isinstance(params.get("name"), str):
+                with opts.log.open("a") as log:
+                    log.write(
+                        json.dumps(
+                            {
+                                "name": "invalid_tool_call",
+                                "arguments": params,
+                                "response": {"error": "Invalid tool parameters"},
+                                "isError": True,
+                            }
+                        )
+                        + "\n"
+                    )
                 reply(
                     request,
                     error={"code": -32602, "message": "Invalid tool parameters"},
