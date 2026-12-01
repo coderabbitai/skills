@@ -19,10 +19,11 @@ The output must be a new folder outside this checkout. It contains the four
 canonical skills with every bundled reference, four matching agents, the Claude
 manifest and standard icon, a Claude-specific README, and the license. Skill and
 agent bodies are unchanged. The builder strips portable version metadata and
-Antigravity-only delegate fields from Claude frontmatter. Optional directory links
-are presented in the README; the privacy policy remains explicit in the manifest
-and the standard icon is auto-discovered. Claude Code ignores this directory-only
-privacy field; that informational compatibility notice is not a missing disclosure.
+Antigravity-only delegate fields from Claude frontmatter. The manifest preserves
+the directory's documented icon, documentation, support, privacy and terms fields,
+and points the icon at its standard location. Older validators can report those
+supported listing fields as unknown; that compatibility notice is informational.
+Do not remove listing metadata just to silence a validator that predates it.
 The manifest's version is preserved: the corrected submission remains **1.4.0**.
 
 Maintainer evals and fixture servers, CI/build scripts, historical pilot packages,

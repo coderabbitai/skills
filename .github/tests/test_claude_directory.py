@@ -34,9 +34,11 @@ class ClaudeDirectoryTests(unittest.TestCase):
         manifest = json.loads(files[".claude-plugin/plugin.json"])
         self.assertEqual(manifest["version"], original["version"])
         self.assertEqual(manifest["mcpServers"], original["mcpServers"])
-        self.assertEqual(manifest["privacyPolicyUrl"], original["privacyPolicyUrl"])
+        for key in ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
+            self.assertEqual(manifest[key], original[key])
         self.assertEqual(manifest["name"], "coderabbit")
-        self.assertFalse({"hooks", "commands", "settings", "icon"} & manifest.keys())
+        self.assertFalse({"hooks", "commands", "settings"} & manifest.keys())
+        self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
         self.assertEqual(files[".claude-plugin/icon.png"], (ROOT / ".claude-plugin/icon.png").read_bytes())
 
     def test_only_installable_files_are_shipped(self):

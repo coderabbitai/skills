@@ -13,7 +13,6 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure")
-LISTING_LINKS = ("icon", "documentationUrl", "supportUrl", "termsOfServiceUrl")
 
 
 def claude_component(data, *, agent=False):
@@ -50,11 +49,10 @@ def collect(root):
     manifest = json.loads(read_regular(root, ".claude-plugin/plugin.json"))
     if manifest.get("name") != "coderabbit":
         raise ValueError("Preserve the CodeRabbit listing identity")
-    # Directory links are presented in the README. The icon is auto-discovered
-    # at its standard location, without treating its path as executable config.
-    for key in LISTING_LINKS:
-        manifest.pop(key, None)
-    allowed = {"name", "displayName", "version", "description", "homepage", "author", "repository", "license", "keywords", "mcpServers", "privacyPolicyUrl"}
+    # These directory fields are documented by Claude even though older
+    # validators call them unknown. Preserve the listing and use its icon path.
+    manifest["icon"] = "./.claude-plugin/icon.png"
+    allowed = {"name", "displayName", "version", "description", "homepage", "author", "repository", "license", "keywords", "mcpServers", "icon", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"}
     if set(manifest) - allowed:
         raise ValueError("Review new Claude manifest fields before packaging")
     files = {
