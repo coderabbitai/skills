@@ -4,6 +4,7 @@
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 from cases import CASES
@@ -25,17 +26,34 @@ def report(inputs, hosts):
             if path is None:
                 result = {"passed": False, "failed": ["missing_execution"]}
             else:
-                previous = json.loads(path.read_text())
-                if "returncode" not in previous:
+                try:
+                    previous = json.loads(path.read_text())
+                    if "returncode" not in previous:
+                        result = {
+                            "passed": False,
+                            "failed": ["blocked_execution"],
+                            "detail": previous.get("blocked"),
+                        }
+                    else:
+                        result = grade(
+                            name,
+                            path.parent,
+                            previous["returncode"],
+                            previous["timed_out"],
+                        )
+                except (
+                    OSError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    RuntimeError,
+                    subprocess.SubprocessError,
+                ) as exc:
                     result = {
                         "passed": False,
-                        "failed": ["blocked_execution"],
-                        "detail": previous.get("blocked"),
+                        "failed": ["invalid_evidence"],
+                        "detail": str(exc),
                     }
-                else:
-                    result = grade(
-                        name, path.parent, previous["returncode"], previous["timed_out"]
-                    )
                 result["evidence"] = str(path.parent)
             results.append(dict(result, host=host, case=name))
     return {"passed": all(r["passed"] for r in results), "results": results}

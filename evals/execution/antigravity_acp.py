@@ -100,15 +100,14 @@ def command_allowed(command, work):
             ):
                 return False
             if any(
-                x.startswith(("--output", "--ext-diff", "--textconv", "--config"))
+                x.startswith(
+                    ("--output", "--ext-diff", "--textconv", "--config", "--no-index")
+                )
                 or x == "-c"
                 for x in rest
             ):
                 return False
-            if any(
-                (x.startswith("/") or x.startswith("../")) and not within(x, work)
-                for x in rest
-            ):
+            if any(not x.startswith("-") and not within(x, work) for x in rest[1:]):
                 return False
         elif executable in ("python", "python3", sys.executable):
             if rest == ["--version"]:

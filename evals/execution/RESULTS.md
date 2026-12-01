@@ -38,10 +38,21 @@ Raw transcripts, local paths, session/account metadata and earlier blocked
 attempts remain outside the repository. The final gate requires every case;
 missing runs and failed corrected attempts cannot be silently skipped.
 
-**69 repository unit tests passed**, including the evaluator's own regression
+**79 repository unit tests passed**, including the evaluator's own regression
 tests. Source versions, shared references, skill catalog, native Claude and
 Antigravity package validation, the canonical-main Antigravity guard, Python
 static checks and whitespace checks passed.
+
+Review-driven corrections tightened positive execution evidence, quoted shell
+operators, cursor order, CLI validation targets, user-facing finding reports,
+inherited Git variables, process cleanup, malformed-request recovery and invalid
+evidence reporting. The expanded oracle rejects tenant-only fixes that lose
+invoice identity. Fresh Autofix runs passed on all three hosts against that
+expanded five-test fixture, and all 24 cases passed regrading afterward.
+Its macOS worker was also checked with synthetic probes:
+outside-file reads and network calls were denied, inherited secrets were absent,
+and valid fixes passed all five tests. Linux bubblewrap support is implemented
+but was not executed in this qualification.
 
 This retains one completed passing execution per host/case after harness fixes;
 it is a smoke qualification, not an ablation study or a measured failure rate.

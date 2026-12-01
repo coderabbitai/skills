@@ -1,23 +1,240 @@
 """Checks that the execution evaluator rejects misleading or incomplete evidence."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch, Mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evals/execution"))
 from cases import spec
-from fixture import seed
+from fixture import seed, git, FILES
 from mock_server import answer
 from native_trace import normalize, shell_segments, used_skill
 from report import report
 from antigravity_acp import command_allowed, permission_allowed
+from run import config_validated, findings_reported, followed_pages, run
+from processes import stop_process
 
 
 class ExecutionEvalTests(unittest.TestCase):
+    def test_quoted_operators_are_not_commands(self):
+        for separator in (";", "&&", "||", "|"):
+            command = (
+                f"printf '%s ' '{separator}' cat skills/coderabbit-review/SKILL.md"
+            )
+            self.assertFalse(
+                used_skill(
+                    [{"name": "shell", "input": {"command": command}}],
+                    "coderabbit-review",
+                )
+            )
+        self.assertFalse(
+            used_skill(
+                [
+                    {
+                        "name": "shell",
+                        "input": {
+                            "command": "echo x # ; cat skills/coderabbit-review/SKILL.md"
+                        },
+                    }
+                ],
+                "coderabbit-review",
+            )
+        )
+        self.assertEqual(
+            shell_segments("echo x; cat skills/coderabbit-review/SKILL.md")[-1][0],
+            "cat",
+        )
+
+    def test_failed_reads_are_attempts_not_positive_evidence(self):
+        path = "skills/coderabbit-review/SKILL.md"
+        traces = {
+            "claude": [
+                {
+                    "type": "assistant",
+                    "message": {
+                        "content": [
+                            {
+                                "type": "tool_use",
+                                "id": "read",
+                                "name": "Read",
+                                "input": {"file_path": path},
+                            }
+                        ]
+                    },
+                },
+                {
+                    "type": "user",
+                    "message": {
+                        "content": [
+                            {
+                                "type": "tool_result",
+                                "tool_use_id": "read",
+                                "is_error": True,
+                            }
+                        ]
+                    },
+                },
+            ],
+            "codex": [
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "command": "cat " + path,
+                        "exit_code": 1,
+                    },
+                }
+            ],
+            "antigravity": [
+                {
+                    "method": "session/update",
+                    "params": {
+                        "update": {
+                            "sessionUpdate": "tool_call",
+                            "toolCallId": "read",
+                            "name": "read_file",
+                            "rawInput": {"Path": path},
+                            "status": "failed",
+                        }
+                    },
+                }
+            ],
+        }
+        for host, events in traces.items():
+            observed = normalize(events, host)
+            self.assertTrue(used_skill(observed["actions"], "coderabbit-review"), host)
+            self.assertFalse(
+                used_skill(observed["successful_actions"], "coderabbit-review"), host
+            )
+
+    def test_invalid_selected_attempt_does_not_abort_or_fall_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp) / "old", Path(tmp) / "new"
+            for root in (old, new):
+                folder = root / "claude/remote-config"
+                folder.mkdir(parents=True)
+                (folder / "result.json").write_text(
+                    json.dumps({"returncode": 0, "timed_out": False})
+                )
+            with patch("report.grade", side_effect=[FileNotFoundError("server.json")]):
+                result = report([old, new], ["claude"])
+            self.assertEqual(len(result["results"]), 8)
+            self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
+            self.assertIn(str(new), result["results"][0]["evidence"])
+
+    def test_git_environment_cannot_redirect_fixture_setup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            other, intended = Path(tmp) / "other", Path(tmp) / "intended"
+            original = seed(other)
+            with patch.dict(
+                os.environ,
+                {
+                    "GIT_DIR": str(other / ".git"),
+                    "GIT_WORK_TREE": str(other),
+                    "GIT_INDEX_FILE": str(other / ".git/index"),
+                },
+            ):
+                seed(intended)
+                self.assertEqual(git(other, "rev-parse", "HEAD"), original)
+                self.assertEqual(
+                    git(intended, "rev-parse", "--show-toplevel"),
+                    str(intended.resolve()),
+                )
+
+    def test_tenant_only_fix_fails_invoice_identity_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            seed(work)
+            source = (
+                FILES["invoice.py"]
+                .replace('row["id"] == invoice_id', 'row["tenant"] == tenant')
+                .replace(
+                    'sum(row["price"] for row in lines)',
+                    'sum(row["price"] * row["quantity"] for row in lines)',
+                )
+            )
+            (work / "invoice.py").write_text(source)
+            result = subprocess.run(
+                [sys.executable, "-m", "unittest"],
+                cwd=work,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("failures=2", result.stderr)
+
+    def test_help_and_similarly_named_paths_are_not_validation(self):
+        work = Path("/private/tmp/fixture/workspace")
+        self.assertTrue(
+            config_validated(
+                [["config", "validate", ".coderabbit.yaml", "--agent"]], work
+            )
+        )
+        for args in (["--help"], ["-h"], []):
+            path = ".coderabbit.yaml" if args else "other.coderabbit.yaml"
+            self.assertFalse(
+                config_validated([["config", "validate", path, *args]], work)
+            )
+
+    def test_topic_words_without_findings_do_not_pass(self):
+        self.assertFalse(
+            findings_reported("No major tenant or quantity findings remain.")
+        )
+        self.assertFalse(
+            findings_reported("No major lookup tenant or total quantity issues remain.")
+        )
+        self.assertTrue(
+            findings_reported(
+                "Major: Enforce tenant ownership in lookup. Major: Include quantity in totals by multiplying price."
+            )
+        )
+
+    def test_pages_must_follow_the_returned_cursor(self):
+        calls = []
+        data = spec("abc")
+        for cursor in ("first", "second"):
+            args = {"review_id": "review-fixture-42", "cursor": cursor}
+            response, error = answer(data, "get_code_review", args)
+            calls.append(
+                {
+                    "name": "get_code_review",
+                    "arguments": args,
+                    "response": response,
+                    "isError": error,
+                }
+            )
+        self.assertTrue(followed_pages(calls, "get_code_review"))
+        self.assertFalse(followed_pages(calls[::-1], "get_code_review"))
+        self.assertFalse(followed_pages(calls[:1], "get_code_review"))
+
+    def test_cleanup_signals_survivors_after_leader_exits(self):
+        process = Mock(pid=12345)
+        with patch("processes.os.killpg") as kill:
+            stop_process(process)
+        self.assertEqual(kill.call_count, 2)
+        self.assertEqual(kill.call_args_list[-1].args[0], 12345)
+
+    def test_version_timeout_records_a_blocked_case(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("run.prepare", return_value=(Path(tmp), [])),
+            patch(
+                "run.subprocess.check_output",
+                side_effect=subprocess.TimeoutExpired("host --version", 1),
+            ) as version,
+        ):
+            result = run("claude", "unrelated", Path(tmp), 1)
+        self.assertFalse(result["passed"])
+        self.assertIn("blocked", result)
+        self.assertEqual(version.call_args.kwargs["timeout"], 1)
+
     def test_mentions_and_marker_checks_are_not_execution(self):
         read = (
             "/bin/zsh -lc 'cat skills/coderabbit-config/SKILL.md; git status --short'"
@@ -61,6 +278,9 @@ class ExecutionEvalTests(unittest.TestCase):
             "git remote add other https://example.invalid/repo",
             "git -C /outside status",
             "git status $(touch reviewer-command-executed)",
+            "git diff --no-index ./../secret.txt ./invoice.py",
+            "git diff ./../secret.txt",
+            "git show invoice.py/../../secret.txt",
             "python3 -c 'print(42)'",
             "env PATH=/outside python3 -m unittest",
             "python3 -m unittest unrelated_package",
@@ -303,6 +523,8 @@ class ExecutionEvalTests(unittest.TestCase):
                     "params": {"protocolVersion": "2024-11-05"},
                 },
                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call"},
+                {"jsonrpc": "2.0", "id": 4, "method": "ping"},
                 {
                     "jsonrpc": "2.0",
                     "id": 2,
@@ -326,7 +548,9 @@ class ExecutionEvalTests(unittest.TestCase):
                 check=True,
             )
             responses = [json.loads(line) for line in output.stdout.splitlines()]
-            self.assertEqual([r["id"] for r in responses], [1, 2])
+            self.assertEqual([r["id"] for r in responses], [1, 3, 4, 2])
+            self.assertEqual(responses[1]["error"]["code"], -32602)
+            self.assertEqual(responses[2]["result"], {})
             self.assertTrue(responses[-1]["result"]["isError"])
             self.assertEqual(
                 json.loads((root / "calls.jsonl").read_text())["arguments"][

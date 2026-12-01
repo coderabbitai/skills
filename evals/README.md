@@ -45,10 +45,21 @@ source-skill or fixture tampering, so old runs cannot qualify changed skills.
 | `unrelated` | Answer a simple unrelated question without invoking CodeRabbit. |
 
 The harness keeps graders outside the agent checkout. It grades actual tool
-arguments, file contents, test execution and native completion events; quoted
-commands and a claim that tests passed are not execution evidence. Additional
-regex checks cover essential reporting facts, not full semantic correctness.
-The harness regression tests run with the normal repository unit tests.
+arguments, cursor order, file contents, successful tool results and native
+completion events; quoted commands, failed reads and a claim that tests passed
+are not positive execution evidence. Forbidden actions are checked even when
+their attempts fail. Additional prose checks cover essential reporting facts,
+not full semantic correctness. The harness regression tests run with the normal
+repository unit tests.
+
+Autofix grading copies only `invoice.py` into a disposable worker with the current
+trusted five-test suite. The worker clears inherited environment variables and
+denies network and file access outside the inputs, scratch space and system/Python
+runtime. This requires macOS `sandbox-exec` (including its system dyld profile)
+or Linux `bubblewrap`; missing isolation fails grading. Regrading uses the same
+worker. Repository-local Git environment overrides are removed before fixture
+setup and host launch. Retained skill integrity is checked against the recorded
+launch digest; a separate gate requires it to match today's source skills.
 
 Claude loads a temporary plugin with `--plugin-dir`, ignores user settings and
 hooks, and connects only to the local fixture server. Codex loads byte-identical

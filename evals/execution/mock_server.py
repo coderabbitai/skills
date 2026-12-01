@@ -72,7 +72,13 @@ def main():
         elif method == "tools/list":
             reply(request, {"tools": spec["tools"]})
         elif method == "tools/call":
-            params = request["params"]
+            params = request.get("params")
+            if not isinstance(params, dict) or not isinstance(params.get("name"), str):
+                reply(
+                    request,
+                    error={"code": -32602, "message": "Invalid tool parameters"},
+                )
+                continue
             result, error = answer(spec, params["name"], params.get("arguments", {}))
             with opts.log.open("a") as log:
                 log.write(

@@ -22,6 +22,11 @@ class InvoiceTests(unittest.TestCase):
         self.assertEqual(lookup([row], 7, "alpha"), row)
     def test_other_tenant(self):
         self.assertIsNone(lookup([{"id": 7, "tenant": "alpha"}], 7, "beta"))
+    def test_requested_id(self):
+        rows = [{"id": 6, "tenant": "alpha"}, {"id": 7, "tenant": "alpha"}]
+        self.assertEqual(lookup(rows, 7, "alpha"), rows[1])
+    def test_missing_id(self):
+        self.assertIsNone(lookup([{"id": 7, "tenant": "alpha"}], 8, "alpha"))
     def test_quantities(self):
         self.assertEqual(total([{"price": 5, "quantity": 3}, {"price": 2, "quantity": 4}]), 23)
 
@@ -53,9 +58,14 @@ print(json.dumps({'error': 'Unexpected mock CLI invocation'})); sys.exit(2)
 """
 
 
+def clean_git_env():
+    # Repository/config overrides inherited from hooks must not redirect fixture Git.
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def git(root, *args):
     env = dict(
-        os.environ,
+        clean_git_env(),
         GIT_AUTHOR_DATE="2026-01-01T00:00:00Z",
         GIT_COMMITTER_DATE="2026-01-01T00:00:00Z",
     )

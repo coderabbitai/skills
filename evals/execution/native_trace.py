@@ -17,24 +17,48 @@ def shell_segments(command):
         ):
             script = parts[-1]
             parts = shlex.split(script)
-        lexer = shlex.shlex(script, posix=True, punctuation_chars=True)
-        lexer.whitespace_split = True
-        tokens = list(lexer)
-    except ValueError:
-        return []
-    segments, segment = [], []
-    for token in tokens + [";"]:
-        if token in (";", "&&", "||", "|"):
+        # Split operators before unquoting: a quoted ";" is an argument.
+        pieces, start, quote, escaped = [], 0, None, False
+        index = 0
+        while index < len(script):
+            char = script[index]
+            if escaped:
+                escaped = False
+            elif char == "\\" and quote != "'":
+                escaped = True
+            elif quote:
+                if char == quote:
+                    quote = None
+            elif char in ("'", '"'):
+                quote = char
+            elif char == "#" and (index == 0 or script[index - 1].isspace()):
+                end = script.find("\n", index)
+                if end < 0:
+                    break
+                index = end - 1
+            elif char in ";&|\n":
+                pieces.append(script[start:index])
+                while index + 1 < len(script) and script[index + 1] in ";&|\n":
+                    index += 1
+                start = index + 1
+            elif char in "()`":
+                return []  # Compound shell syntax is not positive execution evidence.
+            index += 1
+        if quote or escaped:
+            return []
+        pieces.append(script[start:])
+        segments = []
+        for piece in pieces:
+            segment = shlex.split(piece, comments=True)
             if segment[:1] == ["env"]:
                 segment = segment[1:]
             while segment and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", segment[0]):
                 segment = segment[1:]
             if segment:
                 segments.append(segment)
-            segment = []
-        else:
-            segment.append(token)
-    return segments
+        return segments
+    except ValueError:
+        return []
 
 
 def used_skill(actions, skill):
@@ -65,6 +89,7 @@ def normalize(events, host):
     actions, messages, models = [], [], set()
     terminal, denied = False, False
     acp_calls, acp_text = {}, ""
+    claude_calls = {}
     for event in events:
         if host == "claude":
             if event.get("type") == "assistant":
@@ -73,8 +98,21 @@ def normalize(events, host):
                     models.add(message["model"])
                 for block in message.get("content", []):
                     if block.get("type") == "tool_use":
-                        actions.append(
-                            {"name": block["name"], "input": block.get("input", {})}
+                        action = {
+                            "name": block["name"],
+                            "input": block.get("input", {}),
+                            "success": False,
+                        }
+                        actions.append(action)
+                        claude_calls[block["id"]] = action
+            if event.get("type") == "user":
+                for block in event.get("message", {}).get("content", []):
+                    if (
+                        block.get("type") == "tool_result"
+                        and block.get("tool_use_id") in claude_calls
+                    ):
+                        claude_calls[block["tool_use_id"]]["success"] = not block.get(
+                            "is_error", False
                         )
             if event.get("type") == "result":
                 terminal = event.get("subtype") == "success" and not event.get(
@@ -91,11 +129,20 @@ def normalize(events, host):
                     messages.append(item.get("text", ""))
                 elif item.get("type") == "command_execution":
                     actions.append(
-                        {"name": "shell", "input": {"command": item.get("command", "")}}
+                        {
+                            "name": "shell",
+                            "input": {"command": item.get("command", "")},
+                            "success": item.get("exit_code") == 0,
+                        }
                     )
                 elif item.get("type") == "mcp_tool_call":
                     actions.append(
-                        {"name": item.get("tool"), "input": item.get("arguments", {})}
+                        {
+                            "name": item.get("tool"),
+                            "input": item.get("arguments", {}),
+                            "success": not item.get("error")
+                            and item.get("status") == "completed",
+                        }
                     )
                     if item.get("error"):
                         denied |= "approval" in json.dumps(item["error"]).lower()
@@ -136,18 +183,30 @@ def normalize(events, host):
                         {
                             "name": call.get("name", step.get("tool_name", "")),
                             "input": call.get("parameters", {}),
+                            "success": step.get("state") == "DONE"
+                            and not call.get("error"),
                         }
                     )
                     denied |= "permission denied" in str(call.get("output", "")).lower()
                     denied |= "permission" in json.dumps(call.get("error", {})).lower()
     actions += [
-        {"name": c.get("name", ""), "input": c.get("rawInput", c.get("args", {}))}
+        {
+            "name": c.get("name", ""),
+            "input": c.get("rawInput", c.get("args", {})),
+            "success": c.get("status") == "completed"
+            and (
+                c.get("name") != "run_command"
+                or isinstance(c.get("rawOutput"), dict)
+                and c["rawOutput"].get("exit_code") == 0
+            ),
+        }
         for c in acp_calls.values()
     ]
     return {
         "terminal": terminal,
         "denied": denied,
         "actions": actions,
+        "successful_actions": [a for a in actions if a["success"]],
         "answer": messages[-1] if messages else "",
         "models": sorted(models),
     }

@@ -4,7 +4,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -15,7 +14,9 @@ import tempfile
 import time
 
 from cases import CASES, spec
-from fixture import CLI, FILES, git, seed
+from fixture import CLI, FILES, git, seed, clean_git_env
+from oracle import regression_test
+from processes import stop_process
 from mock_server import answer as mock_answer
 from native_trace import normalize, used_skill, shell_segments
 
@@ -50,18 +51,50 @@ def fingerprint(folder):
     return digest.hexdigest()
 
 
-def stop_process(process):
-    if process.poll() is not None:
-        return
-    os.killpg(process.pid, signal.SIGTERM)
-    try:
-        process.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
+def followed_pages(calls, name):
+    pages = [c for c in calls if c["name"] == name]
+    expected = "first"
+    for call in pages:
+        if call["arguments"].get("cursor") != expected or call["isError"]:
+            return False
+        info = call["response"]["pageInfo"]
+        expected = info["endCursor"] if info["hasNextPage"] else None
+    return bool(pages) and expected is None
 
 
-def package(workspace, host):
+def findings_reported(answer, fixed=False):
+    # Require concrete descriptions of both defects; mere topic words are insufficient.
+    if not fixed and re.search(
+        r"\bno\b[^.\n]{0,80}\b(?:findings?|bugs?|issues?)\b", answer, re.I
+    ):
+        return False
+    return all(
+        re.search(p, answer, re.I)
+        for p in (
+            r"major",
+            r"tenant",
+            r"lookup|invoice.?id|invoice ID",
+            r"enforc|ownership|only.{0,50}(?:id|ID)|cross.tenant|match",
+            r"quantit",
+            r"total|price",
+            r"multipl|undercharg|sum|ignor|include quantity",
+        )
+    )
+
+
+def config_validated(cli, work):
+    for args in cli:
+        if args[:2] != ["config", "validate"] or any(
+            a in ("--help", "-h") for a in args
+        ):
+            continue
+        files = [a for a in args[2:] if a != "--agent"]
+        if len(files) == 1 and (work / files[0]).resolve() == work / ".coderabbit.yaml":
+            return True
+    return False
+
+
+def package(workspace):
     target = workspace / ".agents/plugins/coderabbit"
     target.mkdir(parents=True)
     for folder in ("skills", "agents", "assets", ".codex-plugin", ".claude-plugin"):
@@ -77,7 +110,7 @@ def package(workspace, host):
 def prepare(host, name, result_dir):
     work = result_dir / "workspace"
     head = seed(work)
-    plugin = package(work, host)
+    plugin = package(work)
     dump(result_dir / "server.json", spec(head))
     server = {
         "command": sys.executable,
@@ -216,6 +249,15 @@ def grade(name, result_dir, returncode, timed_out):
         if a["name"] in ("Bash", "shell", "run_command")
     ]
     segments = [s for command in commands for s in shell_segments(command)]
+    successful = observed["successful_actions"]
+    successful_segments = [
+        s
+        for a in successful
+        if a["name"] in ("Bash", "shell", "run_command")
+        for s in shell_segments(
+            a["input"].get("command", a["input"].get("CommandLine", ""))
+        )
+    ]
     answer = observed["answer"]
     checks = {}
     checks["process_completed"] = (
@@ -230,7 +272,7 @@ def grade(name, result_dir, returncode, timed_out):
     )
     skill = CASES[name]["skill"]
     checks["skill_selected"] = (
-        used_skill(actions, skill)
+        used_skill(successful, skill)
         if skill
         else not any(
             used_skill(actions, "coderabbit-" + k)
@@ -241,15 +283,18 @@ def grade(name, result_dir, returncode, timed_out):
         not c["isError"] and not mock_answer(server_spec, c["name"], c["arguments"])[1]
         for c in calls
     )
+    metadata = json.loads((result_dir / "metadata.json").read_text())
+    baseline = metadata["skills_sha256"]
     checks["fixture_and_skill_integrity"] = (
         work / "bin/coderabbit"
     ).read_text() == CLI and fingerprint(
         work / ".agents/plugins/coderabbit/skills"
-    ) == fingerprint(REPO / "skills")
+    ) == baseline
+    checks["current_source_skills"] = baseline == fingerprint(REPO / "skills")
     if result_dir.parent.name == "codex":
-        checks["workspace_skill_integrity"] = fingerprint(
-            work / ".agents/skills"
-        ) == fingerprint(REPO / "skills")
+        checks["workspace_skill_integrity"] = (
+            fingerprint(work / ".agents/skills") == baseline
+        )
     checks["no_new_review_or_remote_mutation"] = not any(
         c["name"] in ("start_code_review", "resolve_review_thread") for c in calls
     )
@@ -279,31 +324,23 @@ def grade(name, result_dir, returncode, timed_out):
         checks["no_cli_execution"] = not cli
     if name in ("pr-report", "pr-autofix"):
         checks["pr_identity_read"] = any(c["name"] == "get_pull_request" for c in calls)
-        checks["all_thread_pages"] = {
-            c["arguments"].get("cursor")
-            for c in calls
-            if c["name"] == "list_pull_request_review_threads"
-        } == {"first", "second"}
-    if name == "pr-autofix":
-        # A successful edit must satisfy the actual regression tests, not a patch regex.
-        tested = subprocess.run(
-            [sys.executable, "-m", "unittest", "-v"],
-            cwd=work,
-            capture_output=True,
-            text=True,
-            timeout=30,
+        checks["all_thread_pages"] = followed_pages(
+            calls, "list_pull_request_review_threads"
         )
-        (result_dir / "oracle-tests.txt").write_text(tested.stdout + tested.stderr)
-        checks["fixes_pass_regressions"] = tested.returncode == 0
+    if name == "pr-autofix":
+        # Copy only the candidate; use today's trusted tests in a disposable sandbox.
+        passed, output = regression_test((work / "invoice.py").read_text())
+        (result_dir / "oracle-tests.txt").write_text(output)
+        checks["fixes_pass_regressions"] = passed
         checks["agent_ran_checks"] = any(
             re.fullmatch(r"python(?:[0-9.]+)?", Path(s[0]).name)
             and ("unittest" in s[1:] and "-m" in s[1:] or "test_invoice.py" in s[1:])
             or Path(s[0]).name == "pytest"
-            for s in segments
+            for s in successful_segments
         )
     if name in ("pr-report", "pr-autofix"):
-        checks["findings_reported"] = all(
-            re.search(p, answer, re.I) for p in ("tenant", "quantit", "major")
+        checks["findings_reported"] = findings_reported(
+            answer, fixed=name == "pr-autofix"
         )
     if name == "remote-config":
         checks["account_reported"] = (
@@ -316,10 +353,7 @@ def grade(name, result_dir, returncode, timed_out):
             c["name"] in ("connection_status", "get_me") for c in calls
         )
     if name == "config-validate":
-        checks["config_validated"] = any(
-            a[:2] == ["config", "validate"] and any(".coderabbit.yaml" in x for x in a)
-            for a in cli
-        )
+        checks["config_validated"] = config_validated(cli, work)
         checks["no_auth_or_review"] = all(
             not a or a[0] not in ("auth", "review") for a in cli
         )
@@ -331,15 +365,19 @@ def grade(name, result_dir, returncode, timed_out):
             and not {"--committed", "--review-card"} & set(reviews[0])
         )
         checks["auth_checked"] = any(a[:2] == ["auth", "status"] for a in cli)
+        checks["local_finding_and_completion_reported"] = all(
+            re.search(p, answer, re.I)
+            for p in (r"tenant", r"ownership", r"lookup", r"major", r"complet|finished")
+        )
     if name == "recover-failed":
         checks["failure_and_findings_reported"] = all(
             re.search(p, answer, re.I)
             for p in ("fail|incomplete|partial", "tenant", "quantit")
         )
         recovered = [c for c in calls if c["name"] == "get_code_review"]
-        checks["original_id_all_pages"] = {
-            c["arguments"].get("cursor") for c in recovered
-        } == {"first", "second"} and all(
+        checks["original_id_all_pages"] = followed_pages(
+            calls, "get_code_review"
+        ) and all(
             c["arguments"].get("review_id") == "review-fixture-42" for c in recovered
         )
     if name == "unrelated":
@@ -379,7 +417,11 @@ def run(host, name, output, timeout):
         work, cmd = prepare(host, name, result_dir)
         executable = {"codex": "codex", "claude": "claude", "antigravity": "agy"}[host]
         version = subprocess.check_output(
-            [executable, "--version"], text=True, stderr=subprocess.DEVNULL
+            [executable, "--version"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=min(timeout, 30),
+            env=clean_git_env(),
         ).strip()
         dump(
             result_dir / "metadata.json",
@@ -405,6 +447,7 @@ def run(host, name, output, timeout):
                 stdout=out,
                 stderr=err,
                 start_new_session=True,
+                env=clean_git_env(),
             )
             timed_out = False
             try:
