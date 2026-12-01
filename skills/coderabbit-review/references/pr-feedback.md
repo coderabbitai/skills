@@ -7,7 +7,10 @@ feedback never requires starting another review, committing, or pushing first.
 
 Read applicable repository instructions. Use the user's PR URL or number when
 supplied; otherwise resolve the current branch's open PR with `gh pr view
---json number,url,title,headRefOid,headRefName,baseRefName`. Use `gh auth status`
+--json number,url,title,state,headRefOid,headRefName,baseRefName`. For this implicit
+lookup, require `state: OPEN`; a closed or merged result is not an open PR.
+An explicitly selected PR may be closed or merged; preserve that selection and
+report its state. Use `gh auth status`
 when GitHub authentication needs diagnosis; never start login automatically.
 For an explicit PR, pass that target to `gh pr view`. Preserve its GitHub host
 and repository in subsequent calls, including Enterprise hosts. If the branch
@@ -38,9 +41,9 @@ cursor=""
 seen_cursors='[]'
 
 while :; do
-  args=(-F owner="$owner" -F repo="$repo" -F pr="$pr_number")
+  args=(-f owner="$owner" -f repo="$repo" -F pr="$pr_number")
   if [ -n "$cursor" ]; then
-    args+=(-F cursor="$cursor")
+    args+=(-f cursor="$cursor")
   fi
 
   if ! response=$(gh api graphql "${args[@]}" -f query='query($owner:String!, $repo:String!, $pr:Int!, $cursor:String) {

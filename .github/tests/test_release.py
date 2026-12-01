@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -225,9 +226,23 @@ class VersionPolicyTests(unittest.TestCase):
 
 class ConnectedPackageTests(unittest.TestCase):
     def test_both_profiles_preserve_current_versions_and_skill_payloads(self):
-        root = Path(__file__).resolve().parents[2]
-        expected = json.loads((root / 'packaging/codex-connected/plugin.json').read_text())['version']
+        source_root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            for relative in release.git(source_root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'):
+                source = source_root / relative
+                if relative and source.is_file():
+                    target = root / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+            release.git(root, 'init', '-q')
+            release.git(root, 'add', '.')
+            ignored = root / 'skills/coderabbit-review/.DS_Store'
+            ignored.write_text('ignored local metadata')
+            extra = root / 'skills/coderabbit-review/references/untracked.md'
+            extra.write_text('new reference, not staged yet')
+            expected = json.loads((root / 'packaging/codex-connected/plugin.json').read_text())['version']
+            eligible = set(release.git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'skills/').split('\0'))
             for profile in ('portal', 'native'):
                 with self.subTest(profile=profile):
                     output = Path(directory) / f'{profile}.zip'
@@ -248,10 +263,12 @@ class ConnectedPackageTests(unittest.TestCase):
                                       manifest['extensions']['com.openai'])['onboardingSkill']
                         self.assertEqual(onboarding, './skills/coderabbit-config/SKILL.md')
                         self.assertIn(onboarding.removeprefix('./'), names)
+                        self.assertNotIn(str(ignored.relative_to(root)), names)
+                        self.assertIn(str(extra.relative_to(root)), names)
                         for skill in release.skills(root):
                             for source in skill.parent.rglob('*'):
-                                if source.is_file():
-                                    relative = str(source.relative_to(root))
+                                relative = str(source.relative_to(root))
+                                if source.is_file() and relative in eligible:
                                     self.assertEqual(package.read(relative), source.read_bytes())
                         self.assertIn('mcp.json' if profile == 'portal' else '.mcp.json', package.namelist())
 

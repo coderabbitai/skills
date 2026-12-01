@@ -28,9 +28,10 @@ be explained with the available CLI-only option, which the user must explicitly
 select. Never switch routes automatically after an MCP denial, failed launch,
 started review or uncertain result. Preserve the original review ID and recovery.
 
-For the root Claude plugin, setup is `/coderabbit:setup`, backed by the
-[setup guide](../setup/SKILL.md). Independently assembled packages expose the same
-setup guide as their `setup` skill.
+The current root Claude plugin uses `/coderabbit:coderabbit-config` and its
+separate CLI workflow. This historical MCP candidate's
+[setup guide](../setup/SKILL.md) belongs only to independently assembled packages
+that expose it as their `setup` skill; it does not describe the current root plugin.
 
 ## MCP review
 
