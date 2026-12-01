@@ -1,8 +1,6 @@
 ---
 name: coderabbit-review
 description: Review code changes with CodeRabbit, inspect existing PR feedback or saved findings, and apply independently validated fixes when requested. Use for local code reviews, CodeRabbit PR comments, and review-and-fix workflows.
-metadata:
-  version: "0.4.0"
 ---
 
 # CodeRabbit Review

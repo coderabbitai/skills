@@ -1,8 +1,6 @@
 ---
 name: coderabbit-secure
 description: Investigates and prioritizes CodeRabbit Deep Scan findings and performs explicitly authorized follow-up. Returns scan, finding and fix-task status to the caller without exposing secrets.
-mainAgent: false
-subagent: true
 ---
 
 # CodeRabbit Secure agent

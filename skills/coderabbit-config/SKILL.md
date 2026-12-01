@@ -1,8 +1,6 @@
 ---
 name: coderabbit-config
 description: Set up or reconnect CodeRabbit, check account and local review readiness, configure inline review cards, and create, update or validate repository settings. Use for onboarding, authentication diagnosis, review styles and path guidance.
-metadata:
-  version: "0.2.0"
 ---
 
 # CodeRabbit Configuration

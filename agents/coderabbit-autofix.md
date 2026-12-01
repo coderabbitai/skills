@@ -1,8 +1,6 @@
 ---
 name: coderabbit-autofix
 description: Validates and applies authorized fixes from existing CodeRabbit findings, runs relevant checks and returns changes and remaining findings to the caller. Does not start a new review.
-mainAgent: false
-subagent: true
 ---
 
 # CodeRabbit autofix agent
