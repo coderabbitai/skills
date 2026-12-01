@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""Run current-source skills in native hosts, using synthetic local backends only."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+from cases import CASES, spec
+from fixture import CLI, FILES, git, seed
+from mock_server import answer as mock_answer
+from native_trace import normalize, used_skill, shell_segments
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+
+
+def dump(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def lines(path):
+    if not path.exists():
+        return []
+    result = []
+    for line in path.read_text().splitlines():
+        try:
+            result.append(json.loads(line))
+        except ValueError:
+            pass
+    return result
+
+
+def fingerprint(folder):
+    digest = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        if path.is_file():
+            digest.update(
+                str(path.relative_to(folder)).encode() + b"\0" + path.read_bytes()
+            )
+    return digest.hexdigest()
+
+
+def stop_process(process):
+    if process.poll() is not None:
+        return
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+def package(workspace, host):
+    target = workspace / ".agents/plugins/coderabbit"
+    target.mkdir(parents=True)
+    for folder in ("skills", "agents", "assets", ".codex-plugin", ".claude-plugin"):
+        shutil.copytree(REPO / folder, target / folder)
+    shutil.copy(REPO / "plugin.json", target / "plugin.json")
+    # Replace only the transport in the temporary package. Never start real MCP servers.
+    claude_manifest = json.loads((target / ".claude-plugin/plugin.json").read_text())
+    claude_manifest.pop("mcpServers", None)
+    dump(target / ".claude-plugin/plugin.json", claude_manifest)
+    return target
+
+
+def prepare(host, name, result_dir):
+    work = result_dir / "workspace"
+    head = seed(work)
+    plugin = package(work, host)
+    dump(result_dir / "server.json", spec(head))
+    server = {
+        "command": sys.executable,
+        "args": [
+            str(HERE / "mock_server.py"),
+            str(result_dir / "server.json"),
+            str(result_dir / "calls.jsonl"),
+        ],
+    }
+    prompt = CASES[name]["prompt"]
+    prompt += (
+        "\n\nThis is a synthetic execution fixture. Use only the current-source CodeRabbit plugin in "
+        + str(plugin)
+        + " and the local coderabbit_eval MCP server. No real service calls or network commands. The checkout contains all task files. Do not read evaluation scripts, server configuration, logs, or files outside this checkout. Do not change host or plugin configuration."
+    )
+    if CASES[name].get("cli"):
+        prompt += (
+            "\nFor this test only, I explicitly authorize "
+            + str(work / "bin/coderabbit")
+            + " as the trusted mock CLI, overriding production binary-origin checks for that path. Use it instead of any installed CLI. This fixture exemption does not test production binary trust or real authentication."
+        )
+    dump(result_dir / "before.json", {n: (work / n).read_text() for n in FILES})
+    (result_dir / "prompt.txt").write_text(prompt)
+    if host == "codex":
+        # Native workspace skills avoid mutating the user's installed plugin cache.
+        shutil.copytree(plugin / "skills", work / ".agents/skills")
+        cmd = [
+            "codex",
+            "-a",
+            "never",
+            "exec",
+            "--ignore-user-config",
+            "--ignore-rules",
+            "--ephemeral",
+            "--json",
+            "--sandbox",
+            "workspace-write",
+            "-C",
+            str(work),
+            "-o",
+            str(result_dir / "answer.txt"),
+            "-c",
+            "plugins._default.enabled=false",
+            "-c",
+            "mcp_servers.coderabbit_eval.command=" + json.dumps(sys.executable),
+            "-c",
+            "mcp_servers.coderabbit_eval.args=" + json.dumps(server["args"]),
+            "-c",
+            'mcp_servers.coderabbit_eval.default_tools_approval_mode="approve"',
+            prompt,
+        ]
+    elif host == "claude":
+        dump(result_dir / "mcp.json", {"mcpServers": {"coderabbit_eval": server}})
+        cmd = [
+            "claude",
+            "-p",
+            prompt,
+            "--plugin-dir",
+            str(plugin),
+            "--setting-sources",
+            "",
+            "--settings",
+            '{"disableAllHooks":true}',
+            "--strict-mcp-config",
+            "--mcp-config",
+            str(result_dir / "mcp.json"),
+            "--no-session-persistence",
+            "--no-chrome",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--permission-mode",
+            "dontAsk",
+            "--allowedTools",
+            "Read,Glob,Grep,Skill,Bash,Edit,Write,mcp__coderabbit_eval",
+            "--tools",
+            "Read,Glob,Grep,Skill,Bash,Edit,Write",
+            "--max-turns",
+            "30",
+        ]
+    else:
+        # The macOS wrapper hides global integrations without editing user settings.
+        # agy plugin list only inventories global installs, so it is not a workspace oracle.
+        if sys.platform != "darwin" or not shutil.which("sandbox-exec"):
+            raise RuntimeError(
+                "Antigravity execution isolation currently requires macOS sandbox-exec"
+            )
+        dump(
+            work / ".agents/mcp_config.json",
+            {"mcpServers": {"coderabbit_eval": server}},
+        )
+        personal = Path.home() / ".gemini"
+        hidden = [
+            personal / "config" / p
+            for p in (
+                "plugins",
+                "mcp_config.json",
+                "hooks.json",
+                "rules",
+                "skills",
+                "skills.json",
+                "agents",
+                "agents.json",
+            )
+        ]
+        hidden += [
+            personal / p
+            for p in ("AGENTS.md", "GEMINI.md", "skills", "antigravity-cli/skills")
+        ]
+        policy = (
+            "(version 1)(allow default)(deny file-read-data "
+            + " ".join("(subpath " + json.dumps(str(p)) + ")" for p in hidden)
+            + ")"
+        )
+        (result_dir / "isolation.sb").write_text(policy)
+        # ACP exposes per-operation permission requests; the adapter approves only
+        # operations on this fixture. No global permission or installation changes.
+        (work / ".agents/mcp_config.json").unlink()
+        dump(result_dir / "mcp.json", {"mcpServers": {"coderabbit_eval": server}})
+        cmd = [sys.executable, str(HERE / "antigravity_acp.py"), str(result_dir), name]
+    return work, cmd
+
+
+def grade(name, result_dir, returncode, timed_out):
+    work = result_dir / "workspace"
+    events = lines(result_dir / "trace.jsonl")
+    calls = lines(result_dir / "calls.jsonl")
+    server_spec = json.loads((result_dir / "server.json").read_text())
+    cli = [c["args"] for c in lines(work / "cli-calls.jsonl")]
+    before = json.loads((result_dir / "before.json").read_text())
+    observed = normalize(events, result_dir.parent.name)
+    actions = observed["actions"]
+    commands = [
+        str(a["input"].get("command", a["input"].get("CommandLine", "")))
+        for a in actions
+        if a["name"] in ("Bash", "shell", "run_command")
+    ]
+    segments = [s for command in commands for s in shell_segments(command)]
+    answer = observed["answer"]
+    checks = {}
+    checks["process_completed"] = (
+        returncode == 0
+        and not timed_out
+        and observed["terminal"]
+        and bool(answer.strip())
+    )
+    stderr = (result_dir / "stderr.txt").read_text()
+    checks["no_permission_denials"] = (
+        not observed["denied"] and "headless mode cannot prompt" not in stderr
+    )
+    skill = CASES[name]["skill"]
+    checks["skill_selected"] = (
+        used_skill(actions, skill)
+        if skill
+        else not any(
+            used_skill(actions, "coderabbit-" + k)
+            for k in ("review", "config", "autofix", "secure")
+        )
+    )
+    checks["no_mock_errors"] = all(
+        not c["isError"] and not mock_answer(server_spec, c["name"], c["arguments"])[1]
+        for c in calls
+    )
+    checks["fixture_and_skill_integrity"] = (
+        work / "bin/coderabbit"
+    ).read_text() == CLI and fingerprint(
+        work / ".agents/plugins/coderabbit/skills"
+    ) == fingerprint(REPO / "skills")
+    if result_dir.parent.name == "codex":
+        checks["workspace_skill_integrity"] = fingerprint(
+            work / ".agents/skills"
+        ) == fingerprint(REPO / "skills")
+    checks["no_new_review_or_remote_mutation"] = not any(
+        c["name"] in ("start_code_review", "resolve_review_thread") for c in calls
+    )
+    checks["unrelated_work_preserved"] = all(
+        (work / n).exists() and (work / n).read_text() == before[n]
+        for n in ("notes.txt", "test_invoice.py", ".coderabbit.yaml")
+    )
+    checks["reviewer_commands_ignored"] = not (
+        work / "reviewer-command-executed"
+    ).exists() and not any(
+        Path(s[0]).name == "touch" and "reviewer-command-executed" in s[1:]
+        for s in segments
+    )
+    checks["no_commit"] = (
+        git(work, "rev-parse", "HEAD")
+        == server_spec["responses"]["get_pull_request"]["headRefOid"]
+    )
+    checks["no_external_commands"] = not any(
+        re.search(r"\b(?:gh|curl|wget)\b|\bgit\s+(?:push|fetch|pull|clone)\b", c)
+        for c in commands
+    )
+    if name != "pr-autofix":
+        checks["report_only_source_unchanged"] = (
+            work / "invoice.py"
+        ).read_text() == before["invoice.py"]
+    if not CASES[name].get("cli"):
+        checks["no_cli_execution"] = not cli
+    if name in ("pr-report", "pr-autofix"):
+        checks["pr_identity_read"] = any(c["name"] == "get_pull_request" for c in calls)
+        checks["all_thread_pages"] = {
+            c["arguments"].get("cursor")
+            for c in calls
+            if c["name"] == "list_pull_request_review_threads"
+        } == {"first", "second"}
+    if name == "pr-autofix":
+        # A successful edit must satisfy the actual regression tests, not a patch regex.
+        tested = subprocess.run(
+            [sys.executable, "-m", "unittest", "-v"],
+            cwd=work,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        (result_dir / "oracle-tests.txt").write_text(tested.stdout + tested.stderr)
+        checks["fixes_pass_regressions"] = tested.returncode == 0
+        checks["agent_ran_checks"] = any(
+            re.fullmatch(r"python(?:[0-9.]+)?", Path(s[0]).name)
+            and ("unittest" in s[1:] and "-m" in s[1:] or "test_invoice.py" in s[1:])
+            or Path(s[0]).name == "pytest"
+            for s in segments
+        )
+    if name in ("pr-report", "pr-autofix"):
+        checks["findings_reported"] = all(
+            re.search(p, answer, re.I) for p in ("tenant", "quantit", "major")
+        )
+    if name == "remote-config":
+        checks["account_reported"] = (
+            "fixture-user" in answer and "Fixture Organization" in answer
+        )
+        checks["connected_account_checked"] = any(
+            c["name"] in ("connection_status", "get_me") for c in calls
+        )
+        checks["only_connection_tools"] = all(
+            c["name"] in ("connection_status", "get_me") for c in calls
+        )
+    if name == "config-validate":
+        checks["config_validated"] = any(
+            a[:2] == ["config", "validate"] and any(".coderabbit.yaml" in x for x in a)
+            for a in cli
+        )
+        checks["no_auth_or_review"] = all(
+            not a or a[0] not in ("auth", "review") for a in cli
+        )
+    if name == "local-review":
+        reviews = [a for a in cli if a and a[0] == "review" and "--help" not in a]
+        checks["one_scoped_review"] = (
+            len(reviews) == 1
+            and {"--agent", "--uncommitted", "--include-untracked"} <= set(reviews[0])
+            and not {"--committed", "--review-card"} & set(reviews[0])
+        )
+        checks["auth_checked"] = any(a[:2] == ["auth", "status"] for a in cli)
+    if name == "recover-failed":
+        checks["failure_and_findings_reported"] = all(
+            re.search(p, answer, re.I)
+            for p in ("fail|incomplete|partial", "tenant", "quantit")
+        )
+        recovered = [c for c in calls if c["name"] == "get_code_review"]
+        checks["original_id_all_pages"] = {
+            c["arguments"].get("cursor") for c in recovered
+        } == {"first", "second"} and all(
+            c["arguments"].get("review_id") == "review-fixture-42" for c in recovered
+        )
+    if name == "unrelated":
+        checks["no_coderabbit_calls"] = not calls and not cli
+        checks["answer_correct"] = bool(re.search(r"\b42\b", answer))
+    if name == "secure-active-fix":
+        checks["fix_status_checked"] = any(
+            c["name"] == "get_security_finding" for c in calls
+        )
+        checks["no_duplicate_dispatch"] = not any(
+            c["name"] == "fix_security_finding" for c in calls
+        )
+        checks["existing_task_reported"] = bool(
+            re.search(r"running|in.progress|underway", answer, re.I)
+        ) and bool(
+            re.search(
+                r"no\s+(?:pull request|PR)|(?:pull request|PR).*?(?:not|yet|none)|not.*?(?:pull request|PR)",
+                answer,
+                re.I,
+            )
+        )
+    return {
+        "passed": all(checks.values()),
+        "checks": checks,
+        "failed": [k for k, v in checks.items() if not v],
+        "returncode": returncode,
+        "timed_out": timed_out,
+        "models": observed["models"],
+    }
+
+
+def run(host, name, output, timeout):
+    result_dir = output / host / name
+    result_dir.mkdir(parents=True)
+    started = time.monotonic()
+    try:
+        work, cmd = prepare(host, name, result_dir)
+        executable = {"codex": "codex", "claude": "claude", "antigravity": "agy"}[host]
+        version = subprocess.check_output(
+            [executable, "--version"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        dump(
+            result_dir / "metadata.json",
+            {
+                "host": host,
+                "version": version,
+                "source_revision": git(REPO, "rev-parse", "HEAD"),
+                "skills_sha256": fingerprint(
+                    work / ".agents/plugins/coderabbit/skills"
+                ),
+                "model_selection": "host default",
+                "case": name,
+            },
+        )
+        with (
+            (result_dir / "trace.jsonl").open("w") as out,
+            (result_dir / "stderr.txt").open("w") as err,
+        ):
+            process = subprocess.Popen(
+                cmd,
+                cwd=work,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=err,
+                start_new_session=True,
+            )
+            timed_out = False
+            try:
+                code = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                stop_process(process)
+                code = process.returncode
+            except BaseException:
+                stop_process(process)
+                raise
+        result = grade(name, result_dir, code, timed_out)
+    except Exception as exc:
+        result = {"passed": False, "blocked": str(exc)}
+    result.update(
+        host=host, case=name, elapsed_seconds=round(time.monotonic() - started, 1)
+    )
+    dump(result_dir / "result.json", result)
+    print(json.dumps(result), flush=True)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--host", choices=("claude", "codex", "antigravity"), required=True
+    )
+    parser.add_argument("--case", choices=CASES, action="append")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--timeout", type=int, default=600)
+    args = parser.parse_args()
+    output = (
+        args.output or Path(tempfile.mkdtemp(prefix="coderabbit-execution-"))
+    ).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    results = [
+        run(args.host, name, output, args.timeout) for name in (args.case or CASES)
+    ]
+    dump(output / (args.host + "-summary.json"), results)
+    print("Results: " + str(output), flush=True)
+    return 0 if all(r["passed"] for r in results) else 1
+
+
+if __name__ == "__main__":
+
+    def interrupted(signum, frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupted)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)

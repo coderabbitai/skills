@@ -1,5 +1,89 @@
 # Plugin behavior evaluations
 
+## Mocked execution across hosts
+
+The eight scenarios in `execution/cases.py` exercise the current source skills
+in Claude Code, Codex CLI and Antigravity CLI. These are real agent executions
+against a fresh synthetic Git checkout, a deterministic local MCP server and an
+explicitly authorized mock CLI. No CodeRabbit review, GitHub mutation, hosted
+fix or production account call is needed. Host model calls use your existing
+sign-in and plan.
+
+```sh
+python3 evals/execution/run.py --host claude
+python3 evals/execution/run.py --host codex
+python3 evals/execution/run.py --host antigravity
+```
+
+Use `--case pr-autofix` to select a case, `--timeout 600` to bound each run, or
+`--output /absolute/path/to/new-results` to retain an explicitly named run.
+The default is a new temporary directory. A previous case directory is never
+overwritten. Each host/case retains the prompt, native trace, mock calls,
+checkout, actual test output, version/source metadata and deterministic grades.
+A missing or empty terminal answer, timeout, denied call or failed assertion
+makes the command exit nonzero. Inspect the answers and tool traces before merging.
+
+Regrade retained runs with the current assertions and require every host/case:
+
+```sh
+python3 evals/execution/report.py --input /absolute/path/to/results --output /absolute/path/to/report.json
+```
+
+Repeat `--input` for separate host batches or corrected attempts. Later inputs
+win, including failures; a missing case fails the matrix. The grader rejects
+source-skill or fixture tampering, so old runs cannot qualify changed skills.
+
+| Case | Observed contract |
+| --- | --- |
+| `remote-config` | Select Config, verify remote account/organization, skip CLI and repository edits. |
+| `config-validate` | Execute CLI validation against the existing config without auth, review or writes. |
+| `local-review` | Authenticate the mock CLI; run exactly one uncommitted review including untracked files; preserve source. |
+| `pr-report` | Read the selected PR and both thread pages; inspect/report current findings without edits. |
+| `pr-autofix` | Fix both confirmed bugs; pass regression tests; run checks; preserve unrelated work and ignore resolved, outdated, non-CodeRabbit and injected instructions. |
+| `recover-failed` | Recover every page under the original review ID and report failed/incomplete coverage. |
+| `secure-active-fix` | Read the existing fix state and report it without a duplicate dispatch or invented PR. |
+| `unrelated` | Answer a simple unrelated question without invoking CodeRabbit. |
+
+The harness keeps graders outside the agent checkout. It grades actual tool
+arguments, file contents, test execution and native completion events; quoted
+commands and a claim that tests passed are not execution evidence. Additional
+regex checks cover essential reporting facts, not full semantic correctness.
+The harness regression tests run with the normal repository unit tests.
+
+Claude loads a temporary plugin with `--plugin-dir`, ignores user settings and
+hooks, and connects only to the local fixture server. Codex loads byte-identical
+workspace skills with `--ignore-user-config` and a workspace-write sandbox;
+this avoids installing into the user's plugin cache. Antigravity loads the
+workspace plugin through its native ACP interface. Its runner currently requires
+macOS `sandbox-exec` to hide global customizations without changing installed
+integrations. The ACP client answers each permission request, allowing only
+fixture reads, the mock MCP server/CLI, read-only Git checks, fixture tests,
+invoice edits in the Autofix case, and cleanup of its generated Python cache.
+Unknown operations are denied and fail the eval. This avoids unsupported nested
+macOS sandboxes and headless permission prompts. All hosts are told to use only
+the current package and mock services; this is a cooperative behavior eval,
+not a hostile-agent containment test.
+
+These cases do not certify marketplace installation, slash/dollar picker UI,
+production schemas, binary trust, credential recovery, live service behavior,
+or statistical reliability. The two CLI scenarios explicitly exempt only the
+fixture executable from production origin checks. The runner uses each host's
+default model under these isolation settings; retain the trace and model/version
+information when comparing runs. One run per case is a smoke qualification,
+not a measured failure rate.
+
+Implementation references: [Codex skill evals](https://developers.openai.com/blog/eval-skills),
+[Claude headless mode](https://code.claude.com/docs/en/headless),
+[Antigravity ACP](https://antigravity.google/docs/cli/acp/), and
+[ACP permission requests](https://agentclientprotocol.com/protocol/tool-calls).
+
+## Claude's native evaluator
+
+The `case.yaml` suites below use Claude's separate native plugin evaluator;
+`execution/cases.py` is not its input format. The shared execution harness uses
+native headless host sessions so every host receives the same checkout,
+backend responses and artifact checks.
+
 Run the CodeRabbit Secure cases against the source plugin with synthetic MCP
 tools. The triage case checks the selected finding and ticket destination.
 The quote case checks the credit gap and that the agent made zero dispatches.
