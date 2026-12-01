@@ -10,8 +10,10 @@ The current source exposes `coderabbit-review`, `coderabbit-autofix`,
 `coderabbit-config`, and `coderabbit-secure`. Autofix is a dedicated entry point
 for existing findings; review includes PR feedback and requested fixes;
 configuration includes connection and onboarding. The source agent is the
-report-only `coderabbit-review` delegate. Existing published versions and the
-observations below retain their historical names until their own updates.
+report-only `coderabbit-review` delegate. Active source packages contain only
+skills and agents as workflow components; there are no command wrappers.
+Existing published versions and the observations below retain their historical
+names until their own updates.
 No marketplace publication is implied by this source change.
 
 ## Channels
@@ -26,7 +28,7 @@ No marketplace publication is implied by this source change.
 | Claude Code plugin marketplace | Live | `.claude-plugin/plugin.json`, `skills/`, `agents/` | Official marketplace source: `coderabbitai/skills`. Migration from the legacy `coderabbitai/claude-plugin` repository completed on 2026-05-01. |
 | Claude directory (claude.ai, desktop, Cowork) | Live 1.2.0; 1.3.0 held | Existing `coderabbit` listing | Verified 2026-11-12: 1.2.0 serves, assembled 1.3.0 has an “Update adds hooks” policy hold; auto-publish is off. The existing root listing now follows the default branch (`main`); policy approval and publication remain separate. |
 | Cursor native plugin marketplace | Repo-packaged, publication should be verified | `.cursor-plugin/plugin.json` | Repo contains marketplace manifest; treat public listing as separate verification work. |
-| Gemini CLI native extension | Released source in `v1.2.2` | `gemini-extension.json`, `skills/`, `commands/`, `agents/` | Install the published tag using the [README instructions](README.md#gemini-cli-extension); verify gallery listing separately. |
+| Gemini CLI native extension | Released source in `v1.2.2`; skills-and-agents source candidate | `gemini-extension.json`, `skills/`, `agents/` | Current source uses native skill activation and has no command wrappers. The published tag retains its historical commands and names; install guidance is in the [README](README.md#gemini-cli-extension). Verify gallery listing separately. |
 | Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.0 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
 | Connected Codex listing | 1.4.0 source candidate; publication unverified | [Connected package profiles](packaging/codex-connected/README.md) | The source profiles share four skills and the hosted five-scope connection. Compatible desktops can register the local CLI presenter during configuration. |
 | Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.3.0` source manifest references the four shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |

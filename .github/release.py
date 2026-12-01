@@ -17,7 +17,7 @@ MANIFESTS = (
     '.cursor-plugin/plugin.json', 'gemini-extension.json', 'plugin.json',
     'packaging/codex-connected/plugin.json',
 )
-# Include consumer-facing documentation as well as installed components.
+# Include consumer-facing docs and legacy commands so their removal is versioned.
 PACKAGE_PATHS = (
     'VERSION', *MANIFESTS, 'skills', 'agents', 'commands', 'assets', 'rules',
     'hooks.json', 'mcp_config.json', '.mcp.json', '.antigravity-plugin',
@@ -75,11 +75,16 @@ def skills(root):
 
 
 def check_inventory(root):
+    if (root / 'commands').exists() or (root / 'commands').is_symlink():
+        raise ValueError('Package only skills and agents; remove commands/')
     # New manifests must join this inventory, rather than silently escaping CI.
     discovered = {str(p.relative_to(root)) for pattern in ('.*-plugin/plugin.json', 'packaging/*/plugin.json') for p in root.glob(pattern)}
     unknown = discovered - set(MANIFESTS)
     if unknown:
         raise ValueError(f'Add new active manifests to MANIFESTS: {sorted(unknown)}')
+    for name in MANIFESTS:
+        if 'commands' in json.loads((root / name).read_text()):
+            raise ValueError(f'{name}: command components are not allowed; use skills and agents')
 
 
 def check(root, base=None, tag=None, after_tag=None):

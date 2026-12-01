@@ -13,6 +13,7 @@ import re
 import subprocess
 
 
+# Keep commands in the change watchlist so removal of legacy components is versioned.
 RELEASE_PATHS = (
     "plugin.json", "mcp_config.json", ".antigravity-plugin", "skills",
     "agents", "commands", "assets", "rules", "hooks.json", "README.md",
@@ -58,6 +59,8 @@ def check_version(root, base):
 
 
 def check_package(root):
+    if (root / "commands").exists() or (root / "commands").is_symlink():
+        raise ValueError("Package only skills and agents; remove commands/")
     manifest = json.loads((root / "plugin.json").read_text())
     version(manifest.get("version"))
     if (root / ".antigravity-plugin/plugin.json").exists():
@@ -87,13 +90,7 @@ def check_report(report):
     if report.get("components") != expected:
         raise ValueError(f"Unexpected native components: {report.get('components')}")
     for finding in report.get("findings", []):
-        # commands/ belongs to Gemini; Google and Claude use native skills.
-        known = (
-            finding.get("severity") == "warning"
-            and finding.get("file") == "commands"
-            and finding.get("message", "").startswith("never loaded: plugins have no commands.")
-        )
-        if finding.get("severity") in {"error", "warning"} and not known:
+        if finding.get("severity") in {"error", "warning"}:
             raise ValueError(f"Unresolved native validation finding: {finding}")
 
 
@@ -124,7 +121,7 @@ def main():
             raise ValueError("Release state changed during native validation; rerun the check")
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Antigravity validation failed: {error}\n")
-    print("Antigravity package passed: 4 skills, 1 agent, 1 MCP server; only the known commands warning")
+    print("Antigravity package passed: 4 skills, 1 agent, 1 MCP server; no warnings")
     if args.base:
         print("Main-based release version check passed")
     else:

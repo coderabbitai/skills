@@ -291,6 +291,12 @@ class PackageManifestTests(unittest.TestCase):
             with self.subTest(prompts=prompts):
                 self.check_prompts(prompts)
 
+    def test_command_components_are_rejected(self):
+        (self.root / "commands").mkdir()
+        (self.root / "commands/review.toml").write_text('prompt = "Review"')
+        with self.assertRaisesRegex(ValueError, "only skills and agents"):
+            self.check_prompts(["Review"])
+
     def test_setup_available_only_in_hidden_source_directory(self):
         hidden = self.root / ".antigravity-plugin/skills/coderabbit-config/SKILL.md"
         hidden.parent.mkdir(parents=True)
@@ -312,10 +318,10 @@ class NativeReportTests(unittest.TestCase):
         self.report = {
             "manifest": "plugin.json", "name": "coderabbit",
             "components": {"skills": 4, "agents": 1, "mcpServers": 1, "hooks": 0, "rules": 0, "sidecars": 0},
-            "findings": [{"severity": "warning", "file": "commands", "message": "never loaded: plugins have no commands. Make each one a skill"}],
+            "findings": [],
         }
 
-    def test_known_commands_warning_allowed(self):
+    def test_clean_report_allowed(self):
         checks.check_report(self.report)
 
     def test_new_warning_rejected(self):
@@ -323,10 +329,12 @@ class NativeReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             checks.check_report(self.report)
 
-    def test_errors_in_known_directory_still_fail(self):
-        self.report["findings"][0]["severity"] = "error"
-        with self.assertRaises(ValueError):
-            checks.check_report(self.report)
+    def test_commands_warning_and_errors_are_rejected(self):
+        for severity in ("warning", "error"):
+            with self.subTest(severity=severity):
+                self.report["findings"] = [{"severity": severity, "file": "commands", "message": "never loaded: plugins have no commands. Make each one a skill"}]
+                with self.assertRaises(ValueError):
+                    checks.check_report(self.report)
 
     def test_missing_mcp_and_extra_hooks_fail(self):
         for field, value in (("mcpServers", 0), ("hooks", 1), ("skills", 5)):

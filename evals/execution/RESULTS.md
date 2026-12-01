@@ -38,10 +38,13 @@ Raw transcripts, local paths, session/account metadata and earlier blocked
 attempts remain outside the repository. The final gate requires every case;
 missing runs and failed corrected attempts cannot be silently skipped.
 
-**91 repository unit tests passed**, including the evaluator's own regression
+**94 repository unit tests passed**, including the evaluator's own regression
 tests. Source versions, shared references, skill catalog, native Claude and
 Antigravity package validation, the canonical-main Antigravity guard, Python
-static checks and whitespace checks passed.
+static checks and whitespace checks passed. After command wrappers were removed,
+native package validation passed with no warnings and the retained 24-case matrix
+was regraded. These execution fixtures already loaded skills and agents without
+copying command wrappers; the skill bundle is unchanged.
 
 Review-driven corrections tightened successful skill-read evidence, cursor
 order, CLI validation targets, finding reports, inherited Git variables,

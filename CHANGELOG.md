@@ -10,8 +10,9 @@ All notable changes to this repository are documented in this file.
   connection, onboarding and optional presenter setup. Remove the separate
   `code-review`, `autofix` and `coderabbit-setup` names. Keep `coderabbit-autofix`
   as the dedicated entry point for existing findings, sharing review procedures.
-- Use one report-only review delegate and matching Gemini command names. Update
-  connected Codex onboarding, package contents and host invocation examples.
+- Keep one report-only review delegate alongside the four skills. Remove all
+  packaged command wrappers; Gemini uses native skill activation. Update connected
+  Codex onboarding, package contents and host invocation examples.
 - Keep each skill independently installable with bundled shared references;
   check reference synchronization and the OpenCode catalog in CI.
 - Preserve review scopes, authentication recovery, severity and completion

@@ -1,5 +1,0 @@
-description = "Triage CodeRabbit Deep Scan findings"
-prompt = """
-Activate the `coderabbit-secure` skill and follow its workflow.
-Use this requested repository, scan, or finding scope: {{args}}
-"""

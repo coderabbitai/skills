@@ -108,6 +108,27 @@ class VersionPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SKILL.md'):
             release.check(self.root)
 
+    def test_command_components_are_rejected_before_packaging(self):
+        self.write('commands/review.toml', 'prompt = "Review"')
+        with self.assertRaisesRegex(ValueError, 'only skills and agents'):
+            release.check(self.root)
+
+    def test_manifest_command_paths_are_rejected(self):
+        for name in release.MANIFESTS:
+            with self.subTest(manifest=name):
+                path = self.root / name
+                original = path.read_text()
+                data = json.loads(original)
+                data['commands'] = './custom-commands/'
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, 'command components are not allowed'):
+                    release.check(self.root)
+                with self.assertRaisesRegex(ValueError, 'command components are not allowed'):
+                    release.bump(self.root, '1.4.1')
+                self.assertEqual((self.root / 'VERSION').read_text(), '1.4.0\n')
+                self.assertTrue(all(json.loads((self.root / item).read_text())['version'] == '1.4.0' for item in release.MANIFESTS))
+                path.write_text(original)
+
     def test_unregistered_host_manifest_rejected(self):
         self.write('.new-plugin/plugin.json', '{}')
         with self.assertRaisesRegex(ValueError, 'Add new active manifests'):

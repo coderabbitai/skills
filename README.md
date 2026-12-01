@@ -148,9 +148,11 @@ gemini extensions list
 ```
 
 The repository-root [`gemini-extension.json`](gemini-extension.json) packages
-the four portable skills, matching `/coderabbit-review`, `/coderabbit-autofix`,
-`/coderabbit-config` and `/coderabbit-secure` commands, and one review delegate
-in the source candidate.
+the four portable skills and one review delegate in the source candidate.
+Gemini discovers the extension's `skills/` and `agents/` directories natively;
+there are no packaged command wrappers. Use `/skills list` to inspect the skills,
+then ask for a task or name a skill, for example “Use coderabbit-review to review
+my changes.” See [Gemini skill activation](https://geminicli.com/docs/cli/skills/).
 The published tag above retains its earlier names until a new release ships.
 This native extension is separate from the generic skills-installer path above.
 
@@ -193,7 +195,6 @@ For an at-a-glance inventory of active and repo-packaged distribution paths, see
 | --- | --- |
 | `skills/` | Portable CodeRabbit skills for agents that support `SKILL.md`. |
 | `.claude-plugin/` | Native Claude manifest with its remote MCP connection; no review hook. |
-| `commands/` | Thin Gemini commands for the four canonical skills; Claude and Antigravity discover skills natively. |
 | `agents/` | A report-only `coderabbit-review` delegate using the canonical review skill. |
 | `.cursor-plugin/` | Cursor marketplace metadata. |
 | `.codex-plugin/` | Codex metadata referencing the shared skills. |
@@ -342,7 +343,9 @@ server. See [connection and permissions](docs/mcp.md#coderabbit-secure).
 ## Invocation and plugin components
 
 Use the same four skill names on every host. Setup belongs to configuration;
-autofix has its own entry point. There are no additional `cr-` aliases.
+autofix has its own entry point. The plugin packages skills and agents, with no
+separate command components or `cr-` aliases. Slash and dollar invocations below
+select native skills.
 
 | Host | Review | Autofix | Configuration | Deep Scan |
 | --- | --- | --- | --- | --- |
@@ -350,7 +353,7 @@ autofix has its own entry point. There are no additional `cr-` aliases.
 | Codex plugin | `$coderabbit:coderabbit-review` | `$coderabbit:coderabbit-autofix` | `$coderabbit:coderabbit-config` | `$coderabbit:coderabbit-secure` |
 | Codex standalone skills | `$coderabbit-review` | `$coderabbit-autofix` | `$coderabbit-config` | `$coderabbit-secure` |
 | Antigravity | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` |
-| Gemini CLI commands | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` |
+| Gemini CLI skills | Ask for `coderabbit-review` | Ask for `coderabbit-autofix` | Ask for `coderabbit-config` | Ask for `coderabbit-secure` |
 
 Claude's short aliases work when no other command uses the same name. Fully
 qualified invocations are `/coderabbit:coderabbit-review`, `/coderabbit:coderabbit-autofix`,
@@ -372,7 +375,8 @@ Antigravity package this agent; Codex packages the shared skills.
 
 Claude declares hosted MCP in `.claude-plugin/plugin.json`; Antigravity uses
 root `plugin.json` and `mcp_config.json`. Cursor and Codex manifests point to
-`skills/`. Gemini's TOML commands only forward the request to the named skill.
+`skills/`. Gemini discovers extension skills from `skills/` and delegates from
+`agents/`, as described in its [extension reference](https://geminicli.com/docs/extensions/reference/#agent-skills).
 
 Local review uses the installed CodeRabbit CLI and its own authentication.
 The source package has no review hook or managed runtime; a hosted connection
@@ -388,7 +392,9 @@ CodeRabbit `code-review`, `autofix` and `coderabbit-setup` copies after verifyin
 the replacement. Otherwise stale copies can keep appearing in the picker.
 Update saved prompts from those names or `/coderabbit:setup` and
 `/coderabbit:review` to the canonical names above. The CodeRabbit CLI's own
-`coderabbit review` and `coderabbit config` commands are unchanged.
+`coderabbit review` and `coderabbit config` commands are unchanged. Gemini users
+of the removed command wrappers should update the extension, restart the session,
+and invoke the corresponding skill by name or task instead.
 
 ## Data and Privacy
 

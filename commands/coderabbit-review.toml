@@ -1,5 +1,0 @@
-description = "Review code and work through CodeRabbit findings"
-prompt = """
-Activate the `coderabbit-review` skill and follow its workflow.
-Use this requested target, scope, and instruction: {{args}}
-"""

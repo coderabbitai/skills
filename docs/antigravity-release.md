@@ -29,11 +29,10 @@ not identical host behavior or permissions.
   the default `skills/` directory so they also ship in Marketplace ZIPs.
 - Local reviews use the separately authenticated CodeRabbit CLI. There is
   no automatic review hook, bundled CLI, or MCP-to-CLI credential transfer.
-- `commands/` contains Gemini wrappers. Claude uses native skills. `agy plugin validate`
-  reports its expected warning. With 1.5.11, installation reported conversion
-  but exposed none of those commands as installed skills. Google setup uses
-  `coderabbit-config` explicitly; review uses `coderabbit-review`. Do not depend on
-  command conversion or remove other hosts' commands to silence the warning.
+- Workflow components live only in `skills/` and `agents/`; no `commands/`
+  directory is packaged. Native validation must report four skills, one agent,
+  one MCP server and no warnings. Configuration uses `coderabbit-config`;
+  review uses `coderabbit-review`.
 
 Google's [plugin guide](https://antigravity.google/docs/build-plugins) and
 [MCP guide](https://antigravity.google/docs/mcp) define this layout and OAuth
@@ -60,13 +59,13 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
 ## Release procedure
 
 1. Include the root `plugin.json` version bump with any change to the Google
-   package's shared skills, agents, commands, assets, MCP config or overview.
+   package's shared skills, agents, assets, MCP config or overview.
    Antigravity versions are independent of standalone `v*` archive tags.
 2. Fetch canonical main with
    `git fetch https://github.com/coderabbitai/skills.git main`, then immediately run
    `python3 .github/check_antigravity.py --base FETCH_HEAD` and
    `python3 -m unittest discover -s .github/tests -v` before merging. The package
-   check requires `agy` and permits only the known commands warning. CI pins
+   check requires `agy` and rejects every warning or error. CI pins
    the official CLI to 1.5.11 with its SHA-512 checksum. Update the pin from
    Google's official updater manifest when qualifying a newer validator.
    Manual CI runs require an explicit comparison base: use `origin/main` on a
