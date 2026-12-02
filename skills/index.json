@@ -14,7 +14,7 @@
     },
     {
       "name": "coderabbit-config",
-      "version": "sha256-c2ab0e6a88827e8670893d9df53ccf751eb8cb06ddaed6ad1cd80988e3e0288e",
+      "version": "sha256-00fd47e6d654d6bec8f1120ecfde29f2480bb86a9b2fca7cdd164f9d040a8f7b",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",

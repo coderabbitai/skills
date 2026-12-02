@@ -78,5 +78,10 @@ The config proposal/apply contract writes one YAML file. It does not author or
 validate these Markdown documents. Preserve existing documents and account for
 their rules when proposing YAML; do not claim that YAML validation covers them.
 If the requested result needs new directory documents, explain the separate
-authoring/validation work and retain concrete recommendations. Do not silently
-expand the YAML workflow into a multi-file writer.
+authoring/validation work and retain concrete recommendations: the proposed
+document location, scope and intended behavior, plus any unresolved check mode
+or reporting choice. State that the document route is supported on the established
+host, while this YAML workflow leaves that part unfinished. Give the next step
+needed to author and validate those documents instead of saying the requested
+feature is unavailable. Do not silently expand the YAML workflow into a multi-file
+writer or describe unsaved drafts as completed configuration.

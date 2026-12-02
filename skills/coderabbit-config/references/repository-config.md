@@ -71,13 +71,23 @@ repository or call provider APIs merely to generate configuration.
 
 Separate observed requirements from inferred conventions. For each candidate,
 explain the affected paths, the concrete behavior to review, and the supporting
-file or user requirement. Prefer review guidance for architectural or semantic
-requirements that existing deterministic tooling does not already enforce.
+file or user requirement. Express the condition that makes a change violate the
+requirement, not a list of operations or syntax to flag. Check that the wording
+still permits compliant implementations, including relevant existing code;
+preserve documented exceptions. Keep stronger interpretations pending rather
+than saving or recommending them as established policy. Prefer review guidance
+for architectural or semantic requirements that existing deterministic tooling
+does not already enforce.
 Do not translate every dependency into a rule, duplicate entire instruction
-files, or add generic best-practice boilerplate. When the repository already
-supplies code guidelines, consider the supported guideline-discovery settings
-before copying their content. A small proposal or no new rule can be correct;
-explain the evidence instead of padding the file.
+files, or add generic best-practice boilerplate. Compare coverage and scope across
+existing code guidelines, inline rules and directory documents, including disabled
+rules. Referencing a guideline file imports its content; it can still duplicate
+rules or broaden their scope. Use guideline-discovery settings only for needed
+guidance with the intended coverage, not as an automatic substitute for an
+unavailable setting. Explain any difference in behavior before saving a substitute
+and obtain approval if that change is outside the user's settled scope. A small
+proposal or no new rule can be correct; explain the evidence instead of padding
+the file.
 
 Ask only about consequential gaps the checkout cannot settle: an uncertain team
 convention, the intended scope of a rule, or a check's warning/error mode and
@@ -124,7 +134,9 @@ published and accepted, use `reviews.behavior.path_instructions` and
 with its evidence and intended scope explained alongside the proposed diff.
 If requested fields are unavailable, report those candidates as pending and
 continue independent supported edits. Do not silently replace requested rules
-with a profile and call the setup complete.
+with a profile and call the setup complete. Distinguish unavailable inline
+authoring from a supported directory-document alternative; use the settings
+reference to explain the remaining work.
 
 ## Validate, preview and apply
 
