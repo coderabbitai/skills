@@ -4,6 +4,7 @@ import copy
 import importlib.util
 from pathlib import Path
 import unittest
+from urllib.request import Request
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/check_config_contract.py"
 SPEC = importlib.util.spec_from_file_location("check_config_contract", SCRIPT)
@@ -12,6 +13,20 @@ SPEC.loader.exec_module(contract)
 
 
 class ConfigContractTests(unittest.TestCase):
+    def test_redirect_is_rejected_before_a_request_to_an_unapproved_destination(self):
+        handler = contract.Redirects()
+        request = Request("https://developers.openai.com/codex/skills")
+        for target in ("http://learn.chatgpt.com/docs/build-skills",
+                       "https://127.0.0.1/private", "https://169.254.169.254/metadata",
+                       "https://unapproved.example/docs", "file:///etc/passwd",
+                       "https://user:password@learn.chatgpt.com/docs/build-skills",
+                       "https://learn.chatgpt.com:8443/docs/build-skills"):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                handler.redirect_request(request, None, 308, "redirect", {}, target)
+        allowed = "https://learn.chatgpt.com/docs/build-skills"
+        redirected = handler.redirect_request(request, None, 308, "redirect", {}, allowed)
+        self.assertEqual(redirected.full_url, allowed)
+
     def test_record_rejects_changed_guidance_source_and_command_output(self):
         subjects = {"SKILL.md": "original"}
         sources = [{"url": "https://example.test", "excerpt": "guidance", "sha256": "old"}]

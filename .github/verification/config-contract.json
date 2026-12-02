@@ -1,9 +1,9 @@
 {
-  "verified_at": "2026-12-02T15:53:34.020118+00:00",
+  "verified_at": "2026-12-02T16:04:20.835867+00:00",
   "cli_version": "0.9.7",
   "subjects": {
     "skills/coderabbit-config/SKILL.md": "8e180deed07dcf3f17c450cf875f8ba3ece6156a613c430ad9d5df1a5a0bb6e7",
-    "skills/coderabbit-config/references/repository-config.md": "cd668526de8dc3b929ae5c0d7d7bbd84778f784e47655668a1d23c12e6715ca3",
+    "skills/coderabbit-config/references/repository-config.md": "45e5776bee480174788c873e6afc0168f4ee0e1689656b84e54c52ba3ef6b1ec",
     "skills/coderabbit-config/references/settings-schema.md": "e8439db42494835f14d879bcb5d30c28cff962c02fb287da77499c80a8193046",
     "skills/coderabbit-review/references/cli-workflows.md": "ce46269565af372afc06ce4ba17316b0f25f7cbfd95b09abb94623789713707c",
     "skills/coderabbit-autofix/references/cli-workflows.md": "ce46269565af372afc06ce4ba17316b0f25f7cbfd95b09abb94623789713707c",
@@ -78,7 +78,7 @@
       "name": "Cursor",
       "url": "https://cursor.com/docs/context/skills",
       "resolved_url": "https://docs.grok.com/build/agents-window/skills",
-      "sha256": "687b8326c1615005d19c39d2273e045fecbabb9b24d99ae4fbc77963fc18c8db",
+      "sha256": "049abe1f38f699ef2df5d6c2a7331d50ab1e334a8ccb494251bef24ec77dc16f",
       "excerpt": "Each skill is defined in a SKILL.md file with YAML frontmatter:",
       "review_scope": "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."
     },

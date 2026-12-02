@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,6 +60,10 @@ SOURCES = [
      "describe when to use it in description",
      "The generated catalog retains the canonical skill and its complete reference inventory."),
 ]
+PUBLIC_DOC_HOSTS = frozenset(urlsplit(source[1]).hostname for source in SOURCES) | {
+    # Current destinations of the official Codex and Cursor documentation URLs.
+    "learn.chatgpt.com", "docs.grok.com",
+}
 SUBJECTS = [
     "skills/coderabbit-config/SKILL.md",
     "skills/coderabbit-config/references/repository-config.md",
@@ -110,12 +115,21 @@ class Redirects(HTTPRedirectHandler):
     http_error_308 = HTTPRedirectHandler.http_error_301
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_public_doc_url(newurl)
         return super().redirect_request(req, fp, 301 if code == 308 else code,
                                         msg, headers, newurl)
 
 
+def require_public_doc_url(url):
+    parsed = urlsplit(url)
+    require(parsed.scheme == "https" and parsed.hostname in PUBLIC_DOC_HOSTS
+            and parsed.port in (None, 443) and parsed.username is None
+            and parsed.password is None, f"Unapproved public-document URL: {url}")
+
+
 def fetch_source(source):
     name, url, excerpt, interpretation = source
+    require_public_doc_url(url)
     request = Request(url, headers={"User-Agent": "CodeRabbit-skills-contract-check"})
     try:
         with build_opener(Redirects()).open(request, timeout=45) as response:
@@ -144,7 +158,7 @@ def probe(cli):
         def run(*args, ok=True):
             command = [str(cli), *args]
             result = subprocess.run(command, cwd=repo, text=True,
-                                    capture_output=True, timeout=60)
+                                    capture_output=True, timeout=60, check=False)
             output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout).strip()
             transcript.append({"command": ["coderabbit", *[str(a).replace(str(root), "<fixture>") for a in args]],
                                "exit_code": result.returncode,
@@ -225,7 +239,8 @@ def verify_record(record, subjects, sources, transcript):
     require(record["subjects"] == subjects, "Guidance changed: refresh and review the verification record")
     # A full response hash is provenance, not a stable assertion: public pages
     # include dynamic markup. Compare the selected source passages instead.
-    stable = lambda rows: [{k: v for k, v in row.items() if k != "sha256"} for row in rows]
+    def stable(rows):
+        return [{k: v for k, v in row.items() if k != "sha256"} for row in rows]
     require(stable(record["public_sources"]) == stable(sources),
             "Public guidance or redirect changed: refresh and review the record")
     require(record["cli_version"] == VERSION and record["cli_transcript"] == transcript,
