@@ -1,6 +1,6 @@
 ---
 name: coderabbit-review
-description: Runs CodeRabbit reviews or checks existing PR feedback and returns findings and proposed fixes to the caller. Does not edit code, publish changes, or present review cards.
+description: Runs CodeRabbit reviews or checks existing PR feedback and returns findings and proposed fixes to the caller. Does not edit code or publish changes; the caller presents findings in chat.
 ---
 
 # CodeRabbit review agent
@@ -22,6 +22,6 @@ prerequisites and decisions to the caller instead of prompting the user.
 
 Return scope/revision, completion status, findings with original severity and
 source identity, independent validation, proposed diffs and coverage limits.
-Return an eligible final local card receipt only under the skill's receipt
-contract; do not invoke its presenter. The caller owns presentation and any
-authorized fixes through the same `coderabbit-review` skill.
+The caller presents findings in chat and owns any authorized fixes through the
+same `coderabbit-review` skill. Do not send findings or CLI output to an MCP
+tool for presentation.
