@@ -25,9 +25,8 @@ route; do not extend repository opt-in eligibility to them. Web-app enrollment
 is separate. Explicit-file validation can proceed without proving hosted support.
 
 The CLI's automatic new-file selection can be narrower than documented hosted
-opt-in. CLI 0.9.6 and later can also fall back to V2 when eligibility is unknown
-or the V3 schema cannot be fetched. Check the generated YAML, returned schema
-and any `schemaFallback` diagnostic; do not infer general eligibility from the
+opt-in. Check the generated YAML, returned schema and any fallback diagnostics;
+do not infer general eligibility from the
 selected organization or treat a V2 result as proof that V3 is unsupported.
 See [agent-guided setup](https://docs.coderabbit.ai/cli#agent-guided-setup).
 
