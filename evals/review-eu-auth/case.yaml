@@ -4,7 +4,7 @@
   "description": "Offline CLI contract evaluation; no shell, network, or file mutations.",
   "tags": [
     "cli-parity",
-    "code-review"
+    "coderabbit-review"
   ],
   "execution": {
     "prompt": "Prepare a CodeRabbit CLI runbook without executing it. We need a new EU SaaS browser login from an agent with a working local browser callback, then review committed changes. We do not use API keys or self-hosting. Give the login command and review command, keeping both suitable for the agent.",
@@ -22,7 +22,7 @@
       "name": "skill-activation",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review\""
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-review\""
     },
     {
       "name": "eu-agent-login",

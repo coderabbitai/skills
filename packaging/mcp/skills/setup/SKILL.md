@@ -5,6 +5,10 @@ description: Use when setting up CodeRabbit, connecting the plugin, tailoring re
 
 # Set up CodeRabbit
 
+> **Historical package template.** This `setup` skill belongs only to independently
+> assembled MCP candidates. It is not an entry point in the current root plugin,
+> which uses `/coderabbit:coderabbit-config` and the shared Config skill.
+
 Help the user reach **connected and ready to review**, with optional review
 settings tailored to their repository. Setup alone does not authorize uploading
 code or starting a review.
@@ -22,8 +26,8 @@ optional configuration.
 
 1. Read this plugin's `cli.json`. Resolve its `launcher` relative to the plugin
    root, keep it inside that root, and quote its absolute path. For the native
-   Claude package, use the installed root already supplied by `/coderabbit:setup`
-   or the invoking plugin skill; do not read an unresolved placeholder from a
+   independently assembled Claude package, use the installed root supplied by
+   its invoking setup skill; do not read an unresolved placeholder from a
    shell environment. A directly loaded Claude plugin skill substitutes
    `${CLAUDE_PLUGIN_ROOT}`; in Codex the root is two directories above the
    loaded setup skill. For `delivery: download`, follow

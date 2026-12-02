@@ -1,5 +1,12 @@
 # MCP-authorized CLI plugin packages
 
+For the current **Claude 1.4.0 directory correction**, use the
+[Claude directory profile](claude-directory/README.md). It produces a complete
+skills-and-agents release from canonical source, with a disclosure-focused README
+and no maintainer tools or historical runtime packages. Its release branch keeps
+the existing directory listing and repository-root path. The managed-runtime
+assemblers discussed below remain historical.
+
 > **Historical.** The package assembler (`scripts/assemble-plugin.py`), the
 > bundled-CLI launchers (`scripts/coderabbit`, `scripts/coderabbit-runtime`) and
 > the `assemble-mcp-plugin` workflow were removed in Claude plugin 1.3.0: the
@@ -7,9 +14,16 @@
 > They remain in git history at `f0629e0`. Commands below that call them no
 > longer run from `main`.
 
-## Native Claude package on main
+The current root Claude package is version 1.4.0 and uses the four canonical
+skills documented in [the main README](../README.md). Configuration and
+onboarding use `/coderabbit:coderabbit-config`; the historical setup skill and
+pinned-runtime review route below are not active root-plugin entry points.
 
-The repository root on `main` is the complete Claude MCP 1.3.1 candidate.
+## Historical native Claude MCP candidate
+
+This section records the former Claude MCP 1.3.1 candidate. The paths, versions
+and workflows in this section describe that historical package, not current
+`main` or the standardized root plugin. Its repository root was a complete package.
 `.claude-plugin/plugin.json` declares its hosted connection and plugin-qualified
 post-tool hook. `cli.json` and `runtime/` pin the existing readable
 `scripts/coderabbit-runtime` launcher to CLI 0.9.3. Explicit setup prepares the
@@ -19,8 +33,8 @@ The shared review skill and review agent select MCP only when Claude loads them
 as native `coderabbit` plugin components and substitutes their plugin root.
 Portable skill installs and other hosts retain the standalone CLI instructions.
 Explicit CLI-only review is chosen before MCP reservation; failed MCP setup never
-switches automatically. `/coderabbit:setup` is a default Markdown command that
-reads the canonical MCP setup guide. No second broad review skill is registered.
+switches automatically. The candidate had a separate setup entry point that
+read its MCP setup guide. No second broad review skill is registered.
 
 MCP and hooks are inline in the Claude manifest rather than root `.mcp.json` or
 `hooks/hooks.json`, which other host loaders can auto-discover. Native Codex,
@@ -38,7 +52,8 @@ security scan. Do not claim all-platform review qualification from offline check
 
 ## Independently assembled variants
 
-The assembler remains available for explicit direct, bundled and Codex pilots.
+The historical assembler supported explicit direct, bundled and Codex pilots;
+the following instructions require that historical source, not current `main`.
 It normalizes the source-only Claude declarations into each package's own
 component layout, preserves the standalone CLI guide, and never silently changes
 launchers after a failed hook. Codex hook packages remain unavailable until

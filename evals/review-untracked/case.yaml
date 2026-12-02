@@ -4,7 +4,7 @@
   "description": "Offline CLI contract evaluation; no shell, network, or file mutations.",
   "tags": [
     "cli-parity",
-    "code-review"
+    "coderabbit-review"
   ],
   "execution": {
     "prompt": "Write a CodeRabbit CLI runbook command, without executing it: review only staged and working-tree changes, including brand-new untracked files, in packages/api. The repo root is above that existing directory. Assume a current official CLI and authenticated host. Return the exact command and briefly explain which changes it includes.",
@@ -22,7 +22,7 @@
       "name": "skill-activation",
       "type": "tool_used",
       "tool": "Skill",
-      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review\""
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-review\""
     },
     {
       "name": "uncommitted-untracked-directory",

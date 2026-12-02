@@ -1,5 +1,5 @@
 {
   "name": "coderabbit",
-  "version": "1.2.1",
-  "description": "AI-powered code review, review-comment autofix, and repository configuration, powered by CodeRabbit."
+  "version": "1.3.0",
+  "description": "AI-powered code review, requested review fixes, and repository configuration, powered by CodeRabbit."
 }
