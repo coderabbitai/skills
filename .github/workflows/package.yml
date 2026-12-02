@@ -24,6 +24,12 @@ jobs:
           python-version: '3.12'
       - name: Test version policy and release packaging
         run: python3 -m unittest discover -s .github/tests -v
+      - name: Check shared references and skill catalog
+        run: |
+          python3 .github/scripts/sync_skill_references.py --check
+          git ls-files --error-unmatch -- skills/index.json
+          python3 .github/scripts/generate_opencode_catalog.py
+          git diff --exit-code -- skills/index.json
       - name: Validate source version metadata
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -41,3 +47,5 @@ jobs:
         run: |
           python3 packaging/codex-connected/build.py portal "$RUNNER_TEMP/coderabbit-portal.zip"
           python3 packaging/codex-connected/build.py native "$RUNNER_TEMP/coderabbit-native.zip"
+      - name: Build Claude directory profile
+        run: python3 packaging/claude-directory/build.py "$RUNNER_TEMP/coderabbit-claude"

@@ -2,6 +2,25 @@
 
 All notable changes to this repository are documented in this file.
 
+## Skill consolidation — source candidate
+
+- Standardize on `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config`
+  and `coderabbit-secure`.
+  Review includes existing PR feedback and requested fixes; configuration includes
+  connection, onboarding and optional presenter setup. Remove the separate
+  `code-review`, `autofix` and `coderabbit-setup` names. Keep `coderabbit-autofix`
+  as the dedicated entry point for existing findings, sharing review procedures.
+- Add four thin delegates matching the skills; keep the review delegate report-only.
+  Autofix, Config and Secure honor the user's delegated action scope. Remove all
+  packaged command wrappers; Gemini uses native skill activation. Update connected
+  Codex onboarding, package contents and host invocation examples.
+- Keep each skill independently installable with bundled shared references;
+  check reference synchronization and the OpenCode catalog in CI.
+- Preserve review scopes, authentication recovery, severity and completion
+  evidence. Honor authorized batches of fixes without requiring per-fix approval.
+- Prepare Claude, Antigravity and connected Codex 1.4.0; standalone Codex,
+  Cursor and Gemini 1.3.0. Publication and installed-cache updates remain separate.
+
 ## Local stdio review card setup
 
 - Antigravity 1.3.3 and Claude 1.3.5 can register the installed CodeRabbit CLI

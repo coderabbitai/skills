@@ -23,7 +23,7 @@ reviews:
         mode: error
         instructions: |
           Pass when the pull request does not change skills, agent guidance,
-          native commands, or their manifests. Otherwise require all of these:
+          workflow components, or their manifests. Otherwise require all of these:
           - SKILL.md files keep activation, routing, domain context, and workflow
             framing concise.
           - Detailed material is loaded through focused references when needed,
@@ -33,8 +33,11 @@ reviews:
             agree with the repository and current public documentation.
           - Changes follow the Agent Skills specification, the AGENTS.md open
             format, and current public guidance for each declared host agent.
-          - Native commands and agents that wrap a canonical skill, and their
-            manifests, remain behaviorally aligned with that skill.
+          - Workflow components consist only of skills and agents; command
+            wrappers are not packaged. Native slash or dollar skill invocations
+            do not require a commands directory.
+          - Agents and manifests remain behaviorally aligned with their canonical
+            skills.
 
   review_status: true
   review_details: true
@@ -76,13 +79,13 @@ reviews:
 
     - path: "commands/**"
       instructions: |
-        Keep native commands behaviorally aligned with the corresponding canonical skill.
-        Flag stale CLI options and duplicated prerequisite logic.
+        Reject new command components. Package workflows as skills and agents only;
+        remove legacy wrappers instead of maintaining a parallel command surface.
 
     - path: "agents/**/*.md"
       instructions: |
-        Keep agent workflows behaviorally aligned with the corresponding canonical skill and commands.
-        Keep `autofix` read-only: it must not edit files, commit, push, create pull requests, or post comments.
+        Keep agent workflows behaviorally aligned with the corresponding canonical skill.
+        Keep the `coderabbit-review` delegate report-only: it must not edit files, commit, push, create pull requests, or post comments.
         Flag conflicting prerequisites, review scopes, or remediation guidance.
 
     - path: "{.claude-plugin,.cursor-plugin}/**/*.json"

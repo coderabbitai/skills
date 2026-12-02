@@ -1,11 +1,14 @@
 # Antigravity release and QA
 
-Antigravity 1.3.0 adds hosted MCP to the existing `coderabbit` listing. It uses
-the same local CLI workflows and remote endpoint as Claude 1.3.0 and the
-OpenAI MCP 1.3.0 candidate. These are independently published channels;
-matching source versions do not establish live marketplace parity.
+The Antigravity 1.4.0 source candidate consolidates the existing `coderabbit`
+listing into `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config` and `coderabbit-secure`,
+with four matching thin delegates; the review delegate is report-only. Autofix addresses existing findings;
+review includes requested fixes in a review-and-fix cycle;
+configuration includes onboarding. These are independently published channels;
+source versions do not establish live marketplace parity. The dated 1.3.0
+observations below describe the earlier package, not validation of this candidate.
 
-The 1.3.0 target is the current separate-sign-in workflow. MCP-authorized CLI
+The candidate retains the separate-sign-in workflow. MCP-authorized CLI
 handoffs are deferred and are not a release requirement for this candidate.
 Google's broader discovered OAuth grant, starter-prompt routing and unavailable
 inline presentation tool remain explicit differences; this is workflow parity,
@@ -26,11 +29,10 @@ not identical host behavior or permissions.
   the default `skills/` directory so they also ship in Marketplace ZIPs.
 - Local reviews use the separately authenticated CodeRabbit CLI. There is
   no automatic review hook, bundled CLI, or MCP-to-CLI credential transfer.
-- `commands/` remains for Claude and Gemini. Native `agy plugin validate`
-  reports its expected warning. With 1.5.11, installation reported conversion
-  but exposed none of those commands as installed skills. Google setup uses
-  `coderabbit-setup` explicitly; review uses `code-review`. Do not depend on
-  command conversion or remove other hosts' commands to silence the warning.
+- Workflow components live only in `skills/` and `agents/`; no `commands/`
+  directory is packaged. Native validation must report four skills, four agents,
+  one MCP server and no warnings. Configuration uses `coderabbit-config`;
+  review uses `coderabbit-review`.
 
 Google's [plugin guide](https://antigravity.google/docs/build-plugins) and
 [MCP guide](https://antigravity.google/docs/mcp) define this layout and OAuth
@@ -43,7 +45,7 @@ Rechecked on 2026-11-18 for the agent-guidance review:
 
 | Contract | Public source and verification |
 | --- | --- |
-| Skill discovery | Google's [manifest field reference](https://antigravity.google/docs/build-plugins#field-reference) specifies the default `skills/` directory. The native validator discovers all five shared skills there. |
+| Skill discovery | Google's [manifest field reference](https://antigravity.google/docs/build-plugins#field-reference) specifies the default `skills/` directory. Keep every shared skill there; candidate validation must confirm the current inventory. |
 | Server identity | Google's [MCP plugin layout](https://antigravity.google/docs/build-plugins#mcp-servers) namespaces a server with its plugin name. Both names here are `coderabbit`, producing `coderabbit_coderabbit`. |
 | Native OAuth | Google's [OAuth guide](https://antigravity.google/docs/mcp#oauth) documents automatic CIMD/DCR discovery with PKCE for a remote `serverUrl`. |
 | App sign-in | Google's [authentication steps](https://antigravity.google/docs/mcp#authenticate-a-server) use Customizations > Installed > MCP Servers. The plugin's Accounts tab and successful code entry were separately observed in the App smoke test. |
@@ -57,13 +59,13 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
 ## Release procedure
 
 1. Include the root `plugin.json` version bump with any change to the Google
-   package's shared skills, agents, commands, assets, MCP config or overview.
+   package's shared skills, agents, assets, MCP config or overview.
    Antigravity versions are independent of standalone `v*` archive tags.
 2. Fetch canonical main with
    `git fetch https://github.com/coderabbitai/skills.git main`, then immediately run
    `python3 .github/check_antigravity.py --base FETCH_HEAD` and
    `python3 -m unittest discover -s .github/tests -v` before merging. The package
-   check requires `agy` and permits only the known commands warning. CI pins
+   check requires `agy` and rejects every warning or error. CI pins
    the official CLI to 1.5.11 with its SHA-512 checksum. Update the pin from
    Google's official updater manifest when qualifying a newer validator.
    Manual CI runs require an explicit comparison base: use `origin/main` on a
@@ -75,7 +77,7 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
    isolated checkout for this reason.
 3. Test installation and connection in a dedicated Antigravity test profile.
    Run `agy plugin install /absolute/path/to/skills`, then `agy plugin list --json`.
-   Verify version, all five skills, agents and the single
+   Verify version, all four skills, four matching agents and the single
    `coderabbit_coderabbit` MCP server. Inspect the marketplace overview too.
 4. Merge the reviewed change into `coderabbitai/skills` **main**. Google
    confirmed on 2026-11-17 that its weekly crawler reads that branch and
@@ -92,14 +94,14 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
 
 | Check | Expected result |
 | --- | --- |
-| Fresh install | Correct branding, three starter prompts, Google overview, five skills and two agents; exactly one hosted MCP server. |
+| Fresh install | Correct branding, three starter prompts, Google overview, four skills and four matching agents; exactly one hosted MCP server. |
 | OAuth | Native consent succeeds; cancellation stays disconnected; reconnect works. No secrets or codes are pasted into chat. |
 | Account and organization | `connection_status` or `get_me` reports the selected organization. A browser success page is insufficient. |
 | Scope parity | Inspect actual consent and granted capabilities. The Claude source manifest requests repository and Security access, plus automation and knowledge writes for schedule and learning changes. Google relies on discovery. Check a scoped findings read after sign-in. |
 | Remote tools | Usage and an accessible PR can be read; inaccessible repositories remain inaccessible. |
 | Local review | In an approved sample Git repo, review the requested changes through the installed CLI, preserving scope and terminal completion status. MCP login alone must not count as CLI login. |
 | Findings display | Show the original completed CLI findings as text, preserving severity and coverage without rerunning the review. |
-| Autofix | Read current unresolved threads; independently validate proposed fixes; edit only within the user's approval. |
+| Review with fixes | Read current unresolved threads; independently validate proposed fixes; edit within the user's requested scope, including authorized batches. |
 | Configuration | Validate a sample configuration using config protocol v2 without login; a save needs approval. |
 | No local execution | Remote tools remain available; local review is reported unavailable. |
 
@@ -138,7 +140,7 @@ overview. The root quickstart was corrected to include Antigravity and remove
 the stale claim that only Claude declares MCP. The connection starter prompt
 also inserted a `coderabbit-config` mention in the composer; manual invocation
 of `coderabbit-setup` worked. This appears to be host prompt routing and needs
-Google QA; it is not evidence that the configuration skill handles login.
+Google QA; it was not evidence that the configuration skill in that version handled login.
 
 The real consent screen requested broader read/write scopes than the five
 Claude/OpenAI scopes, including code, settings, security, connections and

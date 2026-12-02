@@ -1,29 +1,41 @@
 {
   "skills": [
     {
-      "name": "autofix",
-      "version": "sha256-3240670a67cb95f3f7c6547a36154cc18fa395ab850422bbab3bb34b7d697a12",
-      "files": [
-        "SKILL.md",
-        "github.md"
-      ]
-    },
-    {
-      "name": "code-review",
-      "version": "sha256-5b5c0a0dbe7020c2874a175af8b272feb85e569436caa2b891750bc61853544f",
+      "name": "coderabbit-autofix",
+      "version": "sha256-89d5175de8020743b500ec8d70922d6fe60c4361c240a5f1bec69993b5428fe2",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
         "references/auth-recovery.md",
         "references/cli-workflows.md",
-        "references/local-review-card.md"
+        "references/fixes.md",
+        "references/pr-feedback.md"
       ]
     },
     {
       "name": "coderabbit-config",
-      "version": "sha256-93966eb38d6438c3b1cd12b384b99999cc15bddc0e34557307cb403d9dded475",
+      "version": "sha256-216858d767d39d71ac897017c9c45f867d03c692e3c2b250f06e8f855d32141f",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/antigravity-sandbox.md",
+        "references/auth-recovery.md",
+        "references/connection.md",
+        "references/local-review-card.md",
+        "references/repository-config.md"
+      ]
+    },
+    {
+      "name": "coderabbit-review",
+      "version": "sha256-97eefcb1d0bbfc7295d8ec106c379bcca359a4ba4fee8350c5d6d2f66c93f93f",
+      "files": [
+        "SKILL.md",
+        "references/antigravity-sandbox.md",
+        "references/auth-recovery.md",
+        "references/cli-workflows.md",
+        "references/fixes.md",
+        "references/local-review-card.md",
+        "references/local-review.md",
+        "references/pr-feedback.md"
       ]
     },
     {
@@ -34,14 +46,6 @@
         "references/capabilities.md",
         "references/findings.md",
         "references/scans.md"
-      ]
-    },
-    {
-      "name": "coderabbit-setup",
-      "version": "sha256-aa4c35d5801887df429cb7127e5c939e502fd6da88764f292d31cf13ec8ca8f6",
-      "files": [
-        "SKILL.md",
-        "references/local-review-card.md"
       ]
     }
   ]
