@@ -2,7 +2,20 @@
 
 CodeRabbit reviews code changes, helps fix review findings, configures your
 CodeRabbit connection and repository, and investigates Deep Scan security
-findings. This plugin provides four skills and four matching agents:
+findings.
+
+**External AI-generated results:** CodeRabbit, Inc. operates the CodeRabbit
+service. When you request a new review, security analysis or service-generated
+fix, CodeRabbit sends the selected code and task context to external AI models,
+including models operated by **OpenAI and Anthropic**. Those models generate
+the review findings, explanations and proposed fixes returned by CodeRabbit.
+Claude presents these service-generated results and can independently assess
+them or apply fixes within your request. Model selection can vary by operation;
+CodeRabbit's [service terms, section 3.3](https://www.coderabbit.ai/legal/terms-of-service)
+and [subprocessor list](https://trust.coderabbit.ai/subprocessors) describe its
+AI providers and data processing.
+
+This plugin provides four skills and four matching agents:
 
 | Skill | Use it for |
 | --- | --- |
