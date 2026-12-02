@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -23,12 +24,13 @@ class ClaudeDirectoryTests(unittest.TestCase):
             if path.startswith(("skills/", "agents/")):
                 source = (ROOT / path).read_bytes()
                 if path.endswith("/SKILL.md") or path.startswith("agents/"):
-                    self.assertEqual(data.split(b"---\n", 2)[2], source.split(b"---\n", 2)[2])
+                    if path != "skills/coderabbit-config/SKILL.md":
+                        self.assertEqual(data.split(b"---\n", 2)[2], source.split(b"---\n", 2)[2])
                     header = data.split(b"---\n", 2)[1]
                     self.assertEqual(len(header.splitlines()), 2)
                     self.assertTrue(header.startswith(b"name: "))
                     self.assertIn(b"\ndescription: ", header)
-                else:
+                elif path not in builder.OVERRIDES and not path.endswith("/references/auth-recovery.md"):
                     self.assertEqual(data, source)
         original = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         manifest = json.loads(files[".claude-plugin/plugin.json"])
@@ -50,6 +52,37 @@ class ClaudeDirectoryTests(unittest.TestCase):
             )
         self.assertFalse(any(Path(p).suffix in {".py", ".sh", ".yaml", ".yml"} for p in files))
         self.assertNotIn("skills/index.json", files)
+
+    def test_directory_has_no_agent_relaunch_or_undeclared_mcp_setup(self):
+        files = builder.collect(ROOT)
+        manifest = json.loads(files[".claude-plugin/plugin.json"])
+        declared = {server["url"].rstrip("/") for server in manifest["mcpServers"].values()}
+        for path, data in files.items():
+            self.assertFalse(path.endswith("antigravity-sandbox.md"), path)
+            if not path.endswith(".md"):
+                continue
+            text = data.decode()
+            for forbidden in ("proceed-in-sandbox", "agy --sandbox", "mcp add", "review-card-mcp"):
+                self.assertNotIn(forbidden, text, path)
+            for endpoint in re.findall(r"https://mcp\.[a-z.]+/?", text):
+                self.assertIn(endpoint.rstrip("/"), declared, path)
+        for name in ("coderabbit-review", "coderabbit-autofix", "coderabbit-config"):
+            text = files[f"skills/{name}/references/auth-recovery.md"].decode()
+            self.assertNotIn("antigravity-sandbox.md", text)
+            # Origin checks, permission denial, credentials and bounded retries
+            # must survive the host-specific recovery adaptation.
+            for section in ("## Execution boundary", "## Confirmed missing CLI", "## Before review", "## Recover a sandbox auth failure"):
+                self.assertIn(section, text)
+            self.assertIn("If unavailable or denied,", text)
+            self.assertIn("Never retry a review that is still running", text)
+
+    def test_auth_adaptation_is_narrow_and_fails_on_source_drift(self):
+        path = "skills/coderabbit-review/references/auth-recovery.md"
+        source = (ROOT / path).read_bytes()
+        adapted = builder.adapt_workflow(path, source)
+        self.assertEqual(source.split(b"## Confirmed missing CLI")[1], adapted.split(b"## Confirmed missing CLI")[1])
+        with self.assertRaises(ValueError):
+            builder.adapt_workflow(path, source.replace(b"Antigravity CLI with", b"Another host with"))
 
     def test_missing_or_outside_resource_link_fails(self):
         for target in ("missing.md", "../../outside.md"):

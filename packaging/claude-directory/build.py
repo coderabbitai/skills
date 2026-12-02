@@ -13,6 +13,46 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure")
+OMITTED = {
+    f"skills/{name}/references/antigravity-sandbox.md"
+    for name in ("coderabbit-review", "coderabbit-autofix", "coderabbit-config")
+}
+OVERRIDES = {
+    "skills/coderabbit-config/references/connection.md": "references/connection.md",
+    "skills/coderabbit-config/references/local-review-card.md": "references/local-review-card.md",
+    "skills/coderabbit-review/references/local-review-card.md": "references/local-review-card.md",
+}
+
+
+def replace_once(text, old, new):
+    """Fail on source drift instead of silently retaining an unsupported flow."""
+    if text.count(old) != 1:
+        raise ValueError(f"Claude profile adaptation needs review: {old[:80]}")
+    return text.replace(old, new, 1)
+
+
+def adapt_workflow(path, data):
+    """Limit host setup to the declared Claude connection and ordinary permissions."""
+    text = data.decode("utf-8")
+    if path.endswith("/references/auth-recovery.md"):
+        text = replace_once(text, """Only when the host is identified as Antigravity CLI with its terminal sandbox
+enabled and discovery or a needed version/help check is denied, read
+[Antigravity CLI sandbox recovery](antigravity-sandbox.md). Use the installation
+handoff only when the user confirms the CLI is not installed.""", """If discovery or a needed diagnostic is denied, report the missing permission
+and stop. Use the installation handoff only when the user confirms the CLI is
+not installed. Keep Claude's permission settings and hooks unchanged; do not
+launch another agent or prescribe a new session to bypass a denial.""")
+    if path == "skills/coderabbit-config/SKILL.md":
+        text = replace_once(text, "configure inline review cards, and create, update or validate", "and create, update or validate")
+        text = replace_once(text, """- **Enable inline local review cards:** follow
+  [local presenter configuration](references/local-review-card.md). This is
+  optional host configuration, not a prerequisite for ordinary review output.""", """- **Inline local review cards:** this directory package returns local findings
+  in chat. Explain the [presentation limit](references/local-review-card.md);
+  do not register another MCP server.""")
+        text = replace_once(text, "generate repository settings or register a presenter unless requested.", "generate repository settings unless requested.")
+        text = replace_once(text, """validation and saved hash for a repository change; verified host discovery for
+a presenter. Report partial readiness""", """validation and saved hash for a repository change. Report partial readiness""")
+    return text.encode()
 
 
 def claude_component(data, *, agent=False):
@@ -70,9 +110,14 @@ def collect(root):
                 raise ValueError(f"Symlink in canonical skill: {path}")
             if path.is_file():
                 relative = path.relative_to(root).as_posix()
+                if relative in OMITTED:
+                    continue
                 if path.suffix != ".md":
                     raise ValueError(f"Review new skill resources before packaging: {relative}")
-                data = read_regular(root, relative)
+                if relative in OVERRIDES:
+                    data = read_regular(root, "packaging/claude-directory/" + OVERRIDES[relative])
+                else:
+                    data = adapt_workflow(relative, read_regular(root, relative))
                 files[relative] = claude_component(data) if path.name == "SKILL.md" else data
         if f"skills/{name}/SKILL.md" not in files:
             raise ValueError(f"Missing SKILL.md: {name}")
