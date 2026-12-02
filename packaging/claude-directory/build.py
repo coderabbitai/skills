@@ -32,7 +32,7 @@ def replace_once(text, old, new):
 
 
 def adapt_workflow(path, data):
-    """Limit host setup to the declared Claude connection and ordinary permissions."""
+    """Apply Claude's connection, permission and chat-only presentation limits."""
     text = data.decode("utf-8")
     if path.endswith("/references/auth-recovery.md"):
         text = replace_once(text, """Only when the host is identified as Antigravity CLI with its terminal sandbox
@@ -52,6 +52,46 @@ launch another agent or prescribe a new session to bypass a denial.""")
         text = replace_once(text, "generate repository settings or register a presenter unless requested.", "generate repository settings unless requested.")
         text = replace_once(text, """validation and saved hash for a repository change; verified host discovery for
 a presenter. Report partial readiness""", """validation and saved hash for a repository change. Report partial readiness""")
+    if path == "skills/coderabbit-review/SKILL.md":
+        text = replace_once(text, """and leave user interaction and final presentation to it. Local cards follow
+[the receipt contract](references/local-review-card.md): only the caller may
+present an eligible final receipt, once. Never send raw findings or CLI output
+to a presentation tool. Keep internal IDs out of ordinary user-facing prose""", """and leave user interaction and final presentation to it. Present local findings
+in chat, following the [presentation limit](references/local-review-card.md).
+Never send raw findings or CLI output to an MCP tool for presentation.
+Keep internal IDs out of ordinary user-facing prose""")
+    if path == "skills/coderabbit-review/references/local-review.md":
+        text = replace_once(text, """For an ordinary review, choose the presentation automatically. When the
+[review card preflight](local-review-card.md#before-the-review)
+passes, add `--review-card` to the same scoped command. Otherwise use the
+ordinary command. Honor an explicit request for text.""", """Use the ordinary command and present local findings in chat, following the
+[presentation limit](local-review-card.md).""")
+        text = replace_once(text, """Present the findings once, in the inline card when it renders or directly in
+chat otherwise. Keep review scope, warnings, skipped files and reused-result
+status visible. Keep presentation checks, receipt IDs and fallback details out
+of ordinary review updates and replies. Explain them when the user asks about
+cards or troubleshooting. Always report a failed, skipped or incomplete review.
+Never send CLI stdout, NDJSON, findings, code, paths or logs to an MCP tool for presentation or as a
+capability probe. In particular, skip any presenter whose input requires
+`output` and `exitCode`.
+
+For a card-enabled run, follow the [receipt handoff](local-review-card.md#after-completion).
+A delegate returns findings and any eligible final receipt to the local caller;
+only the caller may make the single presentation call. With no usable ID,
+show the findings in chat and send nothing to MCP.""", """Present the findings once in chat. Keep review scope, warnings, skipped files
+and reused-result status visible. Always report a failed, skipped or incomplete
+review. Never send CLI stdout, NDJSON, findings, code, paths or logs to an MCP
+tool for presentation or as a capability probe.
+
+A delegate returns the findings and completion status to its caller, which
+owns the final chat response. Do not start another review for presentation.""")
+    if path == "agents/coderabbit-review.md":
+        text = replace_once(text, "Does not edit code, publish changes, or present review cards.", "Does not edit code or publish changes; the caller presents findings in chat.")
+        text = replace_once(text, """Return an eligible final local card receipt only under the skill's receipt
+contract; do not invoke its presenter. The caller owns presentation and any
+authorized fixes through the same `coderabbit-review` skill.""", """The caller presents findings in chat and owns any authorized fixes through the
+same `coderabbit-review` skill. Do not send findings or CLI output to an MCP
+tool for presentation.""")
     return text.encode()
 
 
@@ -122,7 +162,7 @@ def collect(root):
         if f"skills/{name}/SKILL.md" not in files:
             raise ValueError(f"Missing SKILL.md: {name}")
         relative = f"agents/{name}.md"
-        files[relative] = claude_component(read_regular(root, relative), agent=True)
+        files[relative] = claude_component(adapt_workflow(relative, read_regular(root, relative)), agent=True)
     validate(files)
     return files
 

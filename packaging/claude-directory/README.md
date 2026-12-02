@@ -34,7 +34,9 @@ instructions and removes the route to them from each shared authentication
 reference. It replaces connection and local-card references with the maintained
 files in `references/`. Local findings stay in chat; this package does not
 register a local presenter or direct users to an undeclared EU MCP endpoint.
-Config's discovery text reflects that limit. Its one declared hosted connection
+Config's discovery text and the review skill, local-review procedure and review
+agent reflect that limit, without card preflight or receipt handoff instructions.
+Its one declared hosted connection
 and OAuth scopes are unchanged. Portable, Codex and Antigravity source retains
 its existing features. Exact text adaptations fail on source drift, and tests
 check for undeclared server setup and omitted recovery instructions.

@@ -24,13 +24,13 @@ class ClaudeDirectoryTests(unittest.TestCase):
             if path.startswith(("skills/", "agents/")):
                 source = (ROOT / path).read_bytes()
                 if path.endswith("/SKILL.md") or path.startswith("agents/"):
-                    if path != "skills/coderabbit-config/SKILL.md":
+                    if path not in {"skills/coderabbit-config/SKILL.md", "skills/coderabbit-review/SKILL.md", "agents/coderabbit-review.md"}:
                         self.assertEqual(data.split(b"---\n", 2)[2], source.split(b"---\n", 2)[2])
                     header = data.split(b"---\n", 2)[1]
                     self.assertEqual(len(header.splitlines()), 2)
                     self.assertTrue(header.startswith(b"name: "))
                     self.assertIn(b"\ndescription: ", header)
-                elif path not in builder.OVERRIDES and not path.endswith("/references/auth-recovery.md"):
+                elif path not in builder.OVERRIDES and not path.endswith("/references/auth-recovery.md") and path != "skills/coderabbit-review/references/local-review.md":
                     self.assertEqual(data, source)
         original = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         manifest = json.loads(files[".claude-plugin/plugin.json"])
@@ -83,6 +83,35 @@ class ClaudeDirectoryTests(unittest.TestCase):
         self.assertEqual(source.split(b"## Confirmed missing CLI")[1], adapted.split(b"## Confirmed missing CLI")[1])
         with self.assertRaises(ValueError):
             builder.adapt_workflow(path, source.replace(b"Antigravity CLI with", b"Another host with"))
+
+    def test_review_skill_and_agent_use_chat_without_card_instructions(self):
+        files = builder.collect(ROOT)
+        for path in ("skills/coderabbit-review/SKILL.md", "skills/coderabbit-review/references/local-review.md", "agents/coderabbit-review.md"):
+            with self.subTest(path=path):
+                text = files[path].decode()
+                for forbidden in ("--review-card", "presenter", "receipt", "card-enabled", "card preflight"):
+                    self.assertNotIn(forbidden, text, path)
+                self.assertIn("in chat", text)
+                self.assertIn("for presentation", text)
+        local = files["skills/coderabbit-review/references/local-review.md"]
+        source = (ROOT / "skills/coderabbit-review/references/local-review.md").read_bytes()
+        for section, end in ((b"### 1. Check CLI and Authentication", b"### 2. Run Review"), (b"**Options:**", b"### 3. Present Results"), (b"### 4. Review Specific Changes", None)):
+            original = source.split(section)[1]
+            packaged = local.split(section)[1]
+            self.assertEqual(packaged.split(end)[0] if end else packaged, original.split(end)[0] if end else original)
+        self.assertIn(b"status: review_skipped", local)
+        self.assertIn(b"fixes.md", local)
+        self.assertIn(b"It must not edit,", files["agents/coderabbit-review.md"])
+
+    def test_review_adaptations_fail_on_source_drift(self):
+        for path, marker in (
+            ("skills/coderabbit-review/SKILL.md", b"Local cards follow"),
+            ("skills/coderabbit-review/references/local-review.md", b"For an ordinary review"),
+            ("skills/coderabbit-review/references/local-review.md", b"For a card-enabled run"),
+            ("agents/coderabbit-review.md", b"Return an eligible final local card receipt"),
+        ):
+            with self.subTest(path=path, marker=marker), self.assertRaises(ValueError):
+                builder.adapt_workflow(path, (ROOT / path).read_bytes().replace(marker, b"Changed source"))
 
     def test_missing_or_outside_resource_link_fails(self):
         for target in ("missing.md", "../../outside.md"):
