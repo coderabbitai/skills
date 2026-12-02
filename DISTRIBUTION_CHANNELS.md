@@ -65,9 +65,12 @@ channel-specific. The historical MCP assembler is paused; active packages use th
 installed CLI for repository configuration, which does not require MCP.
 Source configuration skill 0.3.0 adds repository-informed temporary YAML proposals
 and checks settings-schema support separately from agent protocol 2. The
-standalone `v1.2.2` archive still carries configuration skill 0.1.0. Repository
-analysis and authoring improvements reach each channel only when its package is
-published; source changes do not establish hosted inline-rule availability.
+standalone `v1.2.2` archive still carries configuration skill 0.1.0. Published
+packages receive repository analysis and authoring improvements through their
+release process. Local source installs, including the Antigravity checkout
+installation documented in the README, can use them before publication. Neither
+source installation nor package publication establishes hosted inline-rule
+availability.
 
 ## Maintenance checklist
 
