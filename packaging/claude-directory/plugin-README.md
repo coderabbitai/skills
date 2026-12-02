@@ -2,7 +2,20 @@
 
 CodeRabbit reviews code changes, helps fix review findings, configures your
 CodeRabbit connection and repository, and investigates Deep Scan security
-findings. This plugin provides four skills and four matching agents:
+findings.
+
+**External AI-generated results:** CodeRabbit, Inc. operates the CodeRabbit
+service. When you request a new review, security analysis or service-generated
+fix, CodeRabbit sends the selected code and task context to external AI models,
+including models operated by **OpenAI and Anthropic**. Those models generate
+the review findings, explanations and proposed fixes returned by CodeRabbit.
+Claude presents these service-generated results and can independently assess
+them or apply fixes within your request. Model selection can vary by operation;
+CodeRabbit's [service terms, section 3.3](https://www.coderabbit.ai/legal/terms-of-service)
+and [subprocessor list](https://trust.coderabbit.ai/subprocessors) describe its
+AI providers and data processing.
+
+This plugin provides four skills and four matching agents:
 
 | Skill | Use it for |
 | --- | --- |
@@ -21,8 +34,9 @@ All four agents preserve the caller's target and existing user authorization.
 
 Start with `coderabbit-config`. Sign in through Claude's native CodeRabbit
 connection and select your organization. This package connects to the US
-service at https://mcp.coderabbit.ai/. For an EU organization, configure
-https://mcp.eu.coderabbit.ai/ in the host and reconnect there.
+service at https://mcp.coderabbit.ai/. This directory package does not provide
+an EU MCP connection. If your organization requires EU hosting, do not connect
+it to this US service.
 
 For local review, install the official CodeRabbit CLI using its
 [installation instructions](https://docs.coderabbit.ai/cli) and complete the
@@ -32,12 +46,9 @@ requires a Git checkout and the host's normal execution and network permissions.
 A hosted MCP connection cannot read files on your laptop. Chat-only sessions
 can work with remote account, PR and Security data, but cannot run local reviews.
 
-The configuration skill can also register a compatible installed CLI as a local
-stdio MCP presenter when you request inline review cards. It changes the host's
-MCP configuration with your authorization. Only the completed review's receipt ID
-goes to that local presenter; findings and receipt IDs are not uploaded to the
-hosted connector for presentation. Without compatible Apps support, findings
-remain in chat.
+Local CLI review findings appear in chat. This directory package does not
+register or launch a local MCP presenter. The declared hosted MCP connection
+serves remote workflows independently of local review presentation.
 
 ## What the plugin can change
 
@@ -112,6 +123,8 @@ or support@coderabbit.ai. Include versions and error IDs, never credentials.
 This Claude distribution is generated from the canonical skills and agents in
 [coderabbitai/skills](https://github.com/coderabbitai/skills). The source repository
 also contains maintainer tests, build tools and other hosts' packages; those are
-not installed by this Claude release. Workflow instructions and bundled references
-are preserved. Only host-specific frontmatter and listing metadata are adapted.
+not installed by this Claude release. The Claude profile adapts connection and
+authentication guidance to its declared server and normal host permissions.
+Other hosts' recovery commands and local presenter setup are not included.
+Review, fixes, repository configuration and security procedures remain shared.
 The package is licensed under [MIT](LICENSE).

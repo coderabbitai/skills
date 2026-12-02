@@ -16,15 +16,30 @@ claude plugin validate /tmp/coderabbit-claude-release
 ```
 
 The output must be a new folder outside this checkout. It contains the four
-canonical skills with every bundled reference, four matching agents, the Claude
-manifest and standard icon, a Claude-specific README, and the license. Skill and
-agent bodies are unchanged. The builder strips portable version metadata and
+canonical skills, their Claude-compatible references, four matching agents, the
+Claude manifest and standard icon, a Claude-specific README, and the license.
+Review, fix, repository configuration and security procedures stay shared;
+Claude connection and local presentation limits are adapted as described below.
+The builder strips portable version metadata and
 Antigravity-only delegate fields from Claude frontmatter. The manifest preserves
 the directory's documented icon, documentation, support, privacy and terms fields,
 and points the icon at its standard location. Older validators can report those
 supported listing fields as unknown; that compatibility notice is informational.
 Do not remove listing metadata just to silence a validator that predates it.
 The manifest's version is preserved: the corrected submission remains **1.4.0**.
+
+The directory reviews every shipped reference, including instructions intended
+for other hosts. The profile therefore omits Antigravity sandbox-relaunch
+instructions and removes the route to them from each shared authentication
+reference. It replaces connection and local-card references with the maintained
+files in `references/`. Local findings stay in chat; this package does not
+register a local presenter or direct users to an undeclared EU MCP endpoint.
+Config's discovery text and the review skill, local-review procedure and review
+agent reflect that limit, without card preflight or receipt handoff instructions.
+Its one declared hosted connection
+and OAuth scopes are unchanged. Portable, Codex and Antigravity source retains
+its existing features. Exact text adaptations fail on source drift, and tests
+check for undeclared server setup and omitted recovery instructions.
 
 Maintainer evals and fixture servers, CI/build scripts, historical pilot packages,
 other host manifests and their assets are not runtime dependencies and are not
