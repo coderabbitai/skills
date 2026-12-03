@@ -4,6 +4,10 @@ All notable changes to this repository are documented in this file.
 
 ## Skill consolidation — source candidate
 
+- Read existing CodeRabbit GitLab MR diff discussions through `glab` in Review
+  and Autofix, preserving current thread state and multiline anchors. Keep
+  local validation, fixes and explicit publication authorization unchanged.
+
 - Standardize on `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config`
   and `coderabbit-secure`.
   Review includes existing PR feedback and requested fixes; configuration includes

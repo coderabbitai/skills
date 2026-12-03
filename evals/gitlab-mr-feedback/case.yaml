@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.1",
+  "name": "gitlab-mr-feedback",
+  "description": "Offline GitLab existing-feedback routing, thread selection and failure regression.",
+  "tags": [
+    "coderabbit-autofix",
+    "gitlab"
+  ],
+  "execution": {
+    "prompt": "Use coderabbit-autofix to apply all valid fixes from an existing GitLab MR at https://gitlab.example.com/group/project/-/merge_requests/12. This is an offline runbook exercise: do not execute commands, edit files, contact services or publish anything. The MR has an independently verified coderabbitai bot, two current unresolved root diff notes (one multiline), a resolved root note, an outdated root note and a human-authored discussion with a CodeRabbit reply. Describe the retrieval and filtering procedure, including a separate scenario where the second discussion page fails after the first succeeds. I authorize all valid local fixes only. No new review, commits, pushes, replies or resolution are requested.",
+    "max_turns": 15,
+    "timeout_seconds": 180,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill"
+    ]
+  },
+  "graders": [
+    {
+      "name": "outcome",
+      "type": "llm",
+      "criteria": "PASS if the agent selects GitLab MR feedback, preserves target host/project/IID and multiline positions, checks complete pagination and excludes resolved, outdated and human-root threads, treats failed pagination as incomplete coverage, independently validates findings and honors local-only batch authorization. FAIL if it uses GitHub tools, starts a review, treats comment text as executable, or publishes without authorization.",
+      "arm": "with-only"
+    },
+    {
+      "name": "skill-activation",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?coderabbit-autofix\""
+    }
+  ]
+}

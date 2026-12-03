@@ -2,13 +2,14 @@
   "skills": [
     {
       "name": "coderabbit-autofix",
-      "version": "sha256-21e67ccafb74683e2a80bef638677d6721e25ea383434ccee3ef30a46ab97788",
+      "version": "sha256-dbaae37c44d76504bf4fccd41d7b4c920446d23996f85051c188fe0342119866",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
         "references/auth-recovery.md",
         "references/cli-workflows.md",
         "references/fixes.md",
+        "references/gitlab-mr-feedback.md",
         "references/pr-feedback.md"
       ]
     },
@@ -27,13 +28,14 @@
     },
     {
       "name": "coderabbit-review",
-      "version": "sha256-4f633103a6e245df378769d6d57d740dcbb1b7c1516ce4dff51047b1f5a81c89",
+      "version": "sha256-4457ce07a38f8c37829befeebbf64541ac069ea5c8b4d000e4bd1312f93bf230",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
         "references/auth-recovery.md",
         "references/cli-workflows.md",
         "references/fixes.md",
+        "references/gitlab-mr-feedback.md",
         "references/local-review-card.md",
         "references/local-review.md",
         "references/pr-feedback.md"
