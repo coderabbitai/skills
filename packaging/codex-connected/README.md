@@ -8,7 +8,15 @@ server and five scopes. The repository root's skills-only Codex package has
 its own version and release process.
 
 Secure operations require a connection with the repository and Security
-permissions for the requested action. See the [Secure connection guide](../../docs/mcp.md#coderabbit-secure).
+permissions for the requested action. This package's base consent does not
+include them, so sign in with them before using `coderabbit-secure`:
+
+```sh
+codex mcp login coderabbit --scopes connection,account:read,usage:read,pull_requests:read,review,repositories:read,security:read
+```
+
+Add `security:write` only to change finding state, request fixes or start
+scans. See the [Secure connection guide](../../docs/mcp.md#coderabbit-secure).
 
 Both profiles wire the native setup action to `coderabbit-config`. The
 portable server-level OAuth extension follows [OpenAI's packaging reference](https://developers.openai.com/plugins/build/plugins).
