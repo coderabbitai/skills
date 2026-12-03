@@ -71,9 +71,10 @@ The `bundled` variant includes native bytes for manual installation. The
 The installed plugin uses that verified executable and the host's
 normal execution/network permissions. Git must be available for local reviews.
 
-Claude packages request `connection account:read usage:read pull_requests:read review repositories:read security:read security:write automations:write knowledge:write`
-OAuth scopes explicitly. Codex discovers OAuth and scopes from the server's
-metadata; the verified endpoint must advertise those scopes, including `review`.
+Claude packages request `connection account:read usage:read pull_requests:read review`
+OAuth scopes explicitly. The current root `.claude-plugin/plugin.json` instead
+requests `connection account:read usage:read pull_requests:read review repositories:read security:read security:write automations:write knowledge:write`.
+Codex discovers OAuth and scopes from the server's metadata; the verified endpoint must advertise those scopes, including `review`.
 The shipped Codex loader rejects server-level `extensions` in portable `mcp.json`,
 so do not add authentication fields there. Confirm the granted scopes in the
 native browser sign-in flow before qualification. After the host approves `start_code_review`, its trusted

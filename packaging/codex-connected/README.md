@@ -15,8 +15,10 @@ include them, so sign in with them before using `coderabbit-secure`:
 codex mcp login coderabbit --scopes connection,account:read,usage:read,pull_requests:read,review,repositories:read,security:read
 ```
 
-Add `security:write` only to change finding state, request fixes or start
-scans. See the [Secure connection guide](../../docs/mcp.md#coderabbit-secure).
+Use the server name you configured, and keep any scopes you already use, such
+as `automations:write` or `knowledge:write`, because a new sign-in replaces
+the grant. Add `security:write` only to change finding state, request fixes or
+start scans. See the [Secure connection guide](../../docs/mcp.md#coderabbit-secure).
 
 Both profiles wire the native setup action to `coderabbit-config`. The
 portable server-level OAuth extension follows [OpenAI's packaging reference](https://developers.openai.com/plugins/build/plugins).

@@ -25,7 +25,7 @@ If disconnected, use the host's MCP setup and browser sign-in. If authenticated
 tools are missing, check the host's tool allowlist. On a denied read, name the
 blocked action and any missing permission. For `insufficient_scope`, reconnect
 through the host, renew consent for that scope and retry the blocked read. In
-Codex, run `codex mcp login coderabbit --scopes <current scopes>,security:read`
+Codex, run `codex mcp login <server name> --scopes <current scopes>,repositories:read,security:read`
 and add `security:write` only for writes.
 Only rank or draft from findings retrieved for this target or supplied by the
 user. Plugin examples are never evidence about a user's repository.
