@@ -62,5 +62,5 @@ that scope.
 `list_security_findings` with identical filters and limit, write the header
 once, then append each page's rows. Mark an interrupted export as partial and
 give the final path only after all requested pages are written. In a chat-only
-host, report the available delivery options: the Security findings API's CSV
-export or the dashboard.
+host, report the available delivery options: CSV through the Security findings
+API's CSV export, or a dashboard export in JSON, SARIF or PDF where offered.
