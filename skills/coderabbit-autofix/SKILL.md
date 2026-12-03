@@ -1,6 +1,6 @@
 ---
 name: coderabbit-autofix
-description: Apply fixes from existing CodeRabbit PR feedback or saved review findings. Use when the user asks to autofix or address CodeRabbit findings; use coderabbit-review for a new review or a review-and-fix cycle.
+description: Apply fixes from existing CodeRabbit PR or MR feedback or saved review findings. Use when the user asks to autofix or address CodeRabbit findings; use coderabbit-review for a new review or a review-and-fix cycle.
 metadata:
   version: "0.2.0"
 ---
@@ -20,12 +20,15 @@ are established. Otherwise retrieve only the requested source:
 
 - **Current GitHub PR comments:** follow [PR feedback](references/pr-feedback.md),
   retaining thread identity, pagination and resolved/outdated state.
+- **Current GitLab MR comments:** follow [MR feedback](references/gitlab-mr-feedback.md),
+  retaining discussion identity, pagination and resolved/outdated state.
 - **Saved local findings or PR prompts:** follow
   [CLI retrieval](references/cli-workflows.md). Preserve the original review
   identity. For unresolved current comments, use the thread-aware route above.
 - **An existing MCP review:** recover its original ID with the available
   `get_code_review` tool and every result page. Never start a replacement run.
 
+Use the supplied target and repository host to select the PR or MR route.
 If no source can be resolved from the request or current branch, ask for the
 missing target. For a new review, use `coderabbit-review` if installed; report
 that prerequisite when it is absent instead of inventing a review procedure.
