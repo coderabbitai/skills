@@ -23,7 +23,7 @@ See [scan operations](scans.md) for spending limits, delta fallback and schedule
 | Request a fix | `fix_security_finding` starts an AI fix. Follow its task and PR through the finding detail. | |
 | Draft a ticket | `preview_security_finding_ticket` drafts for Jira or Linear. A connected tracker can file the draft on request. | File through CodeRabbit's integrated workflow or configure ticket automation. |
 | Read runtime evidence | `get_security_runtime_validation_capability` supplies the finding identity. `list_security_runtime_validations` lists attempts and `get_security_runtime_validation` reads an outcome and evidence manifest. | Start or cancel a validation and download evidence files. |
-| Export findings | `export_security_findings_csv` exports filtered, paginated CSV. | JSON, SARIF or PDF where offered. |
+| Export findings | `list_security_findings` returns filtered JSON pages; assemble CSV from them on request. The Security findings API also serves CSV and SARIF. | JSON, SARIF or PDF where offered. |
 | Maintain Security learnings | `create_security_finding_learning` saves suppression or severity feedback. `list_security_learnings` returns the 100 most recent. `update_security_learning` edits text and `delete_security_learning` removes a selected learning. | |
 
 See [finding follow-up](findings.md) for ticket delivery, fix status, saved evidence and export handling.
