@@ -39,11 +39,14 @@ multiline diff positions. See [glab api](https://docs.gitlab.com/cli/api/) and
 With the verified `host` and `endpoint` above, fetch all discussion pages:
 
 ```bash
+err=$(mktemp) || exit 1
 if ! response=$(glab api --hostname "$host" --paginate --output ndjson \
-    "$endpoint/discussions"); then
+    "$endpoint/discussions" 2>"$err") || [ -s "$err" ]; then
+  rm -f "$err"
   echo 'Discussion retrieval failed; coverage is incomplete.' >&2
   exit 1
 fi
+rm -f "$err"
 
 if ! all_threads=$(jq -ces '
   if all(.[]; type == "object" and (.id | type == "string") and
@@ -58,17 +61,17 @@ if ! all_threads=$(jq -ces '
 fi
 ```
 
-Check the `glab` exit status before consuming any output. Do not interpret
+Check both the `glab` exit status and stderr before consuming any output;
+some versions can exit successfully after a later page fails. Do not interpret
 partial pages, malformed data, or API errors as zero findings. Successful empty
 NDJSON means no discussions. Re-read the MR after retrieval; if its diff refs
 changed or the request failed, report incomplete coverage and re-fetch before
 claiming current findings.
 
 Select only non-system, resolvable, unresolved diff discussions whose **root**
-note is authored by CodeRabbit (`coderabbitai` on GitLab.com, or an independently
-confirmed installation-specific username). Do not infer bot identity from a
-comment body, display name, or a generic project/group bot username. If a custom
-bot identity cannot be established, report that limitation. Do not include
+note is authored by `coderabbitai`, unless the user specifies a different
+configured CodeRabbit username. Do not infer bot identity from comment text.
+Do not include
 summary notes or replies to human-authored discussions. A missing required
 resolution state or position on a candidate diff note is incomplete coverage,
 not evidence that it is resolved or outdated.
@@ -89,7 +92,8 @@ restrict processing to that discussion; do not expand to all findings. If the
 selected note is not an eligible root finding, report that instead.
 
 No selected threads means no unresolved current CodeRabbit MR review threads
-were found, not that the review completed or the code is clean. Report actual
+were found for the selected username, not that the review completed or the code
+is clean. Report actual
 coverage limits and completion only when authoritative status tied to the
 selected revision is available.
 

@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "coderabbit-autofix",
-      "version": "sha256-dbaae37c44d76504bf4fccd41d7b4c920446d23996f85051c188fe0342119866",
+      "version": "sha256-486c9612501f8355086db19ed922d4794446ef95e5e1ec3eff87e6b38cc2a40c",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
@@ -28,7 +28,7 @@
     },
     {
       "name": "coderabbit-review",
-      "version": "sha256-4457ce07a38f8c37829befeebbf64541ac069ea5c8b4d000e4bd1312f93bf230",
+      "version": "sha256-c31096c2eba991504d14618c35522ccbaebdc985cfde47b6b2aed8c085f2092d",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
