@@ -31,7 +31,7 @@ No marketplace publication is implied by this source change.
 | Claude directory (claude.ai, desktop, Cowork) | Live 1.3.4; corrected 1.4.0 submitted | Existing `coderabbit` listing tracks `codex/claude-directory-1.4.0`; [Claude directory profile](packaging/claude-directory/README.md) | Submitted 2026-12-02: `bf356c9` aligns the review skill, procedure and agent with chat-only presentation. Built from clean source `ff3cf32`; 29 files, 146108 bytes, SHA-256 `b58d3aa9a61a3e100e0542070c1c8b893ca10b514e9c10f9c1096473d191a647`. The preceding `a725bb4` passed validation, security and directory policy; its publication was requested. Both remove other-host permission recovery and undeclared MCP setup and disclose external AI generation and providers. The package retains all four skills and agents at version 1.4.0. Check the latest commit's scan before publication; Anthropic must also clear the existing reviewer hold. `5411684` still serves as 1.3.4. |
 | Cursor native plugin marketplace | Repo-packaged, publication should be verified | `.cursor-plugin/plugin.json` | Repo contains marketplace manifest; treat public listing as separate verification work. |
 | Gemini CLI native extension | Released source in `v1.2.2`; skills-and-agents source candidate | `gemini-extension.json`, `skills/`, `agents/` | Current source uses native skill activation and has no command wrappers. The published tag retains its historical commands and names; install guidance is in the [README](README.md#gemini-cli-extension). Verify gallery listing separately. |
-| Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.0 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
+| Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.1 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
 | Connected Codex listing | 1.4.0 source candidate; publication unverified | [Connected package profiles](packaging/codex-connected/README.md) | The source profiles share four skills and the hosted five-scope connection. Compatible desktops can register the local CLI presenter during configuration. |
 | Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.3.0` source manifest references the four shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
 | VS Code / Cursor / Windsurf IDE extension | Live, separate distribution | CodeRabbit IDE extension docs | Complements skills; not a replacement for `SKILL.md` installs. |
@@ -63,8 +63,14 @@ Claude, Cursor, Codex, Gemini, Antigravity, and the skills installer reference t
 shared skill with the invocation names documented in the README. Marketplace publication remains
 channel-specific. The historical MCP assembler is paused; active packages use the separately
 installed CLI for repository configuration, which does not require MCP.
-The CLI workflow is verified with official 0.9.3 and checks protocol support at
-runtime.
+Source configuration skill 0.3.0 adds repository-informed temporary YAML proposals
+and checks settings-schema support separately from agent protocol 2. The
+standalone `v1.2.2` archive still carries configuration skill 0.1.0. Published
+packages receive repository analysis and authoring improvements through their
+release process. Local source installs, including the Antigravity checkout
+installation documented in the README, can use them before publication. Neither
+source installation nor package publication establishes hosted inline-rule
+availability.
 
 ## Maintenance checklist
 

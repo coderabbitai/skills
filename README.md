@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.0 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.1 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -317,12 +317,23 @@ settings. Connection checks and repository settings are routes within one skill.
 - “Set up CodeRabbit for this repository.”
 - “Check my CodeRabbit connection and selected organization.”
 - “Make CodeRabbit reviews more thorough.”
+- “Scan this checkout and recommend CodeRabbit path instructions and custom checks.”
 - “Validate .coderabbit.yaml.”
 
 MCP and CLI sign-ins remain separate. Repository settings require an official
-CLI supporting config protocol v2 (verified with 0.9.3), but no login. The CLI
-owns defaults, schema validation, previews and writes. Validation alone never
-changes files; saves follow the approved preview. Setup alone starts no review.
+CLI supporting config protocol v2 and the selected settings schema, but no login.
+For tailored setup, the agent reads relevant local code and team guidance,
+explains candidate rules with file evidence, and asks about unresolved conventions
+or check behavior. It authors a temporary YAML proposal; the CLI validates,
+previews and saves it with authority and base-hash checks. Validation alone never
+changes files. Setup alone starts no review.
+
+Existing V2 files retain their version. New-file V3 opt-in depends on documented
+hosted support and the user's choice, independently of the CLI's automatic
+default. V3 inline instructions and checks require the published schema and
+installed CLI to accept them; unavailable rules remain explicit recommendations.
+The YAML workflow does not write `.coderabbit` Markdown documents. See
+[schema and hosted support](skills/coderabbit-config/references/settings-schema.md).
 
 The source package now contains four skills. Published releases and cached
 marketplace copies keep their existing names until separately updated; see

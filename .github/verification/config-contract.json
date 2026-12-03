@@ -1,0 +1,382 @@
+{
+  "verified_at": "2026-12-02T16:04:20.835867+00:00",
+  "cli_version": "0.9.7",
+  "subjects": {
+    "skills/coderabbit-config/SKILL.md": "8e180deed07dcf3f17c450cf875f8ba3ece6156a613c430ad9d5df1a5a0bb6e7",
+    "skills/coderabbit-config/references/repository-config.md": "45e5776bee480174788c873e6afc0168f4ee0e1689656b84e54c52ba3ef6b1ec",
+    "skills/coderabbit-config/references/settings-schema.md": "e8439db42494835f14d879bcb5d30c28cff962c02fb287da77499c80a8193046",
+    "skills/coderabbit-review/references/cli-workflows.md": "ce46269565af372afc06ce4ba17316b0f25f7cbfd95b09abb94623789713707c",
+    "skills/coderabbit-autofix/references/cli-workflows.md": "ce46269565af372afc06ce4ba17316b0f25f7cbfd95b09abb94623789713707c",
+    "agents/coderabbit-config.md": "07c8020be082a3c4ee855ac625ff7ec149faf3fe00f7eb18dfb71b17e7ae0d87"
+  },
+  "public_sources": [
+    {
+      "name": "CLI setup",
+      "url": "https://docs.coderabbit.ai/cli",
+      "resolved_url": "https://docs.coderabbit.ai/cli",
+      "sha256": "e4929066bc3f78d73d92e5968c6761870c1e711e8952f5a112c6a36169e30b60",
+      "excerpt": "New configuration proposals generally use V2.",
+      "review_scope": "Automatic selection and explicit repository opt-in are separate."
+    },
+    {
+      "name": "CLI reference",
+      "url": "https://docs.coderabbit.ai/cli/reference",
+      "resolved_url": "https://docs.coderabbit.ai/cli/reference",
+      "sha256": "6162897607df3a9613e90c446f4158586011b704816b568c19ae957044e2df0e",
+      "excerpt": "Generated from the help output of CodeRabbit CLI 0.9.7.",
+      "review_scope": "The published command reference identifies the tested CLI version; subcommand behavior is exercised below."
+    },
+    {
+      "name": "V3 migration",
+      "url": "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
+      "resolved_url": "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
+      "sha256": "83747a96286d07000f14f92c82edbd9cf8b052843d9325ca4b9494333b14afd9",
+      "excerpt": "On CodeRabbit Cloud, each GitHub Cloud repository can opt into V3 for hosted reviews.",
+      "review_scope": "The skill limits new-file hosted opt-in to this documented platform."
+    },
+    {
+      "name": "Configuration documents",
+      "url": "https://docs.coderabbit.ai/configuration/documents",
+      "resolved_url": "https://docs.coderabbit.ai/configuration/documents",
+      "sha256": "58165b1f307c814800ba46c9f4d17b3e9fe5c0e97e3fce9e0425d6ade7e31748",
+      "excerpt": ".coderabbit/ documents work on GitHub Cloud with CodeRabbit Cloud.",
+      "review_scope": "Directory authoring remains a separate workflow; YAML validation cannot qualify it."
+    },
+    {
+      "name": "Agent Skills",
+      "url": "https://agentskills.io/specification",
+      "resolved_url": "https://agentskills.io/specification",
+      "sha256": "37d123c13c4d618560dd200d3bd8b0af29aaf506c083a866fd2ed93fb6e0486c",
+      "excerpt": "The SKILL.md file must contain YAML frontmatter followed by Markdown content.",
+      "review_scope": "Canonical skills retain name/description frontmatter and focused relative references."
+    },
+    {
+      "name": "AGENTS.md",
+      "url": "https://agents.md/",
+      "resolved_url": "https://agents.md/",
+      "sha256": "0b8b2593970ede89b0daa33a23d432e535f0b44c961107b4f088cc2626a3ef34",
+      "excerpt": "AGENTS.md is just standard Markdown.",
+      "review_scope": "The change adds no AGENTS.md format or host-specific command wrapper."
+    },
+    {
+      "name": "Claude",
+      "url": "https://code.claude.com/docs/en/skills",
+      "resolved_url": "https://code.claude.com/docs/en/skills",
+      "sha256": "78aefeed2493ed898698bc0892e407263b1c67d17d28892788ca56cf525accf7",
+      "excerpt": "Keep SKILL.md under 500 lines. Move detailed reference material to separate files.",
+      "review_scope": "The entrypoint stays concise and routes detailed config work to references."
+    },
+    {
+      "name": "Codex",
+      "url": "https://developers.openai.com/codex/skills",
+      "resolved_url": "https://learn.chatgpt.com/docs/build-skills",
+      "sha256": "dccbf7cdb604848b53c825a7df8ea28c5fd7e15c9d55ae3b34e88bcd76175045",
+      "excerpt": "Skills use progressive disclosure to manage context efficiently.",
+      "review_scope": "Name and description route to the skill; conditional details remain in references."
+    },
+    {
+      "name": "Cursor",
+      "url": "https://cursor.com/docs/context/skills",
+      "resolved_url": "https://docs.grok.com/build/agents-window/skills",
+      "sha256": "049abe1f38f699ef2df5d6c2a7331d50ab1e334a8ccb494251bef24ec77dc16f",
+      "excerpt": "Each skill is defined in a SKILL.md file with YAML frontmatter:",
+      "review_scope": "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."
+    },
+    {
+      "name": "Gemini",
+      "url": "https://geminicli.com/docs/cli/skills/",
+      "resolved_url": "https://geminicli.com/docs/cli/skills/",
+      "sha256": "b17895012da7cbefb20291d6210a3b016d0680a53d6fbc4eaed703d9b0f98640",
+      "excerpt": "Extension skills : Skills bundled within installed extensions .",
+      "review_scope": "The existing extension continues to bundle the same canonical skills."
+    },
+    {
+      "name": "Antigravity",
+      "url": "https://antigravity.google/docs/plugins?tab=cli",
+      "resolved_url": "https://antigravity.google/docs/plugins?tab=cli",
+      "sha256": "f4133e9d30f03461e7bf1b599d88624081b8d5010646af05b257f4a07727abbf",
+      "excerpt": "At session startup, Antigravity loads only the name and description of each enabled plugin skill",
+      "review_scope": "The source package keeps skills and agents; its official validator runs in the existing CI job."
+    },
+    {
+      "name": "OpenCode",
+      "url": "https://opencode.ai/docs/skills/",
+      "resolved_url": "https://opencode.ai/docs/skills/",
+      "sha256": "e3dee2e0423ac3a8709cf331a441cc65bf2ecf3b2c6cf66c752312aaa52ec3df",
+      "excerpt": "describe when to use it in description",
+      "review_scope": "The generated catalog retains the canonical skill and its complete reference inventory."
+    }
+  ],
+  "cli_transcript": [
+    {
+      "command": [
+        "coderabbit",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "0.9.7"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Usage: coderabbit config [options] [command]\n\nCreate or configure repository settings through a guided flow\n\nOptions:\n  --agent              Emit structured state for agent-guided setup without\n                       prompts\n  --profile <profile>  Review style for an agent-generated Standard proposal\n                       (choices: \"chill\", \"quiet\", \"assertive\", \"default\")\n  --generate           Create or configure the repository settings (default)\n  --detailed           Choose a review style interactively (also edits path\n                       guidance in V2)\n  -h, --help           display help for command\n\nExamples:\n  coderabbit config\n  coderabbit config --generate\n  coderabbit config --detailed\n  coderabbit config --agent\n  coderabbit config --agent --generate\n\nIn your coding agent, ask to use the coderabbit-config skill.\nWhere slash commands are supported, use /coderabbit-config (Claude plugin: /coderabbit:coderabbit-config).\n\nSchema:\n  V3 repository opt-in on GitHub Cloud (version: 3): https://www.coderabbit.ai/integrations/schema.v3.json\n  V2 and unversioned configurations: https://www.coderabbit.ai/integrations/schema.v2.json"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Usage: coderabbit config apply [options] <file>\n\nValidate and safely apply a complete YAML proposal\n\nArguments:\n  file                  Proposal file, or - to read YAML from stdin\n\nOptions:\n  --base <sha256|none>  Content hash returned by coderabbit config --agent, or\n                        none for a new file\n  --dry-run             Validate and preview without changing the file\n  --yes                 Apply the validated proposal without prompting\n  -h, --help            display help for command"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "validate",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Usage: coderabbit config validate [options] [file]\n\nOptions:\n  -h, --help  display help for command"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": null,\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"none\",\n  \"writable\": true,\n  \"writeReason\": null,\n  \"typescriptConfigPresent\": false,\n  \"baseHash\": \"none\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"yaml\": null\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--generate",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"generate\",\n  \"applied\": false,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"none\",\n  \"proposedHash\": \"50b0a5300ee83f4e2856829bdce679e4ae9b7ddb08dc956888aa54246acb6081\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"before\": null,\n  \"after\": \"# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json\\nreviews:\\n  profile: chill\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": \".coderabbit.yaml\",\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"yaml\",\n  \"writable\": true,\n  \"writeReason\": null,\n  \"typescriptConfigPresent\": false,\n  \"baseHash\": \"c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"yaml\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "validate",
+        "<fixture>/proposal.yaml",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"validate\",\n  \"file\": \"../proposal.yaml\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--dry-run",
+        "--base",
+        "c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": true,\n  \"applied\": false,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd\",\n  \"proposedHash\": \"0c55c97a4b09aa4675c49b24374380ae26e5c391ba9250ff2a21c6e2d8fe78df\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"before\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n\",\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n  path_instructions:\\n    - path: src/**\\n      instructions: Preserve documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": false,\n  \"applied\": true,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd\",\n  \"proposedHash\": \"0c55c97a4b09aa4675c49b24374380ae26e5c391ba9250ff2a21c6e2d8fe78df\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"before\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n\",\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n  path_instructions:\\n    - path: src/**\\n      instructions: Preserve documented compatibility.\\n\",\n  \"recoveryPath\": \"<fixture>/repo/.coderabbit-recovery-<id>/.coderabbit.yaml\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": \".coderabbit.yaml\",\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"yaml\",\n  \"writable\": true,\n  \"writeReason\": null,\n  \"typescriptConfigPresent\": false,\n  \"baseHash\": \"0c55c97a4b09aa4675c49b24374380ae26e5c391ba9250ff2a21c6e2d8fe78df\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\",\n  \"yaml\": \"# Preserve comments and disabled review.\\nversion: 2\\ninheritance: true\\nreviews:\\n  profile: quiet\\n  auto_review:\\n    enabled: false\\n  path_instructions:\\n    - path: src/**\\n      instructions: Preserve documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "validate",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"validate\",\n  \"file\": \".coderabbit.yaml\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v2.json\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd",
+        "--agent"
+      ],
+      "exit_code": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"error\": {\n    \"code\": \"base_mismatch\",\n    \"message\": \"Configuration changed after inspection. Inspect again before applying.\"\n  },\n  \"actualBaseHash\": \"0c55c97a4b09aa4675c49b24374380ae26e5c391ba9250ff2a21c6e2d8fe78df\",\n  \"requestedBaseHash\": \"c78436cc6dbb6a98ea256e5e02b3b31cd8640af10a23acc61a1c0f2d245900fd\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": \".coderabbit.yaml\",\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"yaml\",\n  \"writable\": true,\n  \"writeReason\": null,\n  \"typescriptConfigPresent\": false,\n  \"baseHash\": \"98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"yaml\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "validate",
+        "<fixture>/proposal.yaml",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"validate\",\n  \"file\": \"../proposal.yaml\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--dry-run",
+        "--base",
+        "98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": true,\n  \"applied\": false,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744\",\n  \"proposedHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"before\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n\",\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n    merge_risk_instructions: Check documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": false,\n  \"applied\": true,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744\",\n  \"proposedHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"before\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n\",\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n    merge_risk_instructions: Check documented compatibility.\\n\",\n  \"recoveryPath\": \"<fixture>/repo/.coderabbit-recovery-<id>/.coderabbit.yaml\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": \".coderabbit.yaml\",\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"yaml\",\n  \"writable\": true,\n  \"writeReason\": null,\n  \"typescriptConfigPresent\": false,\n  \"baseHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"yaml\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n    merge_risk_instructions: Check documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "validate",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"validate\",\n  \"file\": \".coderabbit.yaml\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744",
+        "--agent"
+      ],
+      "exit_code": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"error\": {\n    \"code\": \"base_mismatch\",\n    \"message\": \"Configuration changed after inspection. Inspect again before applying.\"\n  },\n  \"actualBaseHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"requestedBaseHash\": \"98b93c3200ef41d06e10f353a5c1edeb42b566a296a244cc20754052747e7744\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--dry-run",
+        "--base",
+        "none",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": true,\n  \"applied\": false,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"none\",\n  \"proposedHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"before\": null,\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n    merge_risk_instructions: Check documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "none",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"dryRun\": false,\n  \"applied\": true,\n  \"changed\": true,\n  \"target\": \".coderabbit.yaml\",\n  \"baseHash\": \"none\",\n  \"proposedHash\": \"829b7ca6ab149ed54c712546dcbbec95ece4a7db8bc2afc67c368b6e8b657f16\",\n  \"schema\": \"https://www.coderabbit.ai/integrations/schema.v3.json\",\n  \"before\": null,\n  \"after\": \"# Preserve comments and disabled review.\\nversion: 3\\ninheritance: true\\nreviews:\\n  behavior:\\n    profile: quiet\\n    code_guidelines:\\n      enabled: false\\n    merge_risk_instructions: Check documented compatibility.\\n\"\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "--agent"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"protocolVersion\": 2,\n  \"operation\": \"inspect\",\n  \"repositoryRoot\": \"<fixture>/repo\",\n  \"activeConfig\": null,\n  \"target\": \".coderabbit.yaml\",\n  \"authority\": \"typescript\",\n  \"writable\": false,\n  \"writeReason\": \".coderabbit.config.ts already configures this repository. Refusing to create a higher-precedence YAML file.\",\n  \"typescriptConfigPresent\": true,\n  \"baseHash\": \"none\",\n  \"yaml\": null\n}"
+    },
+    {
+      "command": [
+        "coderabbit",
+        "config",
+        "apply",
+        "<fixture>/proposal.yaml",
+        "--yes",
+        "--base",
+        "none",
+        "--agent"
+      ],
+      "exit_code": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"protocolVersion\": 2,\n  \"operation\": \"apply\",\n  \"error\": {\n    \"code\": \"configuration_authority\",\n    \"message\": \".coderabbit.config.ts already configures this repository. Refusing to create a higher-precedence YAML file.\"\n  },\n  \"authority\": \"typescript\"\n}"
+    }
+  ],
+  "limits": "Public excerpts and disposable CLI contract tests; not hosted activation or live behavior on every agent. CI repeats these checks. Semantic guidance still needs review."
+}
