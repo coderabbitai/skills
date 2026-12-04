@@ -11,14 +11,11 @@ An estimate cannot establish the price of a delta or promise a final bill.
 request. Delta requires an eligible completed full scan. Never silently
 upgrade to a full scan. Use `start_security_scans` only for the requested
 repository with `repository_id`, `targets: ["code"]` and `scan_mode`. Pass
-the user's cap as `spend_limit_cents` and leave `allow_cap_overage` unset
-unless explicitly authorized. For a paid start, supply
-`paid_usage_confirmation` (`estimateCents`, `creditCents`) only after a
-billing admin explicitly approves the charge, using the estimate and credit
-balance the user confirmed from the dashboard. If asked what they may pay
-beyond credits, subtract the credits from the estimate (floor at zero) and
-label the result an estimate. If the requested spending condition cannot be
-represented or verified, explain why before dispatch. Report the returned
+the user's cap as `spend_limit_cents`. Hosted MCP starts use existing
+credits only; a start with insufficient credits returns `blocked` with
+`blocked_reason`. Paid usage is authorized and started from the CodeRabbit
+dashboard. If the requested spending condition cannot be represented or
+verified, explain why before dispatch. Report the returned
 `status` (`triggered`, `skipped`, `blocked`, `not_found` or `failed`) and any
 `blocked_reason`. Triggered means accepted, not completed; follow it with
 `list_security_scans` and the returned `scan_id`.

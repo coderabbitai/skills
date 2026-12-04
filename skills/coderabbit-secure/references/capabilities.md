@@ -11,7 +11,7 @@ done in the CodeRabbit dashboard, not via MCP.
 | Request | In chat | In the dashboard |
 | --- | --- | --- |
 | Find a repository | `list_repositories` by owner/name or `get_repository` by provider ID. | Compare coverage and finding totals across repositories. |
-| Price a scan | No quote tool. A paid start needs the estimate and credit balance the user confirms from the dashboard. | Read or refresh a quote, preview delta cost and baseline eligibility, or redeem a first-scan offer. |
+| Price a scan | No quote tool. MCP starts use credits only; a paid run is started from the dashboard. | Read or refresh a quote, preview delta cost and baseline eligibility, or redeem a first-scan offer. |
 | Start and track | `start_security_scans` requests one full or delta code scan per repository and returns `scan_id` when triggered. `list_security_scans` searches run history; pass `scan_id` for one run's status, mode, `is_partial`, `coverage_scope` and `billed_amount_cents`. | View scan activity charts. |
 | Recover a scan | No retry or resume tool. A new `start_security_scans` request is a new run, not a recovery. | Retry a failed run or resume a partial run. |
 | Manage schedules | No schedule tools. | Read, create, edit and delete scan schedules. |

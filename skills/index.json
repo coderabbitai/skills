@@ -41,7 +41,7 @@
     },
     {
       "name": "coderabbit-secure",
-      "version": "sha256-9bece2a1dec399fcdf37751c8ddacf91d80ea0fe0bd3c89b255def55889732a8",
+      "version": "sha256-c48545b6fbf87c78a630085419813c40238df0a031cceacbbefe477364c2c35a",
       "files": [
         "SKILL.md",
         "references/capabilities.md",
