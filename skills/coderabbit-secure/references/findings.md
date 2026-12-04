@@ -58,8 +58,10 @@ calibration requires different previous and new severities and applies to the
 finding. Report which future scans it applies to when the service supplies
 that scope.
 
-**Export.** For a CSV request, use `export_security_findings_csv`. Save the
-first page's content, then append each continuation verbatim with identical
-filters and limit. Only the first page supplies headers. Mark an interrupted
-export as partial and give the final path only after the requested pages are
-written. In a chat-only host, report the available delivery options.
+**Export.** Hosted MCP has no export tool. For a CSV request, page
+`list_security_findings` with identical filters and limit, write the header
+once, then append each page's rows. Mark an interrupted export as partial and
+give the final path only after all requested pages are written. In a chat-only
+host, report the available delivery options: CSV through the Security findings
+API's CSV export, or a dashboard export in CSV, JSON, SARIF or PDF where
+offered.
