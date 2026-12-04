@@ -63,4 +63,5 @@ that scope.
 once, then append each page's rows. Mark an interrupted export as partial and
 give the final path only after all requested pages are written. In a chat-only
 host, report the available delivery options: CSV through the Security findings
-API's CSV export, or a dashboard export in JSON, SARIF or PDF where offered.
+API's CSV export, or a dashboard export in CSV, JSON, SARIF or PDF where
+offered.
