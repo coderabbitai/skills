@@ -155,6 +155,13 @@ comments, reactions and thread resolution require the user's requested scope.
 A local fix does not authorize a success comment or resolution on GitHub.
 
 Verify a requested push against the remote PR head before claiming publication.
+If the repository enforces `required_review_thread_resolution`, a top-level PR
+summary comment will not resolve individual review threads. When posting
+requested fix confirmations on such PRs, reply in-thread to each root comment
+(`POST /repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`) mentioning
+`@coderabbitai` with the fix summary so CodeRabbit can verify against the
+pushed commit and resolve the thread.
+
 If posting a requested summary, use locally verified results and a body file;
 never interpolate raw comment bodies into shell commands. Include the actual
 validation result and commit only when they exist. Don't claim a thread is
