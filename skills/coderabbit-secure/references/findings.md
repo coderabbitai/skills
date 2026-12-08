@@ -1,65 +1,68 @@
 # Investigate and act on a finding
 
-**Evidence.** Read the selected repository and finding with
-`get_security_finding`. Compare the described path and recommendation with the
-source and controls the host can actually inspect. For “has this been verified
-at runtime?”, use `get_security_runtime_validation_capability`. If available,
-pass its `findingIdentityId` as `finding_identity_id` to
-`list_security_runtime_validations`. Inspect the relevant attempt with
-`get_security_runtime_validation` and summarize the recorded outcome and
-environment. An unavailable capability, absent attempt or null evidence
-manifest leaves a gap. These tools read existing attempts.
+**Evidence.** Use the selected repository's `list_security_findings` details,
+or `get_security_finding` when advertised. Compare the described path and
+recommendation with source and controls the host can inspect. Do not send
+secret values or raw customer logs to responses, tickets or learnings.
 
-**Tickets.** Check the finding's existing ticket status and links first.
-`preview_security_finding_ticket` takes the repository, finding and requested
-Jira or Linear destination. Show the draft title, destination, suggested
-priority and actionable description. If the preview omits part of the draft,
-compose that part from the finding and distinguish it from the returned fields.
-A preview creates no ticket. If the user wants to file it, use the selected
-tracker and team or project. Ask for the destination if neither the preview
-nor the user supplies it. For a direct tracker write, include the finding ID
-and check for an existing ticket there when possible. Report the returned
-ticket ID or link; a tracker receipt alone does not establish a link back
-from CodeRabbit. Without an authorized tracker, leave a ready-to-copy draft. For ticket
-preview, fix and dismiss operations, the current tool schema requires
-`finding_kind: "vulnerability"` even for a Deep Scan secret. The listing
-filter for secrets is `finding_kind: "secret"`.
+**Disposition.** When `update_security_finding` is advertised, use its current
+schema for the selected finding and change only the requested fields. It can
+update severity and/or state atomically; omitted fields stay unchanged.
+Dismissal requires `dismiss_reason`; marking fixed requires `fixed_context`
+and records manual resolution, not verification. Open findings may be
+dismissed or fixed; only dismissed findings may be reopened. Use the exact
+state/severity enums from the schema. On a conflict, re-read the finding and
+explain the current state rather than forcing a transition. Lower triage
+priority alone never authorizes dismissal.
 
-**Fixes.** For a request to *explain* a fix, give the recommendation.
-For an authorized CodeRabbit fix, read the current fix status first and reuse
-an existing task or PR. Request `fix_security_finding` once. Pending or running
-means the service accepted work. Follow `get_security_finding` for the
-result. If a response is lost, read the finding again before considering
-another request.
+If the connection instead exposes `set_security_finding_severity`,
+`dismiss_security_finding`, `reopen_security_finding` or
+`resolve_security_finding`, follow those individual contracts. Check support
+for the requested reason or supporting context before writing. If a required
+field or transition is unavailable, offer the dashboard action. Never copy
+`finding_kind` values between operations: use the target tool's schema and
+the retrieved identity, including for secrets.
 
-**Disposition.** Use `set_security_finding_severity`,
-`dismiss_security_finding` or `reopen_security_finding` when the user selects
-that change. A lower triage priority alone does not justify dismissal. When
-the user asks to record a dismissal reason, check for `dismiss_reason` in
-the connected tool's schema before changing state. If the field is missing,
-explain where the user can record the reason in the app.
+**Verification after a fix.** Marking fixed does not run a recheck. Use
+`recheck_security_finding` only when advertised and requested. For existing
+runtime evidence, use `get_security_runtime_validation_capability` if present;
+pass its returned identity in the schema's expected field to
+`list_security_runtime_validations`, then read the relevant attempt with
+`get_security_runtime_validation`. Missing tools, attempts or evidence leave
+verification unknown. These reads do not start validation, and a repository
+scan answers a different question.
 
-**After a merge.** Use these actions only if the host actually advertises
-them. For `resolve_security_finding`, identify the open finding and supply
-the requested supporting context, such as the merged fix. For
-`recheck_security_finding`, follow the selected finding's recorded attempt
-to its outcome. If either tool is absent, report the existing state and
-direct the user to that action in the app. Runtime validation history and
-a new repository scan answer different questions.
+**Tickets.** Read existing ticket links first. Draft from retrieved findings;
+use `preview_security_finding_ticket` only if advertised. Show the title,
+destination, suggested priority and actionable description, distinguishing
+composed text from returned fields. A draft or preview creates no ticket.
+For requested filing, inspect `create_ticket` or the connected tracker's
+schema and permissions. Use a Security-finding variant only when it supports
+the selected kind and preserves the intended linkage. Resolve the destination
+before dispatch. Check for an existing ticket when possible and report the
+returned ID/link. A tracker receipt alone does not prove CodeRabbit linkage.
+Without the required permissions, leave the draft; do not silently request
+broader consent or substitute a different destination.
 
-**Security learnings.** If the user asks to teach future scans, `create_security_finding_learning` saves
-suppression or severity feedback. Explain its future scope and use the
-requested finding or repository scope. Editing the current finding and
-saving a learning are independent actions. To inspect existing feedback, use
-`list_security_learnings`. For a requested edit or deletion, use the selected
-learning ID from the 100 most recent results. Use `update_security_learning`
-to replace its text or `delete_security_learning` to remove it. Severity
-calibration requires different previous and new severities and applies to the
-finding. Report which future scans it applies to when the service supplies
-that scope.
+**Fixes.** For a request to explain a fix, give the recommendation. For an
+authorized AI fix, use `fix_security_finding` only when advertised. Read
+current fix status first and reuse an existing task or PR. Request once;
+pending/running means accepted, not completed. Follow the advertised finding
+read to its task/PR. After an uncertain response, read status before retrying.
+If no fix tool exists, explain the dashboard option.
 
-**Export.** For a CSV request, use `export_security_findings_csv`. Save the
-first page's content, then append each continuation verbatim with identical
-filters and limit. Only the first page supplies headers. Mark an interrupted
-export as partial and give the final path only after the requested pages are
-written. In a chat-only host, report the available delivery options.
+**Security learnings.** Changing a finding and teaching future scans are
+independent actions. Use `create_security_finding_learning` only when
+advertised and explicitly requested; explain finding/repository scope.
+Severity calibration requires different previous and new severities. Use
+advertised Security learning list/update/delete tools and returned IDs;
+respect their pagination or recent-result limit. General knowledge learning
+tools are not equivalent unless their schemas explicitly support this
+Security feedback. Do not turn a dismissal into broad suppression feedback.
+
+**Export.** If advertised, use `export_security_findings_csv` with identical
+filters and limit on continuation pages. Follow its returned format; for the
+header-on-first-page contract, append subsequent content without duplicating
+headers. Otherwise offer the dashboard or, if requested, a local CSV built
+from retrieved fields and clearly labeled as such. Preserve target/filter
+scope, mark interrupted exports partial and give a path only after writing.
