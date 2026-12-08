@@ -22,7 +22,7 @@ No marketplace publication is implied by this source change.
 
 | Channel | Status | Source of truth | Notes |
 | --- | --- | --- | --- |
-| Claude MCP plugin | 1.4.0 source candidate; not published | Repository root on `main`, `.claude-plugin/plugin.json` | Remote MCP tools plus standalone CLI local reviews, with separate sign-ins. No automatic review hook or managed local runtime. Portal validation and publication remain separate. |
+| Claude MCP plugin | 1.4.1 source candidate; not published | Repository root on `main`, `.claude-plugin/plugin.json` | Remote MCP tools plus standalone CLI local reviews, with separate sign-ins. No automatic review hook or managed local runtime. Portal validation and publication remain separate. |
 | Assembled MCP variants | Paused; not published | `packaging/mcp/` (assembler and launchers removed in 1.3.0; see git history at `f0629e0`) | Bundled/direct/Codex pilots can no longer be assembled from `main`. Codex hook assembly is blocked on verified server identity; direct packages require separate qualification. |
 | Skills package (`npx skills add coderabbitai/skills`) | Live | `README.md`, `skills/` | Canonical multi-agent distribution path for 35+ skills-compatible agents. |
 | OpenCode V2 skill catalog and hosted MCP | Local source candidate; not submitted or published | `skills/index.json`, `docs/opencode.md`, `packaging/opencode/` | HTTP catalog references the four canonical skill directories. US/EU MCP examples use native OAuth. No OpenCode runtime, authentication, or MCP Apps qualification performed. |

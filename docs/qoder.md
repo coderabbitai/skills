@@ -107,9 +107,8 @@ No fresh CLI OAuth grant or authenticated CLI MCP operation was exercised.
 
 Desktop 0.6.2 previously loaded all four skills and agents, completed US OAuth,
 and passed validate-only Config, one local Review and existing-finding Autofix
-checks. Secure's advertised-schema correction is tracked separately in
-[PR #140](https://github.com/coderabbitai/skills/pull/140); use a source revision
-containing that fix before relying on the current hosted Security surface.
+checks. This source includes Secure's advertised-schema correction from
+[PR #140](https://github.com/coderabbitai/skills/pull/140).
 Skill and agent discovery does not prove every workflow or delegated agent
 executes successfully. Other operating systems, EU OAuth, paid scans, live
 Security writes and inline MCP Apps rendering are not qualified by these checks.
