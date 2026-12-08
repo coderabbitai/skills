@@ -1,6 +1,6 @@
 ---
 name: coderabbit-review
-description: Review code changes with CodeRabbit, inspect existing PR feedback or saved findings, and apply independently validated fixes when requested. Use for local code reviews, CodeRabbit PR comments, and review-and-fix workflows.
+description: Review code changes with CodeRabbit, inspect existing PR or MR feedback or saved findings, and apply independently validated fixes when requested. Use for local code reviews, CodeRabbit PR/MR comments, and review-and-fix workflows.
 metadata:
   version: "0.4.0"
 ---
@@ -21,6 +21,8 @@ findings and reuses this workflow's retrieval, validation and fix procedures.
   `start_code_review` for this package's local workflow.
 - **Existing GitHub PR feedback:** follow [PR feedback](references/pr-feedback.md).
   Fetch and validate the selected comments without starting a new review.
+- **Existing GitLab MR feedback:** follow [MR feedback](references/gitlab-mr-feedback.md).
+  Fetch and validate the selected comments without starting a new review.
 - **Saved local findings or PR fix prompts:** follow
   [CLI retrieval](references/cli-workflows.md). Preserve the existing review ID;
   don't rerun a review to retrieve its output. For unresolved current PR
@@ -29,9 +31,9 @@ findings and reuses this workflow's retrieval, validation and fix procedures.
   `get_code_review` tool and all result pages. Do not retry an uncertain MCP
   run through the standalone CLI.
 
-Use the supplied target and conversation to choose the source. If “review my
-PR” leaves new analysis versus existing feedback ambiguous, inspect the PR
-context first and clarify only if that decision is still unresolved. Connection
+Use the supplied target, repository host and conversation to choose the source.
+If “review my PR” or “review my MR” leaves new analysis versus existing feedback
+ambiguous, inspect the context first and clarify only if that decision is still unresolved. Connection
 or settings requests belong to `coderabbit-config`; Deep Scan backlog requests
 belong to `coderabbit-secure`.
 

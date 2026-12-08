@@ -7,8 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path('skills/coderabbit-review/references')
 COPIES = {
-    'coderabbit-autofix': ('fixes.md', 'pr-feedback.md', 'cli-workflows.md',
-                         'auth-recovery.md', 'antigravity-sandbox.md'),
+    'coderabbit-autofix': ('fixes.md', 'pr-feedback.md', 'gitlab-mr-feedback.md',
+                         'cli-workflows.md', 'auth-recovery.md',
+                         'antigravity-sandbox.md'),
     'coderabbit-config': ('auth-recovery.md', 'antigravity-sandbox.md'),
 }
 

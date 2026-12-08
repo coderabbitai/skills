@@ -1,6 +1,6 @@
 ---
 name: coderabbit-review
-description: Runs CodeRabbit reviews or checks existing PR feedback and returns findings and proposed fixes to the caller. Does not edit code, publish changes, or present review cards.
+description: Runs CodeRabbit reviews or checks existing PR or MR feedback and returns findings and proposed fixes to the caller. Does not edit code, publish changes, or present review cards.
 mainAgent: false
 subagent: true
 ---

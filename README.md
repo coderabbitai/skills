@@ -10,9 +10,14 @@ Antigravity CLI, Claude Code, Cursor, and other supported agent environments.
 
 CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
+The review and autofix skills can read existing GitLab merge request feedback
+using authenticated `glab` and `jq`, without starting another review. Autofix
+validates findings against the local checkout; publishing changes or resolving
+discussions still requires explicit authorization.
+
 ## Quickstart
 
-**Antigravity 1.4.1 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.2 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
