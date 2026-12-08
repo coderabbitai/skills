@@ -1,0 +1,36 @@
+{
+  "name": "coderabbit",
+  "displayName": "CodeRabbit",
+  "version": "1.4.2",
+  "description": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.",
+  "homepage": "https://github.com/coderabbitai/skills/blob/main/docs/qoder.md",
+  "author": {
+    "name": "CodeRabbit",
+    "email": "support@coderabbit.ai",
+    "url": "https://coderabbit.ai"
+  },
+  "repository": "https://github.com/coderabbitai/skills",
+  "license": "MIT",
+  "keywords": ["code-review", "configuration", "ai", "coderabbit", "qoder"],
+  "mcpServers": {
+    "coderabbit": {
+      "type": "http",
+      "url": "https://mcp.coderabbit.ai/",
+      "oauth": {
+        "scopes": [
+          "connection",
+          "account:read",
+          "usage:read",
+          "pull_requests:read",
+          "review",
+          "repositories:read",
+          "security:read",
+          "security:write",
+          "automations:write",
+          "knowledge:write"
+        ],
+        "registrationUrl": "https://mcp.coderabbit.ai/register"
+      }
+    }
+  }
+}

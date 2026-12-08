@@ -12,14 +12,14 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.1 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.3 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
 settings, then ask **“Check my CodeRabbit connection and selected organization.”**
 See the [Antigravity setup guide](.antigravity-plugin/README.md).
 
-**Claude source package (1.4.0):** run `/coderabbit-config` for the same two
+**Claude source package (1.4.1):** run `/coderabbit-config` for the same two
 readiness checks. See the [Claude MCP setup guide](docs/mcp.md). For a published
 marketplace copy, follow its [integration guide](https://docs.coderabbit.ai/cli/claude-code-integration).
 
@@ -122,6 +122,16 @@ both places, Claude Code loads the marketplace copy.
 For the MCP candidate from this source, use `/coderabbit-config` and the
 [MCP setup guide](docs/mcp.md). Published marketplace copies may still use the
 [Claude Code integration guide](https://docs.coderabbit.ai/cli/claude-code-integration).
+
+#### Qoder Plugin
+
+The [Qoder source package](docs/qoder.md) uses `.qoder-plugin/plugin.json`
+alongside the other host manifests. It loads the same four skills and agents
+and declares the hosted CodeRabbit MCP connection. Install a local checkout
+with Qoder CLI, or import a ZIP in Qoder Desktop using that guide.
+
+This source candidate does not publish or update the existing Qoder marketplace
+listing. Marketplace updates must use that listing's authorized publisher flow.
 
 #### Cursor Plugin
 
