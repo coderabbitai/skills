@@ -12,7 +12,7 @@ python3 .github/release.py check
 python3 -m unittest discover -s .github/tests -v
 ```
 
-`check` reports the versions of six active package manifests and every canonical
+`check` reports the versions of seven active package manifests and every canonical
 skill. It requires stable `MAJOR.MINOR.PATCH` values, the existing package identity,
 matching skill names and directories, and skill `metadata.version`. New host
 manifests must be added to the inventory explicitly. It does not require parity
