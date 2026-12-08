@@ -93,8 +93,8 @@
     {
       "name": "Antigravity",
       "url": "https://antigravity.google/docs/plugins?tab=cli",
-      "resolved_url": "https://antigravity.google/docs/plugins?tab=cli",
-      "sha256": "f4133e9d30f03461e7bf1b599d88624081b8d5010646af05b257f4a07727abbf",
+      "resolved_url": "https://antigravity.google/docs/plugins/?tab=cli",
+      "sha256": "c7569c378f0c101e7774afd71a25836174468143e794377294ee70edbc5de557",
       "excerpt": "At session startup, Antigravity loads only the name and description of each enabled plugin skill",
       "review_scope": "The source package keeps skills and agents; its official validator runs in the existing CI job."
     },
