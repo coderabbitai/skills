@@ -61,7 +61,10 @@ not transfer to EU. EU OAuth is not covered by the local US smoke test.
 Local reviews additionally require Git and a separately installed,
 authenticated [CodeRabbit CLI](https://docs.coderabbit.ai/cli). MCP and CLI
 sign-ins are separate. The hosted connector cannot collect your local files.
-Once ready, ask:
+Once ready, open the repository you want reviewed in Qoder Desktop, or change
+to that repository's directory before starting Qoder CLI. The installation
+commands above leave your shell in the `coderabbit-skills` checkout. From your
+target project's Qoder session, ask:
 
 > Use coderabbit-review to review my uncommitted changes. Review only; do not edit.
 
