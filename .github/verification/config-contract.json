@@ -1,6 +1,6 @@
 {
-  "verified_at": "2026-12-02T16:04:20.835867+00:00",
-  "cli_version": "0.9.7",
+  "verified_at": "2026-12-09T06:51:11.322095+00:00",
+  "cli_version": "0.9.9",
   "subjects": {
     "skills/coderabbit-config/SKILL.md": "8e180deed07dcf3f17c450cf875f8ba3ece6156a613c430ad9d5df1a5a0bb6e7",
     "skills/coderabbit-config/references/repository-config.md": "45e5776bee480174788c873e6afc0168f4ee0e1689656b84e54c52ba3ef6b1ec",
@@ -14,7 +14,7 @@
       "name": "CLI setup",
       "url": "https://docs.coderabbit.ai/cli",
       "resolved_url": "https://docs.coderabbit.ai/cli",
-      "sha256": "e4929066bc3f78d73d92e5968c6761870c1e711e8952f5a112c6a36169e30b60",
+      "sha256": "ce031b2a886c446eea4b33bb8bd0797881fb90b0e7dcfb8aef200bb77d651542",
       "excerpt": "New configuration proposals generally use V2.",
       "review_scope": "Automatic selection and explicit repository opt-in are separate."
     },
@@ -22,15 +22,15 @@
       "name": "CLI reference",
       "url": "https://docs.coderabbit.ai/cli/reference",
       "resolved_url": "https://docs.coderabbit.ai/cli/reference",
-      "sha256": "6162897607df3a9613e90c446f4158586011b704816b568c19ae957044e2df0e",
-      "excerpt": "Generated from the help output of CodeRabbit CLI 0.9.7.",
+      "sha256": "308d14312be7e5deba47694ce78c2235cb8481d422765798a77ea4a8e68f3bf5",
+      "excerpt": "Generated from the help output of CodeRabbit CLI 0.9.9.",
       "review_scope": "The published command reference identifies the tested CLI version; subcommand behavior is exercised below."
     },
     {
       "name": "V3 migration",
       "url": "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
       "resolved_url": "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
-      "sha256": "83747a96286d07000f14f92c82edbd9cf8b052843d9325ca4b9494333b14afd9",
+      "sha256": "644a2a45b7d1e1705e30d6cd1fa3053c748b41b900dbaa40fce159b078762486",
       "excerpt": "On CodeRabbit Cloud, each GitHub Cloud repository can opt into V3 for hosted reviews.",
       "review_scope": "The skill limits new-file hosted opt-in to this documented platform."
     },
@@ -38,7 +38,7 @@
       "name": "Configuration documents",
       "url": "https://docs.coderabbit.ai/configuration/documents",
       "resolved_url": "https://docs.coderabbit.ai/configuration/documents",
-      "sha256": "58165b1f307c814800ba46c9f4d17b3e9fe5c0e97e3fce9e0425d6ade7e31748",
+      "sha256": "47887b6b7265fb9f76d25ae7056e7b87ef9918ed93b953750356752ccc8ac7c0",
       "excerpt": ".coderabbit/ documents work on GitHub Cloud with CodeRabbit Cloud.",
       "review_scope": "Directory authoring remains a separate workflow; YAML validation cannot qualify it."
     },
@@ -46,7 +46,7 @@
       "name": "Agent Skills",
       "url": "https://agentskills.io/specification",
       "resolved_url": "https://agentskills.io/specification",
-      "sha256": "37d123c13c4d618560dd200d3bd8b0af29aaf506c083a866fd2ed93fb6e0486c",
+      "sha256": "48b13c86ad7b2deb3dcdda01a5b86768b266b36bdbbc1ed6c0e879e373965831",
       "excerpt": "The SKILL.md file must contain YAML frontmatter followed by Markdown content.",
       "review_scope": "Canonical skills retain name/description frontmatter and focused relative references."
     },
@@ -54,7 +54,7 @@
       "name": "AGENTS.md",
       "url": "https://agents.md/",
       "resolved_url": "https://agents.md/",
-      "sha256": "0b8b2593970ede89b0daa33a23d432e535f0b44c961107b4f088cc2626a3ef34",
+      "sha256": "d662786fc9bdd4d0f76a54f982099b0f0a546d42a9021c0f564bd33beadd0733",
       "excerpt": "AGENTS.md is just standard Markdown.",
       "review_scope": "The change adds no AGENTS.md format or host-specific command wrapper."
     },
@@ -62,7 +62,7 @@
       "name": "Claude",
       "url": "https://code.claude.com/docs/en/skills",
       "resolved_url": "https://code.claude.com/docs/en/skills",
-      "sha256": "78aefeed2493ed898698bc0892e407263b1c67d17d28892788ca56cf525accf7",
+      "sha256": "14b6b5d7259b23d5c0ce7cd60e7a61f651b29d6fa53c8198c7e38ab7411bdafd",
       "excerpt": "Keep SKILL.md under 500 lines. Move detailed reference material to separate files.",
       "review_scope": "The entrypoint stays concise and routes detailed config work to references."
     },
@@ -70,7 +70,7 @@
       "name": "Codex",
       "url": "https://developers.openai.com/codex/skills",
       "resolved_url": "https://learn.chatgpt.com/docs/build-skills",
-      "sha256": "dccbf7cdb604848b53c825a7df8ea28c5fd7e15c9d55ae3b34e88bcd76175045",
+      "sha256": "fcfac0f8778564a0b46a7e51255d6654dc670693d094d358641351be01f498ca",
       "excerpt": "Skills use progressive disclosure to manage context efficiently.",
       "review_scope": "Name and description route to the skill; conditional details remain in references."
     },
@@ -78,7 +78,7 @@
       "name": "Cursor",
       "url": "https://cursor.com/docs/context/skills",
       "resolved_url": "https://docs.grok.com/build/agents-window/skills",
-      "sha256": "049abe1f38f699ef2df5d6c2a7331d50ab1e334a8ccb494251bef24ec77dc16f",
+      "sha256": "120a59e4e092d074e96d18dcbc6fd801482a3672f22e41b94b054c781fd60a59",
       "excerpt": "Each skill is defined in a SKILL.md file with YAML frontmatter:",
       "review_scope": "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."
     },
@@ -86,7 +86,7 @@
       "name": "Gemini",
       "url": "https://geminicli.com/docs/cli/skills/",
       "resolved_url": "https://geminicli.com/docs/cli/skills/",
-      "sha256": "b17895012da7cbefb20291d6210a3b016d0680a53d6fbc4eaed703d9b0f98640",
+      "sha256": "70cf8bcfba5c47b4630e9f456e30e2d7b628ac9902f85b583f37b0672de1ed54",
       "excerpt": "Extension skills : Skills bundled within installed extensions .",
       "review_scope": "The existing extension continues to bundle the same canonical skills."
     },
@@ -94,7 +94,7 @@
       "name": "Antigravity",
       "url": "https://antigravity.google/docs/plugins?tab=cli",
       "resolved_url": "https://antigravity.google/docs/plugins/?tab=cli",
-      "sha256": "c7569c378f0c101e7774afd71a25836174468143e794377294ee70edbc5de557",
+      "sha256": "ccc8a95ed1e42a28dad850ba9404d42d46b9134664f9734da235a6de567aae22",
       "excerpt": "At session startup, Antigravity loads only the name and description of each enabled plugin skill",
       "review_scope": "The source package keeps skills and agents; its official validator runs in the existing CI job."
     },
@@ -102,7 +102,7 @@
       "name": "OpenCode",
       "url": "https://opencode.ai/docs/skills/",
       "resolved_url": "https://opencode.ai/docs/skills/",
-      "sha256": "e3dee2e0423ac3a8709cf331a441cc65bf2ecf3b2c6cf66c752312aaa52ec3df",
+      "sha256": "bd66bf8d27911b53a1aa6499efd9dbdb046ad36e0bcad9b2464c8d4d4ea5c5c1",
       "excerpt": "describe when to use it in description",
       "review_scope": "The generated catalog retains the canonical skill and its complete reference inventory."
     }
@@ -114,7 +114,7 @@
         "--version"
       ],
       "exit_code": 0,
-      "stdout": "0.9.7"
+      "stdout": "0.9.9"
     },
     {
       "command": [
