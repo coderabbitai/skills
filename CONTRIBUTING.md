@@ -24,6 +24,9 @@ form, not through a public issue.
   alongside the other portable skills.
 - `DISTRIBUTION_CHANNELS.md` records which channels are live, packaged, or still
   in development.
+- `packaging/factory/` builds the native Factory package with its own
+  `.factory-plugin/`, root `mcp.json` and `droids/`. Droid adapters load the
+  canonical `agents/` delegates; see [the Factory guide](docs/factory.md).
 
 ## Designing Agent Guidance
 
