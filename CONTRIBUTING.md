@@ -117,6 +117,20 @@ without external tools inspectable evidence; it does not replace semantic review
 prove hosted activation, or test behavior on every agent. If a source passage
 changes, review the current documentation before updating its drift sentinel.
 
+When local execution is unavailable, the normal Configuration contract CI job
+uses the pinned CLI and uploads candidate evidence as a run artifact. The
+candidate is written only after all public-source and CLI behavior assertions
+pass. CI still compares it with the committed record and fails on a mismatch;
+it does not automatically accept the candidate or rewrite repository files.
+
+For a CLI version update, keep the previous record unchanged until CI produces
+the new version's observations. Review the artifact from the exact PR head and
+run, including source passages, guidance hashes and the complete transcript.
+Then commit the reviewed record in a follow-up change. CI must repeat the probes
+and pass against that record before merging. A missing artifact means evidence
+collection did not finish; never fill its contents from expected output or
+relabel an older transcript as a new run.
+
 ## Pull Requests
 
 - Keep each pull request centered on one reviewable outcome.

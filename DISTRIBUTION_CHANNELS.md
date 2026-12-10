@@ -37,6 +37,7 @@ No marketplace publication is implied by this source change.
 | Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.3.0` source manifest references the four shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
 | VS Code / Cursor / Windsurf IDE extension | Live, separate distribution | CodeRabbit IDE extension docs | Complements skills; not a replacement for `SKILL.md` installs. |
 | GitHub Marketplace app (PR reviews) | Live, separate product channel | CodeRabbit GitHub Marketplace listing | Product distribution, not a skills install path. |
+| Junie CLI custom marketplace | Source catalog candidate; installation unqualified | `packaging/junie/marketplace.json`, canonical root Claude plugin on `main`, [Junie source guide](docs/junie-marketplace.md) | Add the direct JSON catalog URL in Junie. Its GitHub source references the existing plugin without copied skills, new endpoints or changes to `.claude-plugin/`. Built-in JetBrains catalog placement, source-resolution/runtime qualification, granted-scope parity and MCP Apps rendering are not established. |
 
 ## Additional hosted clients
 

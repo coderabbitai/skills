@@ -1,9 +1,14 @@
 """Evidence must fail closed when its subjects, sources or CLI output change."""
 
 import copy
+from contextlib import ExitStack
 import importlib.util
+import json
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.request import Request
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/check_config_contract.py"
@@ -55,6 +60,59 @@ class ConfigContractTests(unittest.TestCase):
         output = '\x1b[32m{"repositoryRoot":"/tmp/fixture/repo","baseHash":"123","recoveryPath":"/tmp/fixture/repo/.coderabbit-recovery-aBc12/.coderabbit.yaml"}\x1b[0m\n'
         expected = '{"repositoryRoot":"<fixture>/repo","baseHash":"123","recoveryPath":"<fixture>/repo/.coderabbit-recovery-<id>/.coderabbit.yaml"}'
         self.assertEqual(contract.normalized_output(output, Path("/tmp/fixture")), expected)
+
+
+class CandidateEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.cli = root / "coderabbit"
+        self.cli.touch()
+        self.record = root / "committed.json"
+        self.candidate = root / "candidate.json"
+        self.original = json.dumps({"cli_version": "0.9.7", "subjects": {},
+                                    "public_sources": [], "cli_transcript": []})
+        self.record.write_text(self.original)
+        stack.enter_context(patch.object(contract, "RECORD", self.record))
+        stack.enter_context(patch.object(contract, "SUBJECTS", []))
+        stack.enter_context(patch.object(contract, "SOURCES", []))
+        self.observed = [{"command": ["coderabbit", "--version"],
+                          "exit_code": 0, "stdout": contract.VERSION}]
+        self.probe = stack.enter_context(patch.object(contract, "probe",
+                                                     return_value=self.observed))
+
+    def run_candidate(self, target=None):
+        with patch("sys.argv", [str(SCRIPT), "--cli", str(self.cli),
+                                "--candidate", str(target or self.candidate)]):
+            contract.main()
+
+    def test_candidate_is_retained_but_does_not_make_stale_evidence_pass(self):
+        with self.assertRaisesRegex(ValueError, "Recorded CLI version"):
+            self.run_candidate()
+        observed = json.loads(self.candidate.read_text())
+        self.assertEqual(observed["cli_version"], contract.VERSION)
+        self.assertEqual(observed["cli_transcript"], self.observed)
+        self.assertEqual(self.record.read_text(), self.original)
+
+    def test_failed_probe_does_not_write_candidate_or_change_record(self):
+        self.probe.side_effect = ValueError("CLI behavior changed")
+        with self.assertRaisesRegex(ValueError, "CLI behavior changed"):
+            self.run_candidate()
+        self.assertFalse(self.candidate.exists())
+        self.assertEqual(self.record.read_text(), self.original)
+
+    def test_candidate_cannot_overwrite_record_through_path_or_links(self):
+        symlink = self.record.parent / "symlink.json"
+        symlink.symlink_to(self.record)
+        hardlink = self.record.parent / "hardlink.json"
+        os.link(self.record, hardlink)
+        for target in (self.record, symlink, hardlink):
+            with self.subTest(target=target), self.assertRaisesRegex(
+                    ValueError, "must not overwrite"):
+                self.run_candidate(target)
+            self.assertEqual(self.record.read_text(), self.original)
+        self.probe.assert_not_called()
 
 
 if __name__ == "__main__":
