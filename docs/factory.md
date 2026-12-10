@@ -9,7 +9,8 @@ files; packaging does not publish or update an existing listing.
 
 Install [Droid CLI](https://docs.factory.com/droid-cli/cli-reference), clone this
 repository, and select the intended revision. With Python 3 available, run from
-the checkout root, choosing an output directory that does not already exist:
+the checkout root, choosing an output directory outside the checkout that does
+not already exist:
 
 ```sh
 python3 packaging/factory/build.py /tmp/coderabbit-skills

@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def build(root, output):
+    # Copying the checkout into an output inside it would copy the output into
+    # itself, so refuse it before creating anything.
+    output = output.resolve()
+    if output.is_relative_to(root.resolve()):
+        raise ValueError(f'Choose an output directory outside the checkout: {output}')
     # The output must be fresh; never replace an existing installed package.
     output.mkdir(parents=True, exist_ok=False)
     profile = root / 'packaging/factory'

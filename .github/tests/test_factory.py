@@ -48,6 +48,12 @@ class FactoryPackageTests(unittest.TestCase):
                 builder.build(ROOT, output)
             self.assertEqual(sentinel.read_text(), 'user data')
 
+    def test_build_rejects_output_inside_checkout(self):
+        output = ROOT / 'skills' / 'factory-output'
+        with self.assertRaises(ValueError):
+            builder.build(ROOT, output)
+        self.assertFalse(output.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
