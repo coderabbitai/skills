@@ -101,6 +101,22 @@ independent of standalone release tags. See the
 Include the exact commands and results in the pull-request description. If a
 validator is unavailable, state that clearly instead of claiming it passed.
 
+For configuration-skill contract changes, refresh the reviewable external
+evidence using the official CLI version pinned in
+`.github/scripts/check_config_contract.py`:
+
+```bash
+python3 .github/scripts/check_config_contract.py --cli /absolute/path/to/coderabbit --record
+python3 .github/scripts/check_config_contract.py --cli /absolute/path/to/coderabbit
+```
+
+Review and commit `.github/verification/config-contract.json` with the guidance.
+CI repeats the live public-source checks and disposable CLI probes, and rejects
+changed guidance hashes, source excerpts or command output. This gives reviewers
+without external tools inspectable evidence; it does not replace semantic review,
+prove hosted activation, or test behavior on every agent. If a source passage
+changes, review the current documentation before updating its drift sentinel.
+
 ## Pull Requests
 
 - Keep each pull request centered on one reviewable outcome.

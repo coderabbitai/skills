@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "coderabbit-autofix",
-      "version": "sha256-89d5175de8020743b500ec8d70922d6fe60c4361c240a5f1bec69993b5428fe2",
+      "version": "sha256-21e67ccafb74683e2a80bef638677d6721e25ea383434ccee3ef30a46ab97788",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
@@ -14,19 +14,20 @@
     },
     {
       "name": "coderabbit-config",
-      "version": "sha256-216858d767d39d71ac897017c9c45f867d03c692e3c2b250f06e8f855d32141f",
+      "version": "sha256-aebb8ecd3a89f5126e9750c30f7315ff6a18f60b1a622122abca9f3203c41e10",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
         "references/auth-recovery.md",
         "references/connection.md",
         "references/local-review-card.md",
-        "references/repository-config.md"
+        "references/repository-config.md",
+        "references/settings-schema.md"
       ]
     },
     {
       "name": "coderabbit-review",
-      "version": "sha256-97eefcb1d0bbfc7295d8ec106c379bcca359a4ba4fee8350c5d6d2f66c93f93f",
+      "version": "sha256-4f633103a6e245df378769d6d57d740dcbb1b7c1516ce4dff51047b1f5a81c89",
       "files": [
         "SKILL.md",
         "references/antigravity-sandbox.md",
@@ -40,7 +41,7 @@
     },
     {
       "name": "coderabbit-secure",
-      "version": "sha256-9bece2a1dec399fcdf37751c8ddacf91d80ea0fe0bd3c89b255def55889732a8",
+      "version": "sha256-b71d880e8d7cd539e310eef13a49a4d7c2e1473caf3be6047d5d5647fafafab5",
       "files": [
         "SKILL.md",
         "references/capabilities.md",

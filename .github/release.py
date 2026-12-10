@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
     '.cursor-plugin/plugin.json', 'gemini-extension.json', 'plugin.json',
-    'packaging/codex-connected/plugin.json',
+    'packaging/codex-connected/plugin.json', '.qoder-plugin/plugin.json',
 )
 # Include consumer-facing docs and legacy commands so their removal is versioned.
 PACKAGE_PATHS = (
@@ -23,6 +23,7 @@ PACKAGE_PATHS = (
     'hooks.json', 'mcp_config.json', '.mcp.json', '.antigravity-plugin',
     '.claude-plugin', '.codex-plugin', '.cursor-plugin', 'scripts',
     'README.md', 'docs/mcp.md', 'packaging/codex-connected',
+    '.qoder-plugin', 'docs/qoder.md',
 )
 SEMVER = r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)'
 

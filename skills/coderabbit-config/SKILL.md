@@ -1,8 +1,8 @@
 ---
 name: coderabbit-config
-description: Set up or reconnect CodeRabbit, check account and local review readiness, configure inline review cards, and create, update or validate repository settings. Use for onboarding, authentication diagnosis, review styles and path guidance.
+description: Set up or reconnect CodeRabbit, check account and local review readiness, configure inline review cards, and create, update or validate repository settings. Use for onboarding, authentication diagnosis, repository-informed review settings, path instructions and custom checks.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # CodeRabbit Configuration
@@ -17,10 +17,14 @@ the work the user requested; a configuration request does not start a review.
   Report hosted MCP and local CLI readiness separately; their sign-ins remain
   separate. A remote-only request requires no local CLI or Git repository.
 - **Create, inspect, change or validate `.coderabbit.yaml`/`.coderabbit.yml`,
-  review style, or path guidance:** follow
+  review style, path instructions, or custom checks:** follow
   [repository configuration](references/repository-config.md). These CLI
   operations need no CodeRabbit login. Validation-only requests never generate
-  or save changes. Keep schema validation, previews and writes in the CLI.
+  or save changes. For tailored setup, inspect the authorized local checkout and
+  propose settings grounded in its code and team guidance. Read
+  [settings schema and hosted support](references/settings-schema.md) before
+  choosing a format. Keep schema validation, previews and repository writes in
+  the CLI; author richer YAML only in a temporary proposal.
 - **Enable inline local review cards:** follow
   [local presenter configuration](references/local-review-card.md). This is
   optional host configuration, not a prerequisite for ordinary review output.

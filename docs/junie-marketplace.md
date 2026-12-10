@@ -61,15 +61,16 @@ manifest's requested scopes do not prove that Junie imports or grants them
 unchanged.
 
 Local uncommitted-code reviews use the separate CodeRabbit CLI and its own
-authentication, as described by the canonical `code-review` and
-`coderabbit-setup` skills. Adding a marketplace or a remote connection alone
+authentication, as described by the canonical `coderabbit-review` and
+`coderabbit-config` skills. Adding a marketplace or a remote connection alone
 does not start a review or upload local files. Host permissions and available
 tools still govern which workflows can run.
 
 ## Claude source boundary
 
-The Claude directory listing also follows `main`. Merging this catalog may
-trigger its normal source scan, but this change does not edit Claude's
+The Claude directory listing has its own source and publishing settings.
+If its configured source includes this change, a normal source scan may run.
+This catalog does not edit Claude's
 `.claude-plugin/` metadata, canonical skills, agents, commands or MCP
 declaration. The Junie catalog is installation metadata outside those paths;
 it does not duplicate or override the plugin's version or components.
