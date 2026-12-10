@@ -2,6 +2,8 @@
 
 Run with --cli /absolute/path/to/coderabbit --record to refresh the reviewable
 record. Without --record, repeat the external checks and reject stale evidence.
+Use --candidate /path/to/evidence.json to retain fresh observations for review
+while still checking the committed record. A candidate never accepts itself.
 This needs network access but no login. Only disposable Git fixtures are written.
 Document excerpts are drift sentinels, not a semantic review of every host.
 """
@@ -21,13 +23,13 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / ".github/verification/config-contract.json"
-VERSION = "0.9.7"
+VERSION = "0.9.9"
 SOURCES = [
     ("CLI setup", "https://docs.coderabbit.ai/cli",
      "New configuration proposals generally use V2.",
      "Automatic selection and explicit repository opt-in are separate."),
     ("CLI reference", "https://docs.coderabbit.ai/cli/reference",
-     "Generated from the help output of CodeRabbit CLI 0.9.7.",
+     f"Generated from the help output of CodeRabbit CLI {VERSION}.",
      "The published command reference identifies the tested CLI version; subcommand behavior is exercised below."),
     ("V3 migration", "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
      "On CodeRabbit Cloud, each GitHub Cloud repository can opt into V3 for hosted reviews.",
@@ -236,6 +238,9 @@ def probe(cli):
 
 
 def verify_record(record, subjects, sources, transcript):
+    require(record["cli_version"] == VERSION,
+            f"Recorded CLI version {record['cli_version']} differs from pinned {VERSION}; "
+            "review fresh evidence before updating the committed record")
     require(record["subjects"] == subjects, "Guidance changed: refresh and review the verification record")
     # A full response hash is provenance, not a stable assertion: public pages
     # include dynamic markup. Compare the selected source passages instead.
@@ -243,29 +248,46 @@ def verify_record(record, subjects, sources, transcript):
         return [{k: v for k, v in row.items() if k != "sha256"} for row in rows]
     require(stable(record["public_sources"]) == stable(sources),
             "Public guidance or redirect changed: refresh and review the record")
-    require(record["cli_version"] == VERSION and record["cli_transcript"] == transcript,
+    require(record["cli_transcript"] == transcript,
             "CLI output differs from the record: inspect the result before refreshing")
+
+
+def write_record(path, record):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2) + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
-    parser.add_argument("--record", action="store_true")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--record", action="store_true")
+    output.add_argument("--candidate", type=Path,
+                        help="Write observations separately, then verify the committed record")
     args = parser.parse_args()
     require(args.cli.is_absolute() and args.cli.is_file(), "Pass an absolute official CLI path")
+    if args.candidate:
+        same_file = (args.candidate.exists() and RECORD.exists()
+                     and args.candidate.samefile(RECORD))
+        require(args.candidate.resolve() != RECORD.resolve() and not same_file,
+                "Candidate output must not overwrite the committed record")
     subjects = {path: digest((ROOT / path).read_bytes()) for path in SUBJECTS}
     with ThreadPoolExecutor(max_workers=4) as pool:
         sources = list(pool.map(fetch_source, SOURCES))
     transcript = probe(args.cli)
+    record = {"verified_at": datetime.now(timezone.utc).isoformat(),
+              "cli_version": VERSION, "subjects": subjects,
+              "public_sources": sources, "cli_transcript": transcript,
+              "limits": "Public excerpts and disposable CLI contract tests; not hosted activation or live behavior on every agent. CI repeats these checks. Semantic guidance still needs review."}
+    if args.candidate:
+        write_record(args.candidate, record)
+        print(f"Candidate evidence written to {args.candidate}; not accepted as the baseline.",
+              flush=True)
     if args.record:
-        record = {"verified_at": datetime.now(timezone.utc).isoformat(),
-                  "cli_version": VERSION, "subjects": subjects,
-                  "public_sources": sources, "cli_transcript": transcript,
-                  "limits": "Public excerpts and disposable CLI contract tests; not hosted activation or live behavior on every agent. CI repeats these checks. Semantic guidance still needs review."}
-        RECORD.parent.mkdir(parents=True, exist_ok=True)
-        RECORD.write_text(json.dumps(record, indent=2) + "\n")
-    else:
-        verify_record(json.loads(RECORD.read_text()), subjects, sources, transcript)
+        write_record(RECORD, record)
+        print(f"Recorded official CLI {VERSION} observations; review before committing.")
+        return
+    verify_record(json.loads(RECORD.read_text()), subjects, sources, transcript)
     print(f"PASS: official CLI {VERSION}, {len(transcript)} CLI commands, {len(sources)} live public sources; guidance hashes match.")
 
 
