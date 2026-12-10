@@ -48,7 +48,7 @@ SOURCES = [
      "Skills use progressive disclosure to manage context efficiently.",
      "Name and description route to the skill; conditional details remain in references."),
     ("Cursor", "https://cursor.com/docs/context/skills",
-     "Each skill is defined in a SKILL.md file with YAML frontmatter:",
+     "Each skill is defined in a SKILL. md file with YAML frontmatter:",
      "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."),
     ("Gemini", "https://geminicli.com/docs/cli/skills/",
      "Extension skills : Skills bundled within installed extensions .",

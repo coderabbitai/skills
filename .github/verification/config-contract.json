@@ -78,8 +78,8 @@
       "name": "Cursor",
       "url": "https://cursor.com/docs/context/skills",
       "resolved_url": "https://docs.grok.com/build/agents-window/skills",
-      "sha256": "120a59e4e092d074e96d18dcbc6fd801482a3672f22e41b94b054c781fd60a59",
-      "excerpt": "Each skill is defined in a SKILL.md file with YAML frontmatter:",
+      "sha256": "6434efba5b097e5a0178b5d60229b093ea767ca15c286827c87473fd072b7152",
+      "excerpt": "Each skill is defined in a SKILL. md file with YAML frontmatter:",
       "review_scope": "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."
     },
     {
