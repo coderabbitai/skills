@@ -21,13 +21,13 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / ".github/verification/config-contract.json"
-VERSION = "0.9.7"
+VERSION = "0.9.9"
 SOURCES = [
     ("CLI setup", "https://docs.coderabbit.ai/cli",
      "New configuration proposals generally use V2.",
      "Automatic selection and explicit repository opt-in are separate."),
     ("CLI reference", "https://docs.coderabbit.ai/cli/reference",
-     "Generated from the help output of CodeRabbit CLI 0.9.7.",
+     "Generated from the help output of CodeRabbit CLI 0.9.9.",
      "The published command reference identifies the tested CLI version; subcommand behavior is exercised below."),
     ("V3 migration", "https://docs.coderabbit.ai/configuration/guides/migrate-to-v3",
      "On CodeRabbit Cloud, each GitHub Cloud repository can opt into V3 for hosted reviews.",
@@ -48,7 +48,7 @@ SOURCES = [
      "Skills use progressive disclosure to manage context efficiently.",
      "Name and description route to the skill; conditional details remain in references."),
     ("Cursor", "https://cursor.com/docs/context/skills",
-     "Each skill is defined in a SKILL.md file with YAML frontmatter:",
+     "Each skill is defined in a SKILL. md file with YAML frontmatter:",
      "Canonical skill discovery and frontmatter are preserved; no invocation contract changes."),
     ("Gemini", "https://geminicli.com/docs/cli/skills/",
      "Extension skills : Skills bundled within installed extensions .",
