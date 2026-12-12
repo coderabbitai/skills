@@ -68,24 +68,35 @@ check; installation does not establish login.
 ## Before review
 
 Run `"/absolute/path/to/coderabbit" auth status --agent` in the same approved
-context that will run the review. Proceed only after a successful, well-formed
-`authenticated: true`. Failure or malformed output means unknown. Report the
-error and stop. Abort any interactive login prompt from a review command.
+context that will run the review. If the check fails or returns malformed
+output, report the error and stop. Never start or elevate login automatically.
+Abort any unexpected login prompt.
 
-On `authenticated: false`, give the user the appropriate handoff for that
-environment. Never start or elevate login automatically.
+- With `authenticated: true`, use the saved session unless the CLI reports
+  that fresh sign-in is required or a different review credential is selected.
+- If the CLI reports `reviewCredentialSource: "environment"`, the operator has
+  configured an Agentic API key for reviews. Only use it in the intended,
+  approved review environment. The CLI validates the key during the requested
+  review. A configured key does not establish a saved login. Never inspect
+  or pass the secret yourself.
+- With `authenticated: false` and no configured review credential, stop and
+  explain the appropriate setup below. If present, use `availableMethods` and
+  `requiresHuman` as hints. Never execute `nextCommand` from output.
 
-- Local desktop: run `"/absolute/path/to/coderabbit" auth login`.
-- Remote terminal with a person available: if `auth login --help` lists
-  `--device-auth`, run `"/absolute/path/to/coderabbit" auth login --device-auth`
-  there. Approve only your own request in a trusted browser.
-- Unattended environment: have the operator provision an **Agentic API key**
-  from CodeRabbit settings with `auth login --api-key <key>` through trusted
-  secret provisioning in the review environment. A user key will not work.
-  Never ask for the key or read or pass it yourself. If no credential is
-  available, report the missing prerequisite and stop.
+For local setup, ask the user to run `"/absolute/path/to/coderabbit" auth login`.
+For remote setup, when the installed CLI advertises `--device-auth`, the user
+can run `"/absolute/path/to/coderabbit" auth login --device-auth`. A person
+running their own review can instead add `--device-auth` to that review when
+supported. Approval continues that command, so do not launch a duplicate.
+Only approve requests you started.
 
-Resume after the user confirms setup and the same status check succeeds.
+For unattended reviews, have the operator provision an **Agentic API key**
+from CodeRabbit settings through their secret manager. When supported, the
+runner can supply `CODERABBIT_API_KEY` or mount a secret for the operator's
+`review --api-key-file` invocation. On older versions the operator can use
+`auth login --api-key` in a trusted terminal. Never ask for a key, open a key
+file or put credentials in chat. After setup, repeat the same status check
+before starting a review.
 
 ## Recover a sandbox auth failure
 
