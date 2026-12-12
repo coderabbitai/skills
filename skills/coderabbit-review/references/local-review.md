@@ -25,7 +25,8 @@ review through the CLI. Recover that review by its existing ID instead.
 
 Before running a review, read and follow [authentication and recovery](auth-recovery.md).
 Resolve the trusted CLI to a quoted canonical absolute path, check authentication
-in the approved review execution context, and proceed only on `authenticated: true`.
+in the approved review execution context, and follow the linked procedure for
+a saved login or an operator-provisioned review key.
 Never start login automatically or access credentials yourself. Examples below
 use the validated absolute path; substitute only the path verified by that procedure.
 
