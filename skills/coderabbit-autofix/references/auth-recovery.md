@@ -69,11 +69,23 @@ check; installation does not establish login.
 
 Run `"/absolute/path/to/coderabbit" auth status --agent` in the same approved
 context that will run the review. Proceed only after a successful, well-formed
-`authenticated: true`. On `false`, ask the user to run
-`"/absolute/path/to/coderabbit" auth login` in that environment's terminal; never
-start or elevate login automatically. Resume after the user confirms login and
-the status check succeeds. Failure or malformed output means unknown; report
-the error and stop. Abort any interactive login prompt from a review command.
+`authenticated: true`. Failure or malformed output means unknown. Report the
+error and stop. Abort any interactive login prompt from a review command.
+
+On `authenticated: false`, give the user the appropriate handoff for that
+environment. Never start or elevate login automatically.
+
+- Local desktop: run `"/absolute/path/to/coderabbit" auth login`.
+- Remote terminal with a person available: if `auth login --help` lists
+  `--device-auth`, run `"/absolute/path/to/coderabbit" auth login --device-auth`
+  there. Approve only your own request in a trusted browser.
+- Unattended environment: have the operator provision an **Agentic API key**
+  from CodeRabbit settings with `auth login --api-key <key>` through trusted
+  secret provisioning in the review environment. A user key will not work.
+  Never ask for the key or read or pass it yourself. If no credential is
+  available, report the missing prerequisite and stop.
+
+Resume after the user confirms setup and the same status check succeeds.
 
 ## Recover a sandbox auth failure
 
