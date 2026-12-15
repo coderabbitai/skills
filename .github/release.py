@@ -16,6 +16,7 @@ MANIFESTS = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
     '.cursor-plugin/plugin.json', 'gemini-extension.json', 'plugin.json',
     'packaging/codex-connected/plugin.json', '.qoder-plugin/plugin.json',
+    'packaging/factory/plugin.json',
 )
 # Include consumer-facing docs and legacy commands so their removal is versioned.
 PACKAGE_PATHS = (
@@ -24,6 +25,7 @@ PACKAGE_PATHS = (
     '.claude-plugin', '.codex-plugin', '.cursor-plugin', 'scripts',
     'README.md', 'docs/mcp.md', 'packaging/codex-connected',
     '.qoder-plugin', 'docs/qoder.md',
+    'packaging/factory', 'docs/factory.md',
 )
 SEMVER = r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)'
 
