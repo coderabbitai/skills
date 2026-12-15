@@ -70,9 +70,9 @@
       "name": "Codex",
       "url": "https://developers.openai.com/codex/skills",
       "resolved_url": "https://learn.chatgpt.com/docs/build-skills",
-      "sha256": "fcfac0f8778564a0b46a7e51255d6654dc670693d094d358641351be01f498ca",
-      "excerpt": "Skills use progressive disclosure to manage context efficiently.",
-      "review_scope": "Name and description route to the skill; conditional details remain in references."
+      "sha256": "1e76597358cf9ec5e12ba790c714762d28c3af7dae72d9a602c6e5a902106c17",
+      "excerpt": "Skills use progressive disclosure .",
+      "review_scope": "Skill names state their task, since Codex CLI 0.176.0+ lists names without descriptions; conditional details remain in references."
     },
     {
       "name": "Cursor",
