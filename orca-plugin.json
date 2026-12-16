@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "coderabbit",
+  "name": "CodeRabbit",
+  "version": "1.3.0",
+  "description": "Ask your Orca agents about CodeRabbit pull request reviews, account details and usage through hosted MCP.",
+  "icon": "assets/logo.png",
+  "license": "MIT",
+  "engines": { "orca": ">=1.4.276" },
+  "execution": "declarative",
+  "contributes": {
+    "mcpServers": [
+      { "name": "coderabbit", "url": "https://mcp.coderabbit.ai/" }
+    ]
+  }
+}
