@@ -85,6 +85,13 @@ OpenCode's native OAuth. Choose the US or EU configuration in that guide.
 The `main` catalog URL becomes available after the source change is merged;
 this is not an OpenCode marketplace listing.
 
+#### T3 Code hosted MCP
+
+In **Settings → Tools**, check for an existing CodeRabbit connection before
+adding the [T3 Code configuration](packaging/hosted-clients/t3code.json).
+Follow the [T3 Code guide](docs/hosted-mcp-clients.md#t3-code) to choose
+your region, sign in and verify the connection. Hosted MCP needs no local CLI.
+
 #### Kiro hosted MCP
 
 Add CodeRabbit's hosted connection to Kiro, then complete its browser sign-in:

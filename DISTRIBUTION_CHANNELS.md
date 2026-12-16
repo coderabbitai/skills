@@ -44,11 +44,12 @@ No marketplace publication is implied by this source change.
 
 The [hosted client guide](docs/hosted-mcp-clients.md) and
 [configuration snippets](packaging/hosted-clients/) provide direct setup paths
-for US organizations using Amp, Augment, Warp, Copilot CLI, LibreChat, and LM Studio. LM Studio also has
-one installation URI in the client guide. These are source configuration
-recipes; they do not establish a public marketplace listing, completed OAuth,
-or MCP Apps qualification. Copilot cloud, Emergent, and Zed discovery have the
-separate limitations recorded in the guide.
+for Amp, Augment, [T3 Code](docs/hosted-mcp-clients.md#t3-code), Warp,
+Copilot CLI, LibreChat and LM Studio. Snippets default to the US endpoint.
+The guide covers EU setup and includes a US installation URI for LM Studio.
+These recipes do not establish a public marketplace listing, completed OAuth
+or MCP Apps qualification. The guide also describes limitations for Copilot
+cloud, Emergent and Zed discovery.
 
 ## CodeRabbit Secure availability
 
