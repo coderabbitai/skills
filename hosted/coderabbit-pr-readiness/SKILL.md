@@ -43,8 +43,10 @@ and keep their evidence separate.
 - **Findings.** Use `list_pull_request_review_findings` with `state: "open"`.
   Follow every `next_cursor` as `cursor`, even on an empty page, preserving
   filters and limit. Count distinct finding IDs by `commit_sha`. Keep older
-  and unknown revisions separate. Totals are page-local. Report incomplete
-  coverage and open concerns without assuming every finding blocks merging.
+  and unknown revisions separate. Totals are page-local. Findings cover
+  CodeRabbit threads and omit feedback posted only in review bodies.
+  Report `coverage.limitations` even when there are no open threads.
+  Identify open concerns without assuming every finding blocks merging.
 
 ## Report the evidence
 
