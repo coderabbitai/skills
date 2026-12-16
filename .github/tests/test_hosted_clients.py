@@ -12,3 +12,14 @@ class HostedClientTests(unittest.TestCase):
         self.assertEqual(snippet, {
             'mcpServers': {'coderabbit': {'url': 'https://mcp.coderabbit.ai/'}},
         })
+
+    def test_mastracode_snippet_declares_only_the_connection_scope(self):
+        snippet = json.loads((ROOT / 'packaging/hosted-clients/mastracode.json').read_text())
+        self.assertEqual(snippet, {
+            'mcpServers': {
+                'coderabbit': {
+                    'url': 'https://mcp.coderabbit.ai/',
+                    'oauth': {'scopes': ['connection']},
+                },
+            },
+        })

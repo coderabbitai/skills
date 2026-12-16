@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.4 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.5 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -84,6 +84,13 @@ directly from this repository's HTTP catalog and connects the hosted MCP through
 OpenCode's native OAuth. Choose the US or EU configuration in that guide.
 The `main` catalog URL becomes available after the source change is merged;
 this is not an OpenCode marketplace listing.
+
+#### Mastra Code hosted MCP
+
+Merge the [Mastra Code snippet](packaging/hosted-clients/mastracode.json)
+into `.mastracode/mcp.json`. Follow the [sign-in guide](docs/hosted-mcp-clients.md#mastra-code)
+before authenticating. Mastra Code can request more permissions than the
+snippet specifies.
 
 #### T3 Code hosted MCP
 
