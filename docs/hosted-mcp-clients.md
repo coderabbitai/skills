@@ -100,26 +100,30 @@ Sources: [extension setup](https://docs.augmentcode.com/setup-augment/mcp),
    under another name. If the agent already has a working connection for
    your region, reuse it. T3 Code adds servers alongside the agent's own
    configuration. Importing an entry copies it and requires a new sign-in.
-2. To add a connection, create a URL server named `coderabbit` in **Tools**.
-   Use `https://mcp.coderabbit.ai/` for US or `https://mcp.eu.coderabbit.ai/`
-   for EU. Alternatively, merge the [T3 Code snippet](../packaging/hosted-clients/t3code.json)
-   into the environment's `~/.t3/userdata/settings.json` (default path).
-   Preserve other settings and servers. Replace the US URL before saving
-   for an EU organization.
-3. Leave **Settings → Labs → MCP gateway** off to let Codex or Claude Code
-   handle sign-in. With this URL-only snippet, both clients default to the
-   [`connection` scope](https://docs.coderabbit.ai/api/mcp#choose-scopes),
-   which only allows `connection_status`.
-   Turn the gateway on if you want T3 Code to share one sign-in across agents that
-   receive the server. This setting also affects other MCP servers in that
-   environment. The [gateway](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/server/src/mcp/McpClientOAuth.ts)
-   can request all permissions the server advertises, including writes.
-   Review the requested access before approving.
-4. Start a new agent session, choose **Sign in** when prompted and select
-   your organization in the browser. Ask the agent to call `connection_status`
-   on `coderabbit` and confirm the organization. Check which tools are available
-   before asking for pull requests or a usage report. If you need more access,
-   configure the required scopes in your agent and reuse that connection.
+2. To add a connection, choose **Add server** in **Tools**. Name it
+   `coderabbit` and use `https://mcp.coderabbit.ai/` for US or
+   `https://mcp.eu.coderabbit.ai/` for EU. Alternatively, merge the
+   [T3 Code snippet](../packaging/hosted-clients/t3code.json) into the
+   environment's `~/.t3/userdata/settings.json` (default path). Preserve
+   other settings and servers. For EU, replace the US URL before saving.
+3. Choose who handles sign-in and select your organization in the browser.
+   - **Codex or Claude Code** — Leave **Settings → Labs → MCP gateway** off.
+     Start a new agent session and choose **Sign in** when prompted. With
+     this URL-only snippet, both clients default to the
+     [`connection` scope](https://docs.coderabbit.ai/api/mcp#choose-scopes),
+     which only allows `connection_status`. For additional access, configure
+     the required scopes in your agent and reuse that connection.
+   - **Shared sign-in** — Enable **Settings → Labs → MCP gateway** to share
+     one sign-in across agents that receive the server. This also affects
+     other MCP servers in the environment. In **Settings → Tools**, choose
+     **Sign in** beside `coderabbit`, then **Open sign-in page**. The
+     [gateway](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/server/src/mcp/McpClientOAuth.ts#L218-L227)
+     can request all advertised permissions, including writes. Review the
+     requested access before approving. If prompted, paste the browser's
+     return URL only into T3 Code's sign-in dialog and choose **Finish sign-in**.
+4. In a new session, ask the agent to call `connection_status` on `coderabbit`
+   and confirm the organization. Check which tools are available before
+   asking for pull requests or a usage report.
 
 T3 Code documents inline MCP Apps for Codex and Claude Code 2.1.301+ on
 up-to-date T3 servers. Keep the agent session running to interact with a card.
