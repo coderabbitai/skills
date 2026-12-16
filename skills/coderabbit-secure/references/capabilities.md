@@ -23,8 +23,14 @@ schemas only; do not select repositories, fetch findings or probe write tools.
 See [finding follow-up](findings.md) and [scan operations](scans.md) for
 authorization, spending, pagination and result handling.
 
-For a known PR, use advertised `get_pull_request` and `get_pull_request_review`
-for feedback and review state. Advanced inventory views, remediation analytics,
+For a known GitHub Cloud PR on hosted MCP, use `get_pull_request` with
+`pull_request_url` and `include: ["threads"]` for feedback. For CodeRabbit
+review status, use `get_pull_request_review_status` with the provider
+`repository_id` and `pull_request_number`. Compare `target_commit_sha` with
+`head_sha` before attributing a review to the current revision. Empty threads
+cannot establish completion. Use each read only when advertised.
+
+Advanced inventory views, remediation analytics,
 Security checks, runtime-verification settings, reachability zones, fix
 automation and notification preferences remain dashboard workflows unless
 the connected catalog explicitly provides the requested operation.
