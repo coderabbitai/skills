@@ -17,8 +17,8 @@
       "resources": [
         {
           "uri": "skill://coderabbit-pr-feedback/SKILL.md",
-          "size": 4548,
-          "digest": "sha256:e65a9a3589a6449e444692da181400d42dae6ed21ce2c290d4dfd6da5a5f0d52"
+          "size": 4668,
+          "digest": "sha256:734d8d12b6a63f94c7a6484c29f7fea0cdee32b556970ced85810864daf54e40"
         }
       ]
     },
@@ -36,8 +36,8 @@
       "resources": [
         {
           "uri": "skill://coderabbit-pr-readiness/SKILL.md",
-          "size": 3340,
-          "digest": "sha256:779e55de9be5f289e38795a3e6cba075fc6b91b94dfe14fde01d89f140839597"
+          "size": 3383,
+          "digest": "sha256:6f2f29c2e758df3f09a15207144e07e7d5476b15a5e601448003c567274e7fe6"
         }
       ]
     }
