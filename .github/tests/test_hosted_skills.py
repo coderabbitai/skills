@@ -12,6 +12,7 @@ APPROVED_READS = {
     'get_pull_request',
     'get_pull_request_review_status',
     'get_pull_request_review_summary',
+    'list_pull_request_review_comments',
     'list_pull_request_review_findings',
     'list_pull_request_review_thread_comments',
     'list_repositories',

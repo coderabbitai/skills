@@ -11,13 +11,33 @@
         "get_pull_request_review_summary",
         "list_pull_request_review_findings",
         "list_pull_request_review_thread_comments",
-        "list_repositories"
+        "list_repositories",
+        "list_pull_request_review_comments"
       ],
       "resources": [
         {
           "uri": "skill://coderabbit-pr-feedback/SKILL.md",
-          "size": 4301,
-          "digest": "sha256:d70912d5ccc661045d40f827041eba1af683075a30dff7dd424e8cafc8f953cc"
+          "size": 4668,
+          "digest": "sha256:734d8d12b6a63f94c7a6484c29f7fea0cdee32b556970ced85810864daf54e40"
+        }
+      ]
+    },
+    {
+      "name": "coderabbit-pr-readiness",
+      "description": "Check whether a particular GitHub pull request or commit is ready to merge using CodeRabbit MCP. Report merge blockers, checks, review coverage, approvals and open findings without changing the PR.",
+      "requiredTools": [
+        "get_pull_request"
+      ],
+      "optionalTools": [
+        "get_pull_request_review_status",
+        "list_pull_request_review_findings",
+        "list_repositories"
+      ],
+      "resources": [
+        {
+          "uri": "skill://coderabbit-pr-readiness/SKILL.md",
+          "size": 3383,
+          "digest": "sha256:6f2f29c2e758df3f09a15207144e07e7d5476b15a5e601448003c567274e7fe6"
         }
       ]
     }

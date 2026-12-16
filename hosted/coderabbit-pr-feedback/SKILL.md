@@ -25,18 +25,23 @@ metadata. If the ID is absent, use `list_repositories` with the exact
 
 ## Choose the requested read
 
-- **Discussion.** Use `get_pull_request` with `pull_request_url` and
-  `include: ["threads"]`. The default thread scope is unresolved,
+- **Discussion.** When advertised, use `list_pull_request_review_comments`
+  with `pull_request_url` and optional `threads` filters. Otherwise use
+  `get_pull_request` with the same URL and filters plus `include: ["threads"]`.
+  The default thread scope is unresolved,
   non-outdated CodeRabbit roots. To cover all review threads, set
   `threads.author` and `threads.state` to `"all"` and set
   `threads.include_outdated` and `threads.include_replies` to `true`.
   Narrow only the requested dimensions. Read `threads.threads` and
   pass `threads.next_cursor` back as `threads.cursor`.
 - **One conversation.** For a known thread or when requested replies have
-  `replies_complete: false`, use `list_pull_request_review_thread_comments`
-  with the repository ID, PR number and `thread_id`. Use the thread's
-  `id`, never a comment ID. The `data` pages include the root. Count each
-  comment ID once across the root, preview replies and detail pages.
+  `replies_complete: false`, use `list_pull_request_review_comments` in
+  thread mode if advertised. Otherwise use `list_pull_request_review_thread_comments`.
+  Send `repository_id`, `pull_request_number` and `thread_id` without a URL
+  or nested filters. Use the thread's `id`, never a comment ID. The `data`
+  pages include the root. Count each comment ID once across the root,
+  preview replies and detail pages. If detail is denied, report partial
+  replies and the source link. Do not retry through another spelling.
 - **Findings.** Use `list_pull_request_review_findings` with the repository
   ID and PR number. Set `state` to `"open"` for actionable findings or
   `"all"` for history. Use `commit_sha` for a specific reviewed commit.
