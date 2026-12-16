@@ -1,5 +1,6 @@
 {
   "name": "coderabbit",
+  "description": "Install the CodeRabbit plugin in Junie CLI for code reviews, fixes and repository configuration.",
   "owner": {
     "name": "CodeRabbit",
     "email": "support@coderabbit.ai"

@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.3 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.5 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -85,6 +85,20 @@ OpenCode's native OAuth. Choose the US or EU configuration in that guide.
 The `main` catalog URL becomes available after the source change is merged;
 this is not an OpenCode marketplace listing.
 
+#### Mastra Code hosted MCP
+
+Merge the [Mastra Code snippet](packaging/hosted-clients/mastracode.json)
+into `.mastracode/mcp.json`. Follow the [sign-in guide](docs/hosted-mcp-clients.md#mastra-code)
+before authenticating. Mastra Code can request more permissions than the
+snippet specifies.
+
+#### T3 Code hosted MCP
+
+In **Settings → Tools**, check for an existing CodeRabbit connection before
+adding the [T3 Code configuration](packaging/hosted-clients/t3code.json).
+Follow the [T3 Code guide](docs/hosted-mcp-clients.md#t3-code) to choose
+your region, sign in and verify the connection. Hosted MCP needs no local CLI.
+
 #### Kiro hosted MCP
 
 Add CodeRabbit's hosted connection to Kiro, then complete its browser sign-in:
@@ -122,6 +136,13 @@ both places, Claude Code loads the marketplace copy.
 For the MCP candidate from this source, use `/coderabbit-config` and the
 [MCP setup guide](docs/mcp.md). Published marketplace copies may still use the
 [Claude Code integration guide](https://docs.coderabbit.ai/cli/claude-code-integration).
+
+#### Orca hosted MCP
+
+In Orca 1.4.276 or later, [install this repository as a local plugin](docs/orca.md)
+and sign in under **Settings → MCP servers → From plugins**. Ask your agent
+about CodeRabbit usage or pull request findings. This MCP-only integration
+requires no CLI. The plugin uses the US endpoint. See the guide for EU setup.
 
 #### Qoder Plugin
 
@@ -218,6 +239,7 @@ For an at-a-glance inventory of active and repo-packaged distribution paths, see
 | `.cursor-plugin/` | Cursor marketplace metadata. |
 | `.codex-plugin/` | Codex metadata referencing the shared skills. |
 | `gemini-extension.json` | Gemini CLI extension manifest. |
+| `orca-plugin.json` | Orca plugin for CodeRabbit's hosted MCP server. |
 | `plugin.json` | Antigravity CLI plugin manifest. |
 | `mcp_config.json` | Antigravity's hosted MCP connection with native OAuth discovery. |
 | `.antigravity-plugin/README.md` | Antigravity Marketplace overview and setup guidance. |

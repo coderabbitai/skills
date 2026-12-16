@@ -45,17 +45,17 @@ cached git or URL marketplace packages.
 
 ## Hosted MCP and local reviews
 
-The marketplace reuses the canonical connection named `coderabbit` at
-`https://mcp.coderabbit.ai/` and its explicit OAuth scopes.
-**This setup targets CodeRabbit's US region only.** For a US organization,
-complete Junie's browser-based authorization for that connection and select
-the intended CodeRabbit organization.
+Check your CodeRabbit region before signing in. The plugin declares one
+hosted MCP connection named `coderabbit` and requests explicit OAuth scopes.
 
-If you sign in at `app.eu.coderabbit.ai`, do not authorize this US setup.
-Follow the official
-[regional connection guidance](https://docs.coderabbit.ai/api/mcp#availability)
-instead. This catalog does not add a separate regional package or connection.
+- **EU** — If you use `https://app.eu.coderabbit.ai/`, skip the plugin's US
+  connection. Add `https://mcp.eu.coderabbit.ai/` separately using
+  [Junie's MCP settings](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html)
+  and authorize only the EU connection.
+- **US** — Authorize the plugin's `https://mcp.coderabbit.ai/` connection in
+  your browser and select your CodeRabbit organization.
 
+See [CodeRabbit's regional guidance](https://docs.coderabbit.ai/api/mcp#availability).
 Inspect the permissions actually granted for the selected connection. The
 manifest's requested scopes do not prove that Junie imports or grants them
 unchanged.

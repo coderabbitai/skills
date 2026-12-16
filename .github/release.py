@@ -16,6 +16,7 @@ MANIFESTS = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
     '.cursor-plugin/plugin.json', 'gemini-extension.json', 'plugin.json',
     'packaging/codex-connected/plugin.json', '.qoder-plugin/plugin.json',
+    'packaging/factory/plugin.json', 'orca-plugin.json',
 )
 # Include consumer-facing docs and legacy commands so their removal is versioned.
 PACKAGE_PATHS = (
@@ -24,6 +25,7 @@ PACKAGE_PATHS = (
     '.claude-plugin', '.codex-plugin', '.cursor-plugin', 'scripts',
     'README.md', 'docs/mcp.md', 'packaging/codex-connected',
     '.qoder-plugin', 'docs/qoder.md',
+    'packaging/factory', 'docs/factory.md', 'docs/orca.md',
 )
 SEMVER = r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)'
 
@@ -84,7 +86,12 @@ def check_inventory(root):
     if unknown:
         raise ValueError(f'Add new active manifests to MANIFESTS: {sorted(unknown)}')
     for name in MANIFESTS:
-        if 'commands' in json.loads((root / name).read_text()):
+        data = json.loads((root / name).read_text())
+        # Orca uses name for display and id for package identity.
+        identity = 'id' if name == 'orca-plugin.json' else 'name'
+        if data.get(identity) != 'coderabbit':
+            raise ValueError(f'{name}: preserve the coderabbit package identity')
+        if 'commands' in data:
             raise ValueError(f'{name}: command components are not allowed; use skills and agents')
 
 
@@ -94,8 +101,6 @@ def check(root, base=None, tag=None, after_tag=None):
     for name in MANIFESTS:
         data = json.loads((root / name).read_text())
         version(data.get('version'))
-        if data.get('name') != 'coderabbit':
-            raise ValueError(f'{name}: preserve the coderabbit package identity')
         if current is not None and data.get('version') != current:
             raise ValueError(f'{name}: expected coderabbit version {current}; run bump')
     for path in skills(root):
@@ -143,8 +148,6 @@ def bump(root, target, activate_shared=False):
         path = root / name
         text = path.read_text()
         data = json.loads(text)
-        if data.get('name') != 'coderabbit':
-            raise ValueError(f'{name}: preserve the coderabbit package identity')
         existing.append(data['version'])
         updated, count = re.subn(r'^(  "version": )"[^"\n]+"', lambda m: m[1] + json.dumps(target), text, flags=re.M)
         if count != 1:
