@@ -8,27 +8,21 @@ the [portable skills](../README.md#skills-installer) and the standalone CLI
 separately when your agent needs local code review. MCP sign-in and CLI sign-in
 are separate.
 
-Organizations on self-hosted CodeRabbit or a self-hosted Git provider, such as
-GitHub Enterprise Server, cannot connect to this hosted service.
+Self-hosted CodeRabbit cannot connect to this service. For organizations
+using hosted CodeRabbit, available tools depend on the Git platform, plan,
+account permissions and approved OAuth scopes. GitHub Cloud has the widest
+tool support. Check the tool list for your connection.
 
-Repository tools require a GitHub Cloud organization. On other cloud Git platforms,
-only the account tools `connection_status`, `get_me`, and `get_usage` are
-available, subject to the granted scopes.
-
-Retrieving pull requests also requires a GitHub account linked to your
-CodeRabbit user. GitHub sign-in links it already; Enterprise SSO users may
-need to link it in CodeRabbit or ask an administrator. See
+`list_pull_requests` and `get_pull_request` require a GitHub account linked
+to CodeRabbit. Signing in with GitHub does this automatically. Enterprise
+SSO users may need to link it in CodeRabbit or ask an administrator. See
 [MCP availability](https://docs.coderabbit.ai/api/mcp#availability).
 
-**These recipes, configuration snippets, and the LM Studio installation URI
-target CodeRabbit's US region only.** Add one server named `coderabbit`
-(display name `CodeRabbit`) using `https://mcp.coderabbit.ai/`.
-
-If you sign in at `app.eu.coderabbit.ai`, do not use these US recipes or the
-installation URI unchanged. Follow the official
-[regional connection guidance](https://docs.coderabbit.ai/api/mcp#availability)
-for your organization instead. The connection name remains `coderabbit`;
-this guide does not provide a separate EU configuration set.
+**The snippets and LM Studio installation URI use the US region.** Add one
+server named `coderabbit` using `https://mcp.coderabbit.ai/`. If you sign in at
+`app.eu.coderabbit.ai`, use `https://mcp.eu.coderabbit.ai/` instead. Keep the
+same server name and sign in separately for that region. See
+[regional connection guidance](https://docs.coderabbit.ai/api/mcp#availability).
 
 The server uses Streamable HTTP and browser OAuth with PKCE. It does not accept
 a CodeRabbit REST API key as an alternative to OAuth. Each connection is for
@@ -98,6 +92,42 @@ users and have each user connect their own CodeRabbit account.
 Sources: [extension setup](https://docs.augmentcode.com/setup-augment/mcp),
 [remote OAuth](https://www.augmentcode.com/changelog/remote-mcp-authentication),
 [Cosmos MCP registry](https://docs.augmentcode.com/cosmos/config-mcp).
+
+## T3 Code
+
+1. In **Settings → Tools** on the target environment, check the configured
+   servers and **Found in your agents** for CodeRabbit, including entries
+   under another name. If the agent already has a working connection for
+   your region, reuse it. T3 Code adds servers alongside the agent's own
+   configuration. Importing an entry copies it and requires a new sign-in.
+2. To add a connection, create a URL server named `coderabbit` in **Tools**.
+   Use `https://mcp.coderabbit.ai/` for US or `https://mcp.eu.coderabbit.ai/`
+   for EU. Alternatively, merge the [T3 Code snippet](../packaging/hosted-clients/t3code.json)
+   into the environment's `~/.t3/userdata/settings.json` (default path).
+   Preserve other settings and servers. Replace the US URL before saving
+   for an EU organization.
+3. Leave **Settings → Labs → MCP gateway** off to let Codex or Claude Code
+   handle sign-in. With this URL-only snippet, both clients default to the
+   [`connection` scope](https://docs.coderabbit.ai/api/mcp#choose-scopes),
+   which only allows `connection_status`.
+   Turn the gateway on if you want T3 Code to share one sign-in across agents that
+   receive the server. This setting also affects other MCP servers in that
+   environment. The [gateway](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/server/src/mcp/McpClientOAuth.ts)
+   can request all permissions the server advertises, including writes.
+   Review the requested access before approving.
+4. Start a new agent session, choose **Sign in** when prompted and select
+   your organization in the browser. Ask the agent to call `connection_status`
+   on `coderabbit` and confirm the organization. Check which tools are available
+   before asking for pull requests or a usage report. If you need more access,
+   configure the required scopes in your agent and reuse that connection.
+
+T3 Code documents inline MCP Apps for Codex and Claude Code 2.1.301+ on
+up-to-date T3 servers. Keep the agent session running to interact with a card.
+CodeRabbit card rendering in T3 Code is unverified. If a tool returns text,
+use that result without repeating the action to get a card.
+
+See [T3 Code server setup](https://t3.codes/docs/tools) and
+[inline MCP Apps](https://t3.codes/docs/html-renders).
 
 ## Warp
 
