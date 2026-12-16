@@ -33,7 +33,7 @@ No marketplace publication is implied by this source change.
 | Factory Droid native plugin | 1.4.1 source candidate; not submitted to Factory's marketplace | `packaging/factory/`, shared `skills/` and `agents/`, [setup guide](docs/factory.md) | Builds a local marketplace and native plugin with root `mcp.json` and Droid adapters. MCP OAuth and the separate CodeRabbit CLI sign-in are required for their respective workflows. Source packaging does not establish authenticated workflow readiness or bot seat exemptions. |
 | Cursor native plugin marketplace | Repo-packaged, publication should be verified | `.cursor-plugin/plugin.json` | Repo contains marketplace manifest; treat public listing as separate verification work. |
 | Gemini CLI native extension | Released source in `v1.2.2`; skills-and-agents source candidate | `gemini-extension.json`, `skills/`, `agents/` | Current source uses native skill activation and has no command wrappers. The published tag retains its historical commands and names; install guidance is in the [README](README.md#gemini-cli-extension). Verify gallery listing separately. |
-| Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.3 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
+| Antigravity App / CLI plugin | Existing Marketplace listing; 1.4.4 source candidate | Root `plugin.json`, `mcp_config.json`, `.antigravity-plugin/README.md`, shared `skills/` and `agents/` on `main` | The 1.3.0 source passed installed OAuth, account/usage/PR and CLI review checks on 2026-11-18. The 1.3.1 package puts setup in the shared skills directory for Marketplace ZIPs. Google's weekly crawler reads versioned changes on `main`. See [release and QA](docs/antigravity-release.md). |
 | Connected Codex listing | 1.4.0 source candidate; publication unverified | [Connected package profiles](packaging/codex-connected/README.md) | The source profiles share four skills and the hosted five-scope connection. Compatible desktops can register the local CLI presenter during configuration. |
 | Codex plugin marketplace | Live code review; expanded source pending | Published `1.1.4` package; `.codex-plugin/plugin.json`, `skills/`, `assets/` | The published package verified 2026-11-11 contains only `skills/coderabbit-review/SKILL.md`, which runs local CLI review and reads NDJSON; it contains no autofix skill or PR-prompt heading reader. The root `1.3.0` source manifest references the four shared standalone skills; publishing that expanded package is separate from updating existing heading readers. |
 | VS Code / Cursor / Windsurf IDE extension | Live, separate distribution | CodeRabbit IDE extension docs | Complements skills; not a replacement for `SKILL.md` installs. |
@@ -43,11 +43,12 @@ No marketplace publication is implied by this source change.
 
 The [hosted client guide](docs/hosted-mcp-clients.md) and
 [configuration snippets](packaging/hosted-clients/) provide direct setup paths
-for US organizations using Amp, Augment, Warp, Copilot CLI, LibreChat, and LM Studio. LM Studio also has
-one installation URI in the client guide. These are source configuration
-recipes; they do not establish a public marketplace listing, completed OAuth,
-or MCP Apps qualification. Copilot cloud, Emergent, and Zed discovery have the
-separate limitations recorded in the guide.
+for Amp, Augment, [T3 Code](docs/hosted-mcp-clients.md#t3-code), Warp,
+Copilot CLI, LibreChat and LM Studio. Snippets default to the US endpoint.
+The guide covers EU setup and includes a US installation URI for LM Studio.
+These recipes do not establish a public marketplace listing, completed OAuth
+or MCP Apps qualification. The guide also describes limitations for Copilot
+cloud, Emergent and Zed discovery.
 
 ## CodeRabbit Secure availability
 
