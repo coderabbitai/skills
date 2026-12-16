@@ -93,6 +93,39 @@ Sources: [extension setup](https://docs.augmentcode.com/setup-augment/mcp),
 [remote OAuth](https://www.augmentcode.com/changelog/remote-mcp-authentication),
 [Cosmos MCP registry](https://docs.augmentcode.com/cosmos/config-mcp).
 
+## Mastra Code
+
+Merge the [Mastra Code snippet](../packaging/hosted-clients/mastracode.json)
+into `.mastracode/mcp.json` for one project or `~/.mastracode/mcp.json` for
+all projects. Preserve existing servers. Project settings take precedence
+over global entries with the same name. For EU organizations, replace the
+US URL with `https://mcp.eu.coderabbit.ai/` before signing in.
+
+**Check the requested permissions.** The snippet sets `oauth.scopes` to
+`["connection"]`. In Mastra Code 0.52.1 the authorization link also requested
+`read`, `write` and `verify:setup` from the server's sign-in challenge.
+For a connection-only check, review the link before opening it.
+
+1. Start Mastra Code from your project with automatic browser launch off.
+   On macOS or Linux, run `MASTRA_MCP_OAUTH_NO_BROWSER=1 mastracode`.
+2. Run `/mcp`, select `coderabbit` and choose **Authenticate**.
+3. Keep the sign-in link private. Before visiting it, verify that it points
+   to your region's CodeRabbit MCP server at `/authorize`. In the browser's
+   address bar, change `scope=connection+read+write+verify%3Asetup` to
+   `scope=connection` if present. Leave every other parameter intact.
+   Cancel sign-in if you cannot verify the link or its permissions.
+4. Open the link and choose your organization. Proceed only if the consent
+   page limits access to checking your account and organization. Leave
+   optional permissions unchecked.
+5. Return to `/mcp` and confirm that `coderabbit` shows **connected**.
+   Ask the agent to call `coderabbit_connection_status` with
+   `{"context":"Check the MCP connection"}`. Verify the organization and
+   region. Other tools may appear in the list even when the grant only
+   allows this check.
+
+See [Mastra Code MCP configuration](https://code.mastra.ai/configuration#mcp-servers)
+and [CodeRabbit OAuth scopes](https://docs.coderabbit.ai/api/mcp#choose-scopes).
+
 ## T3 Code
 
 1. In **Settings → Tools** on the target environment, check the configured

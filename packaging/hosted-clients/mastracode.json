@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "coderabbit": {
+      "url": "https://mcp.coderabbit.ai/",
+      "oauth": {
+        "scopes": [
+          "connection"
+        ]
+      }
+    }
+  }
+}
