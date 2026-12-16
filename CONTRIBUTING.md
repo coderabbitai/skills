@@ -15,6 +15,13 @@ form, not through a public issue.
 ## Repository Structure
 
 - `skills/` contains the canonical portable skills.
+- `hosted/` contains source for [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview).
+  Each entry in `hosted/manifest.json` lists the reads it requires, optional
+  reads and the files a server release may import. Keep the name and
+  description in sync with the frontmatter. Review each resource and record
+  its exact byte length and SHA-256 digest, including the final newline.
+  Reference each tool by its exact name in an inline code span. The package
+  tests check the manifest. Merging new content does not enable it on a server.
 - `agents/` contains native delegates aligned with the corresponding canonical
   skill. Package workflows only as skills and agents; do not add command wrappers.
 - `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, and

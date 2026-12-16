@@ -1,0 +1,25 @@
+{
+  "skills": [
+    {
+      "name": "coderabbit-pr-feedback",
+      "description": "Read existing GitHub pull request comments, replies, findings, published summaries and review status through CodeRabbit MCP. Use when asked what reviewers said or whether CodeRabbit reviewed a particular commit.",
+      "requiredTools": [
+        "get_pull_request"
+      ],
+      "optionalTools": [
+        "get_pull_request_review_status",
+        "get_pull_request_review_summary",
+        "list_pull_request_review_findings",
+        "list_pull_request_review_thread_comments",
+        "list_repositories"
+      ],
+      "resources": [
+        {
+          "uri": "skill://coderabbit-pr-feedback/SKILL.md",
+          "size": 3819,
+          "digest": "sha256:9ba3801987e4e4975b9ab7e862406aa5f2a3ec1fd18e1e8dea11452ae721b77f"
+        }
+      ]
+    }
+  ]
+}

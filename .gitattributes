@@ -1,0 +1,4 @@
+# Hosted MCP instructions are distributed separately from CLI skill archives.
+/hosted export-ignore
+/.github/tests/test_hosted_skills.py export-ignore
+/hosted/** text eol=lf
