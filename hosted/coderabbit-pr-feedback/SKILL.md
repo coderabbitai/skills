@@ -55,10 +55,12 @@ metadata. If the ID is absent, use `list_repositories` with the exact
 ## Check coverage before reporting
 
 Discussion covers review threads. Findings cover threads started by
-CodeRabbit. Both miss feedback posted only in a submitted review body,
-including some comments outside the diff. A published summary cannot
-establish full review-body coverage. When asked for all feedback, disclose
-that gap even after the last page and include any `coverage.limitations`.
+CodeRabbit. Neither read covers top-level PR conversation comments or
+feedback posted only in a submitted review body, such as comments outside
+the diff. A published summary cannot establish coverage of either source.
+When asked for all feedback, name both gaps even after the last page.
+Report any `coverage.limitations`. An empty result means no matching
+threads were found. Other feedback may still exist.
 
 For detail and finding pages, pass `next_cursor` as top-level `cursor`.
 Continue each read until its own cursor is null, even after an empty page.

@@ -16,8 +16,8 @@
       "resources": [
         {
           "uri": "skill://coderabbit-pr-feedback/SKILL.md",
-          "size": 4181,
-          "digest": "sha256:2dd87b061762e4a29926bc48e8e0c4a4828d90fed3d03ab5b26a73010277a0c1"
+          "size": 4301,
+          "digest": "sha256:d70912d5ccc661045d40f827041eba1af683075a30dff7dd424e8cafc8f953cc"
         }
       ]
     }
