@@ -27,7 +27,7 @@ metadata. If the ID is absent, use `list_repositories` with the exact
 
 - **Discussion.** Use `get_pull_request` with `pull_request_url` and
   `include: ["threads"]`. The default thread scope is unresolved,
-  non-outdated CodeRabbit roots. For all review comments, set
+  non-outdated CodeRabbit roots. To cover all review threads, set
   `threads.author` and `threads.state` to `"all"` and set
   `threads.include_outdated` and `threads.include_replies` to `true`.
   Narrow only the requested dimensions. Read `threads.threads` and
@@ -53,6 +53,12 @@ metadata. If the ID is absent, use `list_repositories` with the exact
   threads cannot establish completion.
 
 ## Check coverage before reporting
+
+Discussion covers review threads. Findings cover threads started by
+CodeRabbit. Both miss feedback posted only in a submitted review body,
+including some comments outside the diff. A published summary cannot
+establish full review-body coverage. When asked for all feedback, disclose
+that gap even after the last page and include any `coverage.limitations`.
 
 For detail and finding pages, pass `next_cursor` as top-level `cursor`.
 Continue each read until its own cursor is null, even after an empty page.
