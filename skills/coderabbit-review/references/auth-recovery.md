@@ -10,8 +10,18 @@ once and, on macOS/Linux, the official curl installer's default
 `~/.local/bin/coderabbit`. Use path and permission metadata for discovery, not
 reads of the binary's contents. Do not search the whole filesystem. Trust only an
 expected user or system installation from an official source; reject repository,
-workspace, temporary, alias, or wrapper executables. If the installation's source
-is uncertain, ask the user to confirm it; do not infer trust from location alone.
+workspace, temporary, alias, or wrapper executables. On macOS, CodeRabbit's Apple
+signature establishes an official source: run this read-only check in the local
+host's signing context, with its usual command-scoped approval when required:
+
+```sh
+/usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
+```
+
+A passing check settles the source without asking the user. A failed, denied, or
+unavailable check proves nothing either way; fall back to the rule below. If the
+installation's source is still uncertain, ask the user to confirm it; do not
+infer trust from location alone.
 
 If discovery fails or the path is untrusted, report CLI availability as unknown
 and stop; preserve the error rather than recommending reinstallation. A failed
