@@ -41,8 +41,9 @@ user. Plugin examples are never evidence about a user's repository.
    and use its ID on every findings page only if the findings schema supports
    scan filtering. If it exposes only merged repository inventory, say that
    scan-specific findings are unavailable; do not label that inventory as
-   findings from a particular run. If the newest run is still running, say so before substituting a
-   completed one. For “what is open now?”, query the repository's current
+   findings from a particular run. See [hosted scan filters](references/scans.md).
+   If the newest run is still running, say so before substituting a completed
+   one. For “what is open now?”, query the repository's current
    open inventory. Include both vulnerabilities and secrets unless the user
    narrows the request.
 2. Use `list_security_findings` with the repository and requested filters.
