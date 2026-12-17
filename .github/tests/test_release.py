@@ -26,7 +26,10 @@ class VersionPolicyTests(unittest.TestCase):
         self.git('config', 'core.excludesFile', '/dev/null')
         self.write('VERSION', '1.4.0\n')
         for name in release.MANIFESTS:
-            self.write(name, json.dumps({'name': 'coderabbit', 'version': '1.4.0'}, indent=2) + '\n')
+            data = {'name': 'coderabbit', 'version': '1.4.0'}
+            if name == 'orca-plugin.json':
+                data.update(id='coderabbit', name='CodeRabbit')
+            self.write(name, json.dumps(data, indent=2) + '\n')
         for name in ('coderabbit-review', 'coderabbit-config'):
             self.write(f'skills/{name}/SKILL.md', f'---\nname: {name}\ndescription: Review code\nmetadata:\n  version: "1.4.0"\n---\n\nReview instructions\n')
         self.commit()
@@ -128,6 +131,14 @@ class VersionPolicyTests(unittest.TestCase):
                 self.assertEqual((self.root / 'VERSION').read_text(), '1.4.0\n')
                 self.assertTrue(all(json.loads((self.root / item).read_text())['version'] == '1.4.0' for item in release.MANIFESTS))
                 path.write_text(original)
+
+    def test_orca_identity_uses_id_even_when_name_matches(self):
+        manifest = {'name': 'coderabbit', 'id': 'other', 'version': '1.4.0'}
+        self.write('orca-plugin.json', json.dumps(manifest, indent=2))
+        with self.assertRaisesRegex(ValueError, 'package identity'):
+            release.check(self.root)
+        with self.assertRaisesRegex(ValueError, 'package identity'):
+            release.bump(self.root, '1.4.1')
 
     def test_unregistered_host_manifest_rejected(self):
         self.write('.new-plugin/plugin.json', '{}')
