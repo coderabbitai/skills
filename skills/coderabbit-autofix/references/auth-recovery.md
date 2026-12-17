@@ -11,11 +11,11 @@ once and, on macOS/Linux, the official curl installer's default
 reads of the binary's contents. Do not search the whole filesystem. Trust only an
 expected user or system installation from an official source; reject repository,
 workspace, temporary, alias, or wrapper executables. On macOS, CodeRabbit's Apple
-signature establishes an official source: run this read-only check in the local
+Developer ID signature establishes an official source: run this read-only check in the local
 host's signing context, with its usual command-scoped approval when required:
 
 ```sh
-/usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
+/usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
 ```
 
 A passing check settles the source without asking the user. A failed, denied, or
