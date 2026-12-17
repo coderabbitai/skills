@@ -1,9 +1,9 @@
 # CodeRabbit for Orca
 
-The [Orca plugin](../orca-plugin.json) connects agents to CodeRabbit's hosted
-MCP server. You can check your account and usage or ask about CodeRabbit's
-findings on a pull request you can access. You need Orca 1.4.276 or later
-and a CodeRabbit account. No build, API key or CodeRabbit CLI is required.
+The [Orca plugin](../orca-plugin.json) connects your agent to CodeRabbit's
+hosted MCP server for code review, security scans and Verify tests.
+You need Orca 1.4.276 or later and a CodeRabbit account. No build, API key
+or CodeRabbit CLI is required for hosted tools.
 
 ## Choose your region
 
@@ -48,18 +48,35 @@ Start a new session with an agent and workspace you enabled. Try this prompt.
 
 > Use CodeRabbit's `connection_status` tool to confirm the connected organization.
 
-Then replace `<PR URL>` with a pull request you can access.
+## What to ask your agent
 
-> Summarize CodeRabbit's code review findings on `<PR URL>` by severity. Which findings still need a fix?
+Give your agent a pull request URL or repository name. These prompts use
+existing results and don't start new runs.
 
-Available tools and results depend on your account, organization and granted
-permissions.
+| Workflow | Example prompt |
+| --- | --- |
+| Code review | Which review threads are still open on this pull request? Group them by severity and link to each one. |
+| [CodeRabbit Secure](https://docs.coderabbit.ai/security) | Which open Deep Scan findings in this repository should I fix first, and why? |
+| [CodeRabbit Verify](https://docs.coderabbit.ai/verify) | Which scenarios failed in the latest Verify run for this pull request? Summarize what went wrong. |
+| Autofix | Is Autofix active on this pull request or paused? |
+| Triage | Which changes in my Triage queue have the highest priority? |
+| Coding Agent | Which of my coding tasks are waiting for an answer? |
+| Account and usage | Which organization am I connected to, and how many credits are left? |
 
-Orca manages sign-in and shares the connection with the agents you enable.
-The plugin declares one remote server. It runs no local commands, installs no
-skills or sidebar, and starts no automatic reviews. Reviewing uncommitted
-changes requires a separate [CodeRabbit CLI](https://docs.coderabbit.ai/cli)
-setup.
+The [MCP tool catalog](https://docs.coderabbit.ai/api/mcp/tools) lists the
+permissions each workflow needs. With the required access, you can also
+request a PR review, start a security scan or run Verify on a pull request.
+These actions can consume credits. Installing the plugin starts no runs.
+
+## Review and test local changes
+
+The plugin runs no local commands. Install and sign in to the
+[CodeRabbit CLI](https://docs.coderabbit.ai/cli) separately, then run either
+command from your checkout.
+
+- `coderabbit review --uncommitted` reviews staged and unstaged changes to tracked files.
+- `coderabbit verify --uncommitted` tests those changes in a hosted sandbox.
+  This requires CLI 0.9.7 or later and a [configured Verify environment](https://docs.coderabbit.ai/verify/setup).
 
 See [Orca's guide to plugin MCP servers](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md#mcp-servers)
 and the [CodeRabbit Privacy Notice](https://www.coderabbit.ai/privacy-policy).

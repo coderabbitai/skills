@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.5 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.6 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -139,8 +139,10 @@ For the MCP candidate from this source, use `/coderabbit-config` and the
 
 #### Orca hosted MCP
 
-In Orca 1.4.276 or later, ask your agent to summarize code review findings
-on a pull request without installing the CLI. For US organizations,
+In Orca 1.4.276 or later, ask your agent to review a pull request, prioritize
+CodeRabbit Secure findings or explain a failed Verify test through hosted MCP.
+See [example prompts and local CLI commands](docs/orca.md#what-to-ask-your-agent).
+For US organizations,
 [install CodeRabbit from the community catalog](https://orca.dev/plugins/coderabbitai.coderabbit?catalog=community)
 and sign in under **Settings → MCP servers → From plugins**. For EU
 organizations, [connect directly to the EU server](docs/orca.md#choose-your-region).
