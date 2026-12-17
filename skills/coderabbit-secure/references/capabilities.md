@@ -1,40 +1,37 @@
 # What can I do with CodeRabbit Secure over MCP?
 
-Hosted MCP has five Security tools: `list_security_scans`,
-`start_security_scans`, `list_security_findings`, `update_security_finding`
-and `get_security_posture`. Check the connected server's catalog, schema and
-permissions for the requested action. Anything not listed under "In chat" is
-done in the CodeRabbit dashboard, not via MCP.
+Hosted CodeRabbit MCP currently supports five Security tools. Use
+`list_security_findings`, `list_security_scans` and `get_security_posture`
+to read data, `update_security_finding` to change a finding and
+`start_security_scans` to request a scan. Hosted scan starts use existing
+credits only. Insufficient credits block the start.
 
-## Repositories and scans
+Check the connected server's advertised catalog, schemas and permissions for
+the requested action. The alternatives below describe different supported
+surfaces, not tools guaranteed to coexist. For a capability question, inspect
+schemas only; do not select repositories, fetch findings or probe write tools.
 
-| Request | In chat | In the dashboard |
+| Request | Use when advertised | If unavailable |
 | --- | --- | --- |
-| Find a repository | `list_repositories` by owner/name or `get_repository` by provider ID. | Compare coverage and finding totals across repositories. |
-| Price a scan | No quote tool. MCP starts use credits only; a paid run is started from the dashboard. | Read or refresh a quote, preview delta cost and baseline eligibility, or redeem a first-scan offer. |
-| Start and track | `start_security_scans` requests one full or delta code scan per repository and returns `scan_id` when triggered. `list_security_scans` searches run history; pass `scan_id` for one run's status, mode, `is_partial`, `coverage_scope` and `billed_amount_cents`. | View scan activity charts. |
-| Recover a scan | No retry or resume tool. A new `start_security_scans` request is a new run, not a recovery. | Retry a failed run or resume a partial run. |
-| Manage schedules | No schedule tools. | Read, create, edit and delete scan schedules. |
-| Attack surface coverage | `get_security_posture` reads one repository's coverage percentage, covered, total and stale points, and whether the map is a repository-wide baseline. A null posture means no map. | Explore attack paths and posture maps. |
+| Find a repository | `list_repositories` by owner/name or `get_repository` by provider ID. | Ask for the verified target; respect repository access limits. |
+| Rank findings or secrets | `list_security_findings` supplies paginated details. Use `get_security_finding` for additional details only when present. | Explain the missing read capability; never rank example findings as real data. |
+| Read posture | `get_security_posture` reads one repository's attack-surface coverage. A null map is unavailable; an existing map may be PR-derived rather than a full baseline. | Use the dashboard for posture maps and coverage trends. |
+| Change severity or state | `update_security_finding`, or advertised separate severity/dismiss/reopen/resolve tools. Manual resolution does not verify a fix. | Offer the corresponding dashboard action. |
+| Start and track a scan | `start_security_scans`, then `list_security_scans`; use `get_security_scan` only when available. Follow the returned ID using its actual response schema. | Use the dashboard; never invent a run ID or start another scan to read status. |
+| Estimate or recover a scan | `get_security_scan_quote` or `recover_security_scan`, only when present. | Check the dashboard. A credit-only start does not imply quotes or paid overage are supported. |
+| Manage schedules | Advertised `get_security_scan_schedule`, `save_security_scan_schedule`, `delete_security_scan_schedule`. | Manage schedules in the dashboard. |
+| Request an AI fix | `fix_security_finding`, when present; follow accepted work to its task or PR. | Explain the recommendation or use the dashboard. |
+| Draft or file a ticket | Draft from retrieved findings. Use `preview_security_finding_ticket` if present. Filing requires an authorized tracker or an advertised `create_ticket` variant with the required permissions and destination. | Leave a ready-to-copy draft. |
+| Read stored runtime evidence | Advertised `get_security_runtime_validation_capability`, `list_security_runtime_validations`, `get_security_runtime_validation`. | Use the dashboard; missing evidence is unknown, not a failed validation. |
+| Export findings | `list_security_findings` returns JSON pages. On request, build a clearly labeled local CSV from the retrieved fields if the host supports files. | Offer the Deep Scan dashboard (CSV, JSON, SARIF or PDF) or the Security findings HTTP API (CSV or SARIF via `Accept`). |
+| Maintain Security learnings | Security-specific learning tools when present. General `list_learnings`, `create_learnings`, `update_learning`, `delete_learning` are not automatic substitutes for scan suppression or severity feedback. | Use the dashboard unless the advertised schema explicitly supports the intended Security scope. |
 
-See [scan operations](scans.md) for spending limits and delta handling.
+See [finding follow-up](findings.md) and [scan operations](scans.md) for
+authorization, spending, pagination and result handling.
 
-## Findings and follow-up
-
-| Request | In chat | In the dashboard |
-| --- | --- | --- |
-| Rank findings or secrets | `list_security_findings` pages by repository, state, kind, severity, text and secret validation status. Each item carries location, description, recommendation, reachability, exploitability, disposition, fix status, fix PR and ticket links. | Advanced filters, timeline, grouped views and source viewer. |
-| Change a finding | `update_security_finding` sets `severity` and/or `state`. Dismissal requires `dismiss_reason`; marking fixed requires `fixed_context` and records a manual resolution without verifying a fix. Only dismissed findings can be reopened. | Request a recheck or manage grouped findings. |
-| Request a fix | No fix tool. Read the existing `fix_status` and `fix_pr_url` from the finding. | Start an AI fix. |
-| Draft a ticket | No ticket tool. Compose a draft from the finding; a connected tracker can file it on request. | File through CodeRabbit's integrated workflow or configure ticket automation. |
-| Read runtime evidence | No runtime validation tools. | Start, cancel or read runtime validations and download evidence files. |
-| Export findings | `list_security_findings` returns filtered JSON pages; assemble CSV from them on request. The Security findings API also serves CSV and SARIF. | JSON, SARIF or PDF where offered. |
-| Maintain Security learnings | No Security learning tools. | Save, review, edit and delete Security learnings. |
-
-See [finding follow-up](findings.md) for ticket drafts, fix status and export handling.
-
-## Other dashboard workflows
-
-- Explore attack paths and coverage trends in the dashboard. `get_security_posture` and an individual scan or finding can supply narrower coverage or reachability evidence in chat.
-- Inspect the PR Security inventory and remediation analytics in the dashboard. For a known GitHub Cloud PR, chat can read its feedback with `get_pull_request` including threads and its review state with `get_pull_request_review`.
-- Configure Security checks, linked scan context, runtime verification, reachability zones and fix automation in repository Security settings. Change email delivery in Security notification preferences.
+For a known PR, use `get_pull_request` for feedback and
+`get_pull_request_review_status` for review state when advertised.
+Advanced inventory views, remediation analytics,
+Security checks, runtime-verification settings, reachability zones, fix
+automation and notification preferences remain dashboard workflows unless
+the connected catalog explicitly provides the requested operation.

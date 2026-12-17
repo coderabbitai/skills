@@ -1,29 +1,48 @@
 # Estimate, run and follow a Deep Scan
 
-**Status or cost.** Use `list_security_scans` for history; pass `scan_id` for
-one run. Report `status`, `scan_mode`, `is_partial`, `coverage_scope` and
-`billed_amount_cents` when returned. A null billed amount is unknown, not
-zero. Convert cents to currency. Hosted MCP has no quote tool: for a price
-before a scan, direct the user to the scan quote in the CodeRabbit dashboard.
-An estimate cannot establish the price of a delta or promise a final bill.
+**Status.** Use `list_security_scans` with the selected repository IDs and
+follow its pagination with unchanged filters. Read status and coverage from
+the returned activity; use `get_security_scan` only when advertised. Include
+mode, partial coverage, findings and billed amount only when returned.
+Unknown cost is distinct from zero. Do not substitute a completed run for a
+running latest run without saying so.
 
-**Start.** Confirm the intended repository and full or delta mode from the
-request. Delta requires an eligible completed full scan. Never silently
-upgrade to a full scan. Use `start_security_scans` only for the requested
-repository with `repository_id`, `targets: ["code"]` and `scan_mode`. Pass
-the user's cap as `spend_limit_cents`. Hosted MCP starts use existing
-credits only; a start with insufficient credits returns `blocked` with
-`blocked_reason`. Paid usage is authorized and started from the CodeRabbit
-dashboard. If the requested spending condition cannot be represented or
-verified, explain why before dispatch. Report the returned
-`status` (`triggered`, `skipped`, `blocked`, `not_found` or `failed`) and any
-`blocked_reason`. Triggered means accepted, not completed; follow it with
-`list_security_scans` and the returned `scan_id`.
+**Estimate.** Use `get_security_scan_quote` only when available. Report its
+status, estimate, freshness and credits when supplied; convert cents to
+currency. A full-scan estimate is not a delta price or a final bill. If no
+quote tool is present, direct pricing questions to the dashboard. Never
+start a scan to discover its price.
 
-**Recovery.** After a timeout or an uncertain start, inspect
-`list_security_scans` before any retry. Hosted MCP cannot retry or resume a
-failed or partial run; direct the user to the dashboard. A new
-`start_security_scans` request is a new, separately billed run.
+**Start.** Resolve the intended installed repository and full/delta mode from
+the request and inspect `start_security_scans` before dispatch. Some hosted
+connections accept only one repository and existing credits, block insufficient
+credits, and return a single result with `scan_id`. Follow that result with
+`list_security_scans`; do not expect a batch or `codeScanId`. Other advertised
+surfaces may return per-repository results with `codeScanId`. Use the actual
+schema and response, report blocked results as blocked, and never fabricate
+an ID or claim a run started without acceptance.
 
-**Schedules.** Hosted MCP has no schedule tools. Reading, creating, editing
-and deleting scan schedules is done in the CodeRabbit dashboard.
+Delta requires an eligible baseline; never silently upgrade to full. For a
+surface supporting paid overage, show the quote and credit balance and obtain
+the required spending authorization. An unknown balance leaves out-of-pocket
+cost unknown. Preserve the user's cap in the request and leave overage
+disabled unless explicitly authorized. If a requested spending condition
+cannot be represented or verified, explain why before dispatch. Do not send
+unsupported billing options to a credit-only tool.
+
+**Recovery.** After a timeout or uncertain start, inspect history before any
+retry. Use `recover_security_scan` only when advertised and applicable to
+the failed/partial run, respecting its retry/resume contract and the user's
+spending constraints. Track the returned run ID. Otherwise offer the dashboard;
+do not substitute a new scan for recovery without authorization.
+
+**Schedules.** Manage schedules only when the corresponding get/save/delete
+tools are advertised. Read first; summarize cadence, timezone and paid-use
+setting, and resolve ambiguous timezones. With revision-based schemas, use
+the observed revision for edits, `previous: null` for creation, and the
+selected ID plus `expected_revision` for deletion. Re-read conflicts rather
+than overwriting. A scheduled delta may fall back to full when baseline or
+coverage is insufficient; its delta limit does not cap a full run. Resolve
+an every-run spending limit before saving. Recurring paid use requires
+explicit approval and billing access. Use the dashboard for unsupported or
+dashboard-managed schedules.

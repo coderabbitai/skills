@@ -1,53 +1,76 @@
 # Investigate and act on a finding
 
-**Evidence.** Each `list_security_findings` item carries the finding's
-location, description, recommendation, reachability, exploitability, saved
-call stack, disposition, fix status and ticket links. To re-read one finding,
-page `list_security_findings` for its repository (narrow with `search`) and
-match its `id`. Compare the described path and recommendation with the source
-and controls the host can actually inspect. Hosted MCP has no runtime
-validation tools; for “has this been verified at runtime?”, direct the user to
-the finding in the CodeRabbit dashboard and treat the answer as unknown in
-chat.
+**Evidence.** Use the selected repository's `list_security_findings` details,
+or `get_security_finding` when advertised. Compare the described path and
+recommendation with source and controls the host can inspect. Do not send
+secret values or raw customer logs to responses, tickets or learnings.
 
-**Tickets.** Check the finding's existing `tickets` status and links first.
-Hosted MCP has no ticket preview tool. Compose a draft from the finding: title,
-destination, suggested priority and an actionable description, and say it was
-composed in chat. If the user wants to file it, use the selected tracker and
-team or project. Ask for the destination if the user does not supply it. For a
-direct tracker write, include the finding ID and check for an existing ticket
-there when possible. Report the returned ticket ID or link; a tracker receipt
-alone does not establish a link back from CodeRabbit. Without an authorized
-tracker, leave a ready-to-copy draft. CodeRabbit's integrated ticket workflow
-is in the dashboard.
+**Disposition.** When `update_security_finding` is advertised, use its current
+schema for the selected finding and change only the requested fields. It can
+update severity and/or state atomically; omitted fields stay unchanged.
+Dismissal requires `dismiss_reason`; marking fixed requires `fixed_context`
+and records manual resolution, not verification. Open findings may be
+dismissed or fixed; only dismissed findings may be reopened. Use the exact
+state/severity enums from the schema. On a conflict, re-read the finding and
+explain the current state rather than forcing a transition. Lower triage
+priority alone never authorizes dismissal.
 
-**Fixes.** For a request to *explain* a fix, give the recommendation.
-Hosted MCP cannot start a CodeRabbit fix. Report the finding's existing
-`fix_status`, `fix_task_id` and `fix_pr_url`, and direct the user to start a
-fix from the finding in the dashboard.
+If the connection instead exposes `set_security_finding_severity`,
+`dismiss_security_finding`, `reopen_security_finding` or
+`resolve_security_finding`, follow those individual contracts. Check support
+for the requested reason or supporting context before writing. If a required
+field or transition is unavailable, offer the dashboard action. Never copy
+`finding_kind` values between operations: use the target tool's schema and
+the retrieved identity, including for secrets.
 
-**Disposition.** Use `update_security_finding` with the `finding_id` when the
-user selects a change. Set `severity` (critical, high, medium or low) and/or
-`state`. `state: "dismissed"` requires `dismiss_reason` (`false_positive`,
-`wont_fix`, `accepted_risk` or `other`). `state: "fixed"` requires
-`fixed_context` and records a manual resolution; it does not verify the fix.
-Only dismissed findings can be reopened with `state: "open"`; an invalid
-transition returns 409. A lower triage priority alone does not justify
-dismissal.
+**Verification after a fix.** Marking fixed does not run a recheck. Use
+`recheck_security_finding` only when advertised and requested. For existing
+runtime evidence, use `get_security_runtime_validation_capability` if present;
+pass its returned identity in the schema's expected field to
+`list_security_runtime_validations`, then read the relevant attempt with
+`get_security_runtime_validation`. Missing tools, attempts or evidence leave
+verification unknown. These reads do not start validation, and a repository
+scan answers a different question.
 
-**After a merge.** To mark a finding fixed, identify the open finding and pass
-the requested supporting context, such as the merged fix, as `fixed_context`.
-Hosted MCP has no recheck tool; direct the user to request a recheck in the
-dashboard. A new repository scan answers a different question.
+**Tickets.** Read existing ticket links first. Draft from retrieved findings;
+use `preview_security_finding_ticket` only if advertised. Show the title,
+destination, suggested priority and actionable description, distinguishing
+composed text from returned fields. A draft or preview creates no ticket.
+For requested filing, inspect `create_ticket` or the connected tracker's
+schema and permissions. Use a Security-finding variant only when it supports
+the selected kind and preserves the intended linkage. Resolve the destination
+before dispatch. Check for an existing ticket when possible and report the
+returned ID/link. A tracker receipt alone does not prove CodeRabbit linkage.
+Without the required permissions, leave the draft; do not silently request
+broader consent or substitute a different destination.
 
-**Security learnings.** Hosted MCP has no Security learning tools. If the user
-asks to teach future scans, or to review, edit or delete existing Security
-learnings, direct them to the CodeRabbit dashboard. Editing the current
-finding with `update_security_finding` does not save a learning.
+**Fixes.** For a request to explain a fix, give the recommendation. For an
+authorized AI fix, use `fix_security_finding` only when advertised. Read
+current fix status first and reuse an existing task or PR. Request once;
+pending/running means accepted, not completed. Follow the advertised finding
+read to its task/PR. After an uncertain response, read status before retrying.
+If no fix tool exists, explain the dashboard option.
 
-**Export.** Hosted MCP has no export tool. For a CSV request, page
-`list_security_findings` with identical filters and limit, write the header
-once, then append each page's rows. Mark an interrupted export as partial and
-give the final path only after all requested pages are written. In a chat-only
-host, report the available delivery options: CSV through the Security findings
-API's CSV export, or a dashboard export in JSON, SARIF or PDF where offered.
+**Security learnings.** Changing a finding and teaching future scans are
+independent actions. Use `create_security_finding_learning` only when
+advertised and explicitly requested; explain finding/repository scope.
+Severity calibration requires different previous and new severities. Use
+advertised Security learning list/update/delete tools and returned IDs;
+respect their pagination or recent-result limit. General knowledge learning
+tools are not equivalent unless their schemas explicitly support this
+Security feedback. Do not turn a dismissal into broad suppression feedback.
+
+**Export.** If the [hosted MCP catalog](https://docs.coderabbit.ai/api/mcp/tools)
+advertises `list_security_findings`, use its JSON pages for a requested local
+CSV on hosts that can write files. Follow each `next_cursor` with the same
+repository, filters and page size. Write one header and append each page's
+rows. Label the file as a local export. Mark interrupted exports as partial
+and give the final path only after writing all requested pages.
+
+In chat-only hosts or when the tool is unavailable, offer the
+[Deep Scan dashboard](https://docs.coderabbit.ai/security/deep-scan#filter-share-and-export)
+for CSV, JSON, SARIF or PDF. The [Security findings HTTP API](https://docs.coderabbit.ai/api/reference/list-security-findings)
+also serves merged findings with `Accept: text/csv` or
+`Accept: application/sarif+json`. Follow the `Link` header's `rel=next` URL
+with the same `Accept` header. Each CSV page includes a header, so keep only
+one when combining pages. Each SARIF page is a separate document.

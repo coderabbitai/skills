@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Shared standalone tags follow Cursor and Gemini versions. Claude MCP
+      # Shared standalone tags follow Cursor, Gemini and Orca versions. Claude MCP
       # and Antigravity MCP have independent versions delivered from main.
       # Antigravity package/version checks live in antigravity.yml; do not
       # require its version to match the standalone archive tag.
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           status=0
-          for f in .cursor-plugin/plugin.json gemini-extension.json; do
+          for f in .cursor-plugin/plugin.json gemini-extension.json orca-plugin.json; do
             v=$(jq -r .version "$f")
             if [ "$v" != "${TAG_NAME#v}" ]; then
               echo "::error file=$f::version $v does not match tag $TAG_NAME"
