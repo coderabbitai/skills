@@ -139,10 +139,11 @@ For the MCP candidate from this source, use `/coderabbit-config` and the
 
 #### Orca hosted MCP
 
-In Orca 1.4.276 or later, [install this repository as a local plugin](docs/orca.md)
-and sign in under **Settings → MCP servers → From plugins**. Ask your agent
-about CodeRabbit usage or pull request findings. This MCP-only integration
-requires no CLI. The plugin uses the US endpoint. See the guide for EU setup.
+In Orca 1.4.276 or later, ask your agent to summarize code review findings
+on a pull request without installing the CLI. For US organizations,
+[install CodeRabbit from the community catalog](https://orca.dev/plugins/coderabbitai.coderabbit?catalog=community)
+and sign in under **Settings → MCP servers → From plugins**. For EU
+organizations, [connect directly to the EU server](docs/orca.md#choose-your-region).
 
 #### Qoder Plugin
 
