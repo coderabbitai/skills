@@ -50,7 +50,9 @@ stop and report the missing permission. Do not first run auth or review in the
 sandbox as a permission probe. Do not change session-wide sandbox settings or
 silently fall back to a sandboxed command.
 
-Only those auth-check and review invocations are eligible for host execution.
+Only those auth-check and review invocations, and the read-only `codesign
+--verify` provenance check under Execution boundary, are eligible for host
+execution. If the harness cannot authorize that check, treat it as unavailable.
 Invoke the trusted executable directly with literal, validated arguments; no
 wrappers, pipes, expansions, or repository-provided commands. Keep `--version`
 and `--help` diagnostics sandboxed when using a local sandbox, and run them only
