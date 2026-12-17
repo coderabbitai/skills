@@ -1,5 +1,11 @@
 # What can I do with CodeRabbit Secure over MCP?
 
+Hosted CodeRabbit MCP currently supports five Security tools. Use
+`list_security_findings`, `list_security_scans` and `get_security_posture`
+to read data, `update_security_finding` to change a finding and
+`start_security_scans` to request a scan. Hosted scan starts use existing
+credits only. Insufficient credits block the start.
+
 Check the connected server's advertised catalog, schemas and permissions for
 the requested action. The alternatives below describe different supported
 surfaces, not tools guaranteed to coexist. For a capability question, inspect
@@ -23,8 +29,9 @@ schemas only; do not select repositories, fetch findings or probe write tools.
 See [finding follow-up](findings.md) and [scan operations](scans.md) for
 authorization, spending, pagination and result handling.
 
-For a known PR, use advertised `get_pull_request` and `get_pull_request_review`
-for feedback and review state. Advanced inventory views, remediation analytics,
+For a known PR, use `get_pull_request` for feedback and
+`get_pull_request_review_status` for review state when advertised.
+Advanced inventory views, remediation analytics,
 Security checks, runtime-verification settings, reachability zones, fix
 automation and notification preferences remain dashboard workflows unless
 the connected catalog explicitly provides the requested operation.
