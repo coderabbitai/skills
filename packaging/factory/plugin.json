@@ -1,0 +1,14 @@
+{
+  "name": "coderabbit",
+  "version": "1.4.1",
+  "description": "CodeRabbit reviews, fixes, configuration and security workflows for Factory Droid.",
+  "homepage": "https://github.com/coderabbitai/skills/blob/main/docs/factory.md",
+  "author": {
+    "name": "CodeRabbit",
+    "email": "support@coderabbit.ai",
+    "url": "https://coderabbit.ai"
+  },
+  "repository": "https://github.com/coderabbitai/skills",
+  "license": "MIT",
+  "keywords": ["code-review", "configuration", "security", "coderabbit", "factory"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "coderabbit-skills",
+  "owner": { "name": "CodeRabbit" },
+  "plugins": [
+    {
+      "name": "coderabbit",
+      "source": "./coderabbit",
+      "description": "CodeRabbit reviews, fixes, configuration and security workflows."
+    }
+  ]
+}
