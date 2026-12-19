@@ -29,8 +29,17 @@ for the verified provider repository ID.
 
 If disconnected, use the host's MCP setup and browser sign-in. If authenticated
 tools are missing, check the host's tool allowlist. On a denied read, name the
-blocked action and any missing permission. For `insufficient_scope`, reconnect
-through the host, renew consent for that scope and retry the blocked read.
+blocked action and any missing permission. For `insufficient_scope`, ask the
+user to reconnect through the host with all missing read scopes listed in
+`required_scopes` (or `required_scope`). After consent, retry only the blocked read.
+
+In Codex, show the user `codex mcp login <server-name> --scopes <scopes>`
+with their configured server name and a comma-separated list. Keep their
+existing scopes, including `connection`. For repository lookup and triage,
+include `account:read`, `repositories:read`, `security:read` and any other
+reported read scopes. Add `security:write` only for an explicitly requested,
+authorized action that requires it. Never replay a write after sign-in.
+
 Only rank or draft from findings retrieved for this target or supplied by the
 user. Plugin examples are never evidence about a user's repository.
 

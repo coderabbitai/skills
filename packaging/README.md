@@ -14,8 +14,13 @@ assemblers discussed below remain historical.
 > They remain in git history at `f0629e0`. Commands below that call them no
 > longer run from `main`.
 
-The current root Claude package is version 1.4.0 and uses the four canonical
-skills documented in [the main README](../README.md). Configuration and
+For CodeRabbit Secure, the [root Claude manifest](../.claude-plugin/plugin.json)
+requests repository and Security scopes. In the connected Codex package,
+[sign in with the additional read scopes](codex-connected/README.md#sign-in-for-coderabbit-secure)
+before looking up repositories and triaging findings.
+
+The root Claude package uses the four canonical skills documented in
+[the main README](../README.md). Configuration and
 onboarding use `/coderabbit:coderabbit-config`; the historical setup skill and
 pinned-runtime review route below are not active root-plugin entry points.
 
@@ -71,9 +76,9 @@ The `bundled` variant includes native bytes for manual installation. The
 The installed plugin uses that verified executable and the host's
 normal execution/network permissions. Git must be available for local reviews.
 
-Claude packages request `connection account:read usage:read pull_requests:read review`
-OAuth scopes explicitly. Codex discovers OAuth and scopes from the server's
-metadata; the verified endpoint must advertise those scopes, including `review`.
+The historical Claude packages request `connection account:read usage:read pull_requests:read review`
+OAuth scopes explicitly. The Codex pilot discovers OAuth and scopes from the
+server's metadata. The verified endpoint must advertise those five scopes, including `review`.
 The shipped Codex loader rejects server-level `extensions` in portable `mcp.json`,
 so do not add authentication fields there. Confirm the granted scopes in the
 native browser sign-in flow before qualification. After the host approves `start_code_review`, its trusted
