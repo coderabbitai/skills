@@ -11,7 +11,7 @@ OS user. An ordinary review request does not authorize changing host settings.
    CodeRabbit's Apple signing identity before registering a persistent server:
 
    ```sh
-   /usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
+   /usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
    ```
 
    Run this read-only check in the local host's signing context using its
