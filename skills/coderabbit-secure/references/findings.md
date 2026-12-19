@@ -60,9 +60,17 @@ respect their pagination or recent-result limit. General knowledge learning
 tools are not equivalent unless their schemas explicitly support this
 Security feedback. Do not turn a dismissal into broad suppression feedback.
 
-**Export.** If advertised, use `export_security_findings_csv` with identical
-filters and limit on continuation pages. Follow its returned format; for the
-header-on-first-page contract, append subsequent content without duplicating
-headers. Otherwise offer the dashboard or, if requested, a local CSV built
-from retrieved fields and clearly labeled as such. Preserve target/filter
-scope, mark interrupted exports partial and give a path only after writing.
+**Export.** If the [hosted MCP catalog](https://docs.coderabbit.ai/api/mcp/tools)
+advertises `list_security_findings`, use its JSON pages for a requested local
+CSV on hosts that can write files. Follow each `next_cursor` with the same
+repository, filters and page size. Write one header and append each page's
+rows. Label the file as a local export. Mark interrupted exports as partial
+and give the final path only after writing all requested pages.
+
+In chat-only hosts or when the tool is unavailable, offer the
+[Deep Scan dashboard](https://docs.coderabbit.ai/security/deep-scan#filter-share-and-export)
+for CSV, JSON, SARIF or PDF. The [Security findings HTTP API](https://docs.coderabbit.ai/api/reference/list-security-findings)
+also serves merged findings with `Accept: text/csv` or
+`Accept: application/sarif+json`. Follow the `Link` header's `rel=next` URL
+with the same `Accept` header. Each CSV page includes a header, so keep only
+one when combining pages. Each SARIF page is a separate document.

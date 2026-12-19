@@ -17,7 +17,7 @@ schemas only; do not select repositories, fetch findings or probe write tools.
 | Request an AI fix | `fix_security_finding`, when present; follow accepted work to its task or PR. | Explain the recommendation or use the dashboard. |
 | Draft or file a ticket | Draft from retrieved findings. Use `preview_security_finding_ticket` if present. Filing requires an authorized tracker or an advertised `create_ticket` variant with the required permissions and destination. | Leave a ready-to-copy draft. |
 | Read stored runtime evidence | Advertised `get_security_runtime_validation_capability`, `list_security_runtime_validations`, `get_security_runtime_validation`. | Use the dashboard; missing evidence is unknown, not a failed validation. |
-| Export findings | `export_security_findings_csv` when present. | Offer the dashboard, or a clearly labeled local export of the retrieved fields if the user requests it and the host supports files. |
+| Export findings | `list_security_findings` returns JSON pages. On request, build a clearly labeled local CSV from the retrieved fields if the host supports files. | Offer the Deep Scan dashboard (CSV, JSON, SARIF or PDF) or the Security findings HTTP API (CSV or SARIF via `Accept`). |
 | Maintain Security learnings | Security-specific learning tools when present. General `list_learnings`, `create_learnings`, `update_learning`, `delete_learning` are not automatic substitutes for scan suppression or severity feedback. | Use the dashboard unless the advertised schema explicitly supports the intended Security scope. |
 
 See [finding follow-up](findings.md) and [scan operations](scans.md) for
