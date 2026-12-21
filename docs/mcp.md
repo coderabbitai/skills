@@ -11,6 +11,35 @@ is declared in `mcp_config.json` and uses Antigravity's native OAuth discovery.
 
 ## Set up
 
+### Codex
+
+For a new general-purpose connection, use the [default login](https://docs.coderabbit.ai/api/mcp#connect-your-agent).
+Leave `--scopes` unset. The default requests read and write access across
+supported features, including Triage, pull requests and coding tasks. Review
+the permissions before connecting. Your existing role and repository access
+still apply. Some actions can use credits.
+
+If the server is missing, add it once. For a US organization, run:
+
+```sh
+codex mcp add coderabbit --url https://mcp.coderabbit.ai/
+```
+
+For an EU organization, use `https://mcp.eu.coderabbit.ai/` instead.
+If the server is configured but still needs sign-in, use its configured name:
+
+```sh
+codex mcp login coderabbit
+```
+
+Select your organization in the browser and start a new Codex session.
+If a tool returns `insufficient_scope`, check whether the connection was
+intentionally limited before changing it. An explicit scope list replaces
+the defaults. Use the [Security example](#coderabbit-secure) only for a
+connection you want to restrict.
+
+### Claude
+
 Run `/coderabbit-config` in the installed Claude plugin.
 
 1. Connect CodeRabbit through Claude's native browser sign-in and select your
@@ -64,18 +93,16 @@ learnings. These are shared product permissions. Reconnect through the host
 if an older grant lacks the scope returned by the tool. The account also needs access to
 the selected repository. Google uses native scope discovery.
 
-In Codex, the source plugin and the portable skill both use your configured
-CodeRabbit MCP connection. With
-no server configured, add the hosted endpoint for your organization's region
-and sign in using the name you configured. For example, for a US organization:
+In Codex, the source plugin and the portable skill use your configured
+CodeRabbit MCP connection. For **restricted Security reads**, [add the server](#codex)
+if needed, then sign in with this explicit scope list:
 
 ```sh
-codex mcp add coderabbit --url https://mcp.coderabbit.ai/
 codex mcp login coderabbit --scopes connection,account:read,repositories:read,security:read
 ```
 
-The EU endpoint is `https://mcp.eu.coderabbit.ai/`. Start a new session after
-connecting. The example grants read access for triage, quotes and ticket
+Start a new session after connecting. The example grants read access for
+Security findings, quotes and ticket
 previews. To request fixes or start scans, include `security:write` in the
 login scopes alongside the reads you need. Editing a scan schedule also needs
 `automations:write`; editing or deleting an existing Security learning needs
