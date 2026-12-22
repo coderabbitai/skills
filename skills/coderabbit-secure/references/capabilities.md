@@ -27,9 +27,11 @@ For a known GitHub Cloud PR on hosted MCP, use `get_pull_request` with
 `pull_request_url` and `include: ["threads"]` for feedback. For CodeRabbit
 review status, use `get_pull_request_review_status` with the provider
 `repository_id` and `pull_request_number`. If `review` is null, the status is
-unknown. Otherwise, check that `review.target_commit_sha` and `head_sha` both
-match the expected commit before attributing a review to it. Empty threads
-cannot establish completion.
+unknown. Report the review state for `review.target_commit_sha` when that
+commit is known. Compare it with `head_sha` separately. If they differ, report
+the current head and explain that this review covers an earlier revision.
+If the target is unknown, leave coverage unconfirmed. Empty threads cannot
+establish completion.
 
 On other connections, use `get_pull_request` for feedback and
 `get_pull_request_review` for review state when advertised. Follow the
