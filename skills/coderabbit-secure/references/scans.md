@@ -7,10 +7,14 @@ mode, partial coverage, findings and billed amount only when returned.
 Unknown cost is distinct from zero. Do not substitute a completed run for a
 running latest run without saying so.
 
-On hosted MCP, pass `repository_ids` to both reads. For one run, add its
-`scan_id` to `list_security_scans` and match `data[].id`. The hosted
-`list_security_findings` schema excludes `scan_id`. It returns merged
-repository inventory, so report run-specific findings as unavailable.
+On [hosted MCP](https://docs.coderabbit.ai/api/mcp/tools), pass
+`repository_ids` to both reads. To track one run, pass its `scan_id` to
+[`list_security_scans`](https://docs.coderabbit.ai/api/reference/list-security-scans)
+and match `data[].id`. Check the connected server's
+[`list_security_findings`](https://docs.coderabbit.ai/api/reference/list-security-findings)
+schema separately. If it has no scan filter, report only merged repository
+inventory and explain that run-specific findings are unavailable. If the
+server advertises a scan filter, apply it on every findings page for that run.
 For either read, pass each `next_cursor` back as `cursor` on the same tool
 with identical filters and page size, even after an empty page. Stop at null.
 

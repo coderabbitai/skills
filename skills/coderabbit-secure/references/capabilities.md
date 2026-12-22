@@ -23,9 +23,11 @@ schemas only; do not select repositories, fetch findings or probe write tools.
 See [finding follow-up](findings.md) and [scan operations](scans.md) for
 authorization, spending, pagination and result handling.
 
-For a known GitHub Cloud PR on hosted MCP, use `get_pull_request` with
-`pull_request_url` and `include: ["threads"]` for feedback. For CodeRabbit
-review status, use `get_pull_request_review_status` with the provider
+For a known GitHub Cloud PR on [hosted MCP](https://docs.coderabbit.ai/api/mcp/tools),
+use `get_pull_request` with `pull_request_url` and `include: ["threads"]`
+for feedback. By default this returns unresolved, current CodeRabbit threads.
+For [review status](https://docs.coderabbit.ai/api/reference/get-pull-request-review),
+use `get_pull_request_review_status` with the provider
 `repository_id` and `pull_request_number`. If `review` is null, the status is
 unknown. Otherwise, report `review.status` and the target commit when known.
 If `review.target_commit_sha` differs from `head_sha`, report both and explain
