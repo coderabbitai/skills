@@ -7,6 +7,13 @@ mode, partial coverage, findings and billed amount only when returned.
 Unknown cost is distinct from zero. Do not substitute a completed run for a
 running latest run without saying so.
 
+On hosted MCP, pass `repository_ids` to both reads. For one run, add its
+`scan_id` to `list_security_scans` and match `data[].id`. The hosted
+`list_security_findings` schema excludes `scan_id`. It returns merged
+repository inventory, so report run-specific findings as unavailable.
+For either read, pass each `next_cursor` back as `cursor` on the same tool
+with identical filters and page size, even after an empty page. Stop at null.
+
 **Estimate.** Use `get_security_scan_quote` only when available. Report its
 status, estimate, freshness and credits when supplied; convert cents to
 currency. A full-scan estimate is not a delta price or a final bill. If no
