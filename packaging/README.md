@@ -18,6 +18,9 @@ The current root Claude package is version 1.4.0 and uses the four canonical
 skills documented in [the main README](../README.md). Configuration and
 onboarding use `/coderabbit:coderabbit-config`; the historical setup skill and
 pinned-runtime review route below are not active root-plugin entry points.
+Keep the archived manifests under `mcp/skills/` named `SKILL.md.template`.
+An installer searching recursively for an old skill name can otherwise
+install an incomplete historical workflow.
 
 ## Historical native Claude MCP candidate
 

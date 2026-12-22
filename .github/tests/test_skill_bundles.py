@@ -1,9 +1,12 @@
 """Verify standalone skill installs and shared-reference maintenance."""
 
 import importlib.util
+import json
 from pathlib import Path
 import re
+import shlex
 import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -15,6 +18,34 @@ spec.loader.exec_module(sync_refs)
 
 
 class StandaloneSkillTests(unittest.TestCase):
+    def test_recursive_discovery_finds_only_catalog_skills(self):
+        # A request for an unknown name can trigger a full-depth installer search.
+        catalog = json.loads((ROOT / 'skills/index.json').read_text())
+        expected = {f"skills/{skill['name']}/SKILL.md" for skill in catalog['skills']}
+        files = subprocess.check_output(
+            ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+            cwd=ROOT, text=True,
+        ).split('\0')
+        manifests = {
+            p for p in files if Path(p).name.lower() == 'skill.md' and (ROOT / p).is_file()
+        }
+        self.assertEqual(manifests, expected)
+
+    def test_antigravity_recovery_only_grants_read_access_to_the_cli(self):
+        for skill in ('coderabbit-review', 'coderabbit-autofix', 'coderabbit-config'):
+            with self.subTest(skill=skill):
+                guide = (ROOT / 'skills' / skill / 'references/antigravity-sandbox.md').read_text()
+                commands = re.findall(r'```sh\n(.*?)\n```', guide, re.DOTALL)
+                self.assertEqual(len(commands), 1)
+                args = shlex.split(commands[0].replace('\\\n', ''))
+                self.assertEqual(len(args), 6)
+                self.assertEqual(args[:3], ['agy', '--sandbox', '--settings'])
+                self.assertEqual(json.loads(args[3]), {
+                    'permissions': {'allow': ['read_file(/absolute/path/to/coderabbit)']},
+                })
+                self.assertEqual(args[4], '--prompt-interactive')
+                self.assertNotIn('proceed-in-sandbox', guide)
+
     def test_each_agent_resolves_its_matching_canonical_skill(self):
         skills = {p.parent.name for p in (ROOT / 'skills').glob('*/SKILL.md')}
         agents = {p.stem: p for p in (ROOT / 'agents').glob('*.md')}

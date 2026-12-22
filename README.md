@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.7 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.8 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -457,8 +457,9 @@ Historical MCP pilot templates under `packaging/mcp/` are not active packages.
 
 Update the installed plugin through its normal host flow. For skills copied
 individually, install the four current skills and remove only the superseded
-CodeRabbit `code-review`, `autofix` and `coderabbit-setup` copies after verifying
-the replacement. Otherwise stale copies can keep appearing in the picker.
+CodeRabbit `code-review`, `autofix`, `setup` and `coderabbit-setup` copies after
+verifying their source and the replacement. Otherwise stale copies can keep
+appearing in the picker.
 If Secure is missing, check the installed bundle: older connected Codex packages
 contain only `code-review`, `autofix` and `coderabbit-config`. The current source
 and both generated connected Codex profiles include `coderabbit-secure`; source

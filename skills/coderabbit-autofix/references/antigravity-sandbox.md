@@ -15,28 +15,27 @@ documentation below instead of constructing a permission rule. Keep the prompt l
 give the original task, active skill and selected scope separately for the user to supply in the new
 session. Do not change permissions or relaunch the agent yourself.
 
-Ask the user to run `agy --help` in their host terminal before using the command
-below and confirm it lists `--settings` and `--prompt-interactive`. Both are
-present in CLI 1.4.12's built-in help; if either is unavailable, stop and link
-the host documentation below. Do not try to elevate these diagnostics yourself.
+Ask the user to run `agy --help` in their host terminal and confirm it lists
+`--sandbox`, `--settings` and `--prompt-interactive`. If any flag is unavailable,
+stop and link the host documentation below. Do not elevate these diagnostics.
+
+Explain that the new sandboxed session requests read access only to the
+verified CodeRabbit executable for version/help checks. Keep the user's
+agent mode and command approval policy unchanged. The grant lasts for this
+session only and adds no credential-store, network or review-state access.
 
 ```sh
 agy --sandbox \
-  --settings '{"agentMode":"","toolPermission":"proceed-in-sandbox","permissions":{"allow":["read_file(/absolute/path/to/coderabbit)"]}}' \
+  --settings '{"permissions":{"allow":["read_file(/absolute/path/to/coderabbit)"]}}' \
   --prompt-interactive 'Resume my interrupted CodeRabbit task. Ask me for the original task, skill and selected scope before continuing. Preserve setup-only, review-only or existing-findings intent; do not start a new review unless it was requested. Keep version/help sandboxed and follow the active skill and normal per-command approval flow.'
 ```
 
-Tested with Antigravity CLI 1.4.12 and curl-installed CodeRabbit CLI 0.9.1 on
-macOS arm64: the exact executable read grant allows sandboxed version/help.
-The user-run command selects default agent mode (`agentMode: ""`) so host
-requests retain normal approval, and `proceed-in-sandbox` lets sandboxed commands
-run without prompting. Explain these permission changes to the user with the
-handoff. `--settings` is session-only; existing permissions may
-still apply. The read grant adds no credential-store, network, or review-state
-access. Resume the original skill and requested operation. Use the
+If access is still denied, report the error and stop. Do not broaden the grant
+or change approval settings. Resume the original skill and requested operation
+only after the blocked check succeeds. Use the
 [shared auth/review procedure](auth-recovery.md#before-review) only when that
-operation requires an authentication check or review; do not add
-credential directories to the allowlist or interpret an auth-file `EPERM` as signed out.
+operation requires an authentication check or review. Never add credential
+directories to the allowlist or interpret an auth-file `EPERM` as signed out.
 
 Use an interactive session for first-time permissions. A headless permission
 denial can exit 0 with no result; require evidence that the requested operation completed, not just the
