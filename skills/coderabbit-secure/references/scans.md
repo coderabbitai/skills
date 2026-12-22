@@ -7,6 +7,17 @@ mode, partial coverage, findings and billed amount only when returned.
 Unknown cost is distinct from zero. Do not substitute a completed run for a
 running latest run without saying so.
 
+On [hosted MCP](https://docs.coderabbit.ai/api/mcp/tools), pass
+`repository_ids` to both reads. To track one run, pass its `scan_id` to
+[`list_security_scans`](https://docs.coderabbit.ai/api/reference/list-security-scans)
+and match `data[].id`. Check the connected server's
+[`list_security_findings`](https://docs.coderabbit.ai/api/reference/list-security-findings)
+schema separately. If it has no scan filter, report only merged repository
+inventory and explain that run-specific findings are unavailable. If the
+server advertises a scan filter, apply it on every findings page for that run.
+For either read, pass each `next_cursor` back as `cursor` on the same tool
+with identical filters and page size, even after an empty page. Stop at null.
+
 **Estimate.** Use `get_security_scan_quote` only when available. Report its
 status, estimate, freshness and credits when supplied; convert cents to
 currency. A full-scan estimate is not a delta price or a final bill. If no
