@@ -3,7 +3,7 @@ name: code-reviewer
 description: Runs a CodeRabbit MCP review of local code changes and returns findings with their original severities and fix guidance. Use for review before a commit or pull request.
 ---
 
-# CodeRabbit Code Review Agent
+# Historical CodeRabbit MCP review agent
 
 Follow the historical [code-review template](../skills/code-review/SKILL.md.template).
 This agent launches only MCP reviews. If the assignment explicitly requests

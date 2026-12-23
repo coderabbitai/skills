@@ -1,6 +1,6 @@
 # MCP-authorized CLI plugin packages
 
-For the current **Claude 1.4.0 directory correction**, use the
+For Claude directory submissions, use the
 [Claude directory profile](claude-directory/README.md). It produces a complete
 skills-and-agents release from canonical source, with a disclosure-focused README
 and no maintainer tools or historical runtime packages. Its release branch keeps
@@ -14,13 +14,15 @@ assemblers discussed below remain historical.
 > They remain in git history at `f0629e0`. Commands below that call them no
 > longer run from `main`.
 
-The current root Claude package is version 1.4.0 and uses the four canonical
+The [root Claude package](../.claude-plugin/plugin.json) uses the four canonical
 skills documented in [the main README](../README.md). Configuration and
-onboarding use `/coderabbit:coderabbit-config`; the historical setup skill and
-pinned-runtime review route below are not active root-plugin entry points.
-Keep the archived manifests under `mcp/skills/` named `SKILL.md.template`.
-An installer searching recursively for an old skill name can otherwise
-install an incomplete historical workflow.
+onboarding use `/coderabbit:coderabbit-config`. The historical setup skill and
+pinned-runtime review route below belong to the retired MCP pilot.
+Keep the archived skill manifests named `SKILL.md.template` and their
+[review agent](mcp/agents/code-reviewer.md.template) named `code-reviewer.md.template`.
+These suffixes keep the retired MCP workflow out of skill and agent discovery.
+The [active review agent](../agents/coderabbit-review.md) follows the
+[canonical review skill](../skills/coderabbit-review/SKILL.md).
 
 ## Historical native Claude MCP candidate
 

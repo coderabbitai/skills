@@ -45,5 +45,5 @@ skill path before retrying; do not delete user skills. If the recovery command
 fails, report and stop.
 
 See Antigravity's [CLI flag reference](https://antigravity.google/docs/cli/reference/),
-[sandbox permissions](https://antigravity.google/docs/sandbox?tab=cli),
+[sandbox permissions](https://antigravity.google/docs/sandbox/?tab=cli),
 and [headless permission behavior](https://antigravity.google/docs/cli/headless/).
