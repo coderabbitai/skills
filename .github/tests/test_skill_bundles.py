@@ -31,7 +31,7 @@ class StandaloneSkillTests(unittest.TestCase):
         }
         self.assertEqual(manifests, expected)
 
-    def test_antigravity_recovery_only_grants_read_access_to_the_cli(self):
+    def test_antigravity_recovery_preserves_mode_and_only_grants_cli_read(self):
         for skill in ('coderabbit-review', 'coderabbit-autofix', 'coderabbit-config'):
             with self.subTest(skill=skill):
                 guide = (ROOT / 'skills' / skill / 'references/antigravity-sandbox.md').read_text()
@@ -41,6 +41,7 @@ class StandaloneSkillTests(unittest.TestCase):
                 self.assertEqual(len(args), 6)
                 self.assertEqual(args[:3], ['agy', '--sandbox', '--settings'])
                 self.assertEqual(json.loads(args[3]), {
+                    'agentMode': '<confirmed-mode>',
                     'permissions': {'allow': ['read_file(/absolute/path/to/coderabbit)']},
                 })
                 self.assertEqual(args[4], '--prompt-interactive')

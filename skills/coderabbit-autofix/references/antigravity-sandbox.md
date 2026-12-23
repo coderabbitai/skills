@@ -7,7 +7,7 @@ Offer this fallback only when the host is identified as Antigravity CLI with the
 terminal sandbox enabled, not for host-native CLI sessions or the desktop app.
 When discovery or a needed version/help check is denied, hand the following
 command to the user to run from their repository in a new terminal session.
-Replace the placeholder only with a trusted canonical absolute path matching
+Replace `/absolute/path/to/coderabbit` only with a trusted canonical path matching
 `^/[A-Za-z0-9._/-]+$`. If unresolved, ask the user for the resolved canonical
 absolute path from their terminal and confirmation of its source, not just a
 symlink path. For other path characters, stop and link the sandbox permissions
@@ -19,14 +19,19 @@ Ask the user to run `agy --help` in their host terminal and confirm it lists
 `--sandbox`, `--settings` and `--prompt-interactive`. If any flag is unavailable,
 stop and link the host documentation below. Do not elevate these diagnostics.
 
-Explain that the new sandboxed session requests read access only to the
-verified CodeRabbit executable for version/help checks. Keep the user's
-agent mode and command approval policy unchanged. The grant lasts for this
-session only and adds no credential-store, network or review-state access.
+Ask the user to confirm the interrupted session's [execution mode](https://antigravity.google/docs/cli/modes/)
+from its status bar. A new session can otherwise start in a more permissive
+mode. Replace `<confirmed-mode>` with the empty string for `default`
+(`"agentMode":""`), or the exact value `plan`, `accept-edits` or `auto` only
+if that was the active mode. If the mode is unknown or unsupported, stop.
+
+Explain that the command preserves that mode and leaves the command approval
+policy alone. It adds only a session-scoped read grant for the verified
+executable, with no additional credential-store, network or review-state access.
 
 ```sh
 agy --sandbox \
-  --settings '{"permissions":{"allow":["read_file(/absolute/path/to/coderabbit)"]}}' \
+  --settings '{"agentMode":"<confirmed-mode>","permissions":{"allow":["read_file(/absolute/path/to/coderabbit)"]}}' \
   --prompt-interactive 'Resume my interrupted CodeRabbit task. Ask me for the original task, skill and selected scope before continuing. Preserve setup-only, review-only or existing-findings intent; do not start a new review unless it was requested. Keep version/help sandboxed and follow the active skill and normal per-command approval flow.'
 ```
 
