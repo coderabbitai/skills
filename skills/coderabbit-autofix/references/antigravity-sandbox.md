@@ -25,10 +25,11 @@ from the interrupted session. Saved defaults can differ from session overrides.
 - For `<confirmed-mode>`, use the active [execution mode](https://antigravity.google/docs/cli/modes/)
   shown in the status bar. Use `"agentMode":""` for confirmed default mode,
   or the exact active value `plan`, `accept-edits` or `auto`.
-- For `<confirmed-policy>`, use the effective [Tool Permission](https://antigravity.google/docs/settings/?tab=cli)
-  value, including any session-only override. Accept only the exact
-  `toolPermission` value listed for that policy in the CLI reference below.
-  Never infer it from the mode or copy arbitrary input into the command.
+- For `<confirmed-policy>`, confirm the effective [Tool Permission](https://antigravity.google/docs/settings/?tab=cli#safety-and-permissions),
+  including any session-only override. Match it to the `toolPermission` row in
+  Google's [Configuration keys (settings.json)](https://antigravity.google/docs/cli/reference/#configuration-keys-settingsjson)
+  table. Use only the exact value for that policy. Never infer it from the
+  mode or copy arbitrary input into the command.
 
 Stop if either setting is unknown or unsupported, or if restarting would
 lose any other session restriction. Explain that the command carries both
@@ -55,6 +56,6 @@ agent process exit code. If a different skill copy loads, ask the user to run
 skill path before retrying; do not delete user skills. If the recovery command
 fails, report and stop.
 
-See Antigravity's [CLI flag reference](https://antigravity.google/docs/cli/reference/),
+See Antigravity's [CLI flag reference](https://antigravity.google/docs/cli/reference/#command-line-flags),
 [sandbox permissions](https://antigravity.google/docs/sandbox/?tab=cli),
 and [headless permission behavior](https://antigravity.google/docs/cli/headless/).

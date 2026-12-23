@@ -1,6 +1,6 @@
 # Antigravity release and QA
 
-The Antigravity 1.4.0 source candidate consolidates the existing `coderabbit`
+The Antigravity [source candidate](../plugin.json) consolidates the existing `coderabbit`
 listing into `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config` and `coderabbit-secure`,
 with four matching thin delegates; the review delegate is report-only. Autofix addresses existing findings;
 review includes requested fixes in a review-and-fix cycle;
@@ -55,6 +55,35 @@ Shared skills do not assume that every host package has MCP. The checked-in
 Claude manifest declares its remote server; the standalone Codex manifest only
 references shared skills. The separately prepared OpenAI MCP candidate is a
 distinct package, not evidence of MCP in the standalone Codex distribution.
+
+### Sandbox recovery verification
+
+Checked the [recovery guide](../skills/coderabbit-review/references/antigravity-sandbox.md)
+against the published CLI documentation and local CLI on 2026-12-23.
+When updating the guide, compare the installed flags with Google's
+[command-line flags](https://antigravity.google/docs/cli/reference/#command-line-flags).
+The [Markdown reference](https://antigravity.google/docs/cli/reference.md)
+keeps long flag names on one line.
+
+```console
+$ agy --version
+1.6.3
+$ agy --help 2>&1 | awk '$1 ~ /^--(prompt-interactive|sandbox|settings)$/ {print $1}'
+--prompt-interactive
+--sandbox
+--settings
+```
+
+| Source | Verified contract |
+| --- | --- |
+| [CLI flags](https://antigravity.google/docs/cli/reference/#command-line-flags) | `--prompt-interactive` starts an interactive prompt, `--sandbox` requests terminal isolation on supported systems and `--settings` accepts session-only JSON. |
+| [Configuration keys](https://antigravity.google/docs/cli/reference/#configuration-keys-settingsjson) and [execution modes](https://antigravity.google/docs/cli/modes/#setting-agentmode-in-settingsjson) | `agentMode` uses `""` for default mode or `accept-edits`, `auto` or `plan`. A new session may otherwise revert to its startup mode. |
+| [Safety and permissions](https://antigravity.google/docs/settings/?tab=cli#safety-and-permissions) | `toolPermission` accepts `strict`, `request-review`, `proceed-in-sandbox` and `always-proceed`. Carry over the confirmed active policy. A saved default can differ from a session override. |
+| [CLI permissions integration](https://antigravity.google/docs/sandbox/?tab=cli#cli-permissions-integration) | The documented `read_file(/var/log/app)` syntax mounts an absolute path read-only. The recovery rule names only the verified executable. |
+
+Check all three bundles with `python3 -m unittest discover -s .github/tests -p test_skill_bundles.py -k test_antigravity_recovery`.
+The test parses the command and compares its settings. An authenticated
+recovery run is a separate check.
 
 ## Release procedure
 
