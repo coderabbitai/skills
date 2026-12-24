@@ -87,7 +87,8 @@ def check_report(report):
     if report.get("manifest") != "plugin.json" or report.get("name") != "coderabbit":
         raise ValueError("The native loader did not select root plugin.json")
     expected = {"skills": 4, "agents": 4, "mcpServers": 1, "hooks": 0, "rules": 0, "sidecars": 0}
-    if report.get("components") != expected:
+    # agy 1.6.2 reports a theme count even for plugins without themes.
+    if report.get("components") not in (expected, {**expected, "themes": 0}):
         raise ValueError(f"Unexpected native components: {report.get('components')}")
     for finding in report.get("findings", []):
         if finding.get("severity") in {"error", "warning"}:

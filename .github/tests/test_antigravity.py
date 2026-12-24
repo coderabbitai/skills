@@ -324,6 +324,13 @@ class NativeReportTests(unittest.TestCase):
     def test_clean_report_allowed(self):
         checks.check_report(self.report)
 
+    def test_optional_themes_count_must_be_zero(self):
+        self.report["components"]["themes"] = 0
+        checks.check_report(self.report)
+        self.report["components"]["themes"] = 1
+        with self.assertRaisesRegex(ValueError, "Unexpected native components"):
+            checks.check_report(self.report)
+
     def test_new_warning_rejected(self):
         self.report["findings"].append({"severity": "warning", "file": "mcp_config.json", "message": "unknown OAuth field"})
         with self.assertRaises(ValueError):
