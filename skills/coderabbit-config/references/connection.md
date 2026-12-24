@@ -6,15 +6,24 @@ does not authorize a review or source upload.
 ## Connect remote tools
 
 Check whether the installed package or host provides a CodeRabbit MCP connection
-to `https://mcp.coderabbit.ai/`. Use the host's own sign-in flow:
+to `https://mcp.coderabbit.ai/` (US) or `https://mcp.eu.coderabbit.ai/` (EU).
+Use the host's own sign-in flow:
 
 - **Antigravity:** use the plugin's `coderabbit_coderabbit` server. Open the
   plugin's Accounts tab or Customizations > Installed > MCP Servers in the App.
   In the CLI, inspect `/mcp` or choose Sign in on the plugin in `/plugin`.
 - **Claude:** use Connect or Reconnect for the CodeRabbit server. In Claude
   Code, inspect the connection through `/mcp`.
-- **Codex and other hosts:** use the configured CodeRabbit connection when
-  present. A skills-only installation can proceed directly to local CLI setup.
+- **Codex:** reuse a matching connection, including one supplied by a plugin.
+  If the user asks to set up MCP and the server is missing, follow the
+  [hosted setup guide](https://docs.coderabbit.ai/api/mcp#connect-codex).
+  Add the requested region's server (US by default) under an unused name.
+  Use the default login without `--scopes`
+  unless the user requests specific permissions. After approval, call
+  `connection_status` to confirm the organization and region. For a status
+  check alone, report a missing connection without adding a server or
+  changing access.
+- **Other hosts:** use the configured CodeRabbit connection when present.
   Report remote tools as unconfigured if the host has no CodeRabbit connection.
 
 Let the user complete consent and select the intended organization. If the
@@ -55,6 +64,7 @@ When the user wants inline local review cards, follow
 [local presenter setup](local-review-card.md) in the host that will
 run the CLI. Chat reviews and remote tools work independently of this optional setup.
 
-If the user already requested a review, continue with the installed
+For MCP setup alone, report the connection result and stop. If the user
+already requested a review, continue with the installed
 `coderabbit-review` skill and preserve their scope. Otherwise summarize what is
 ready and suggest “Review my uncommitted changes. Review only; do not edit.”

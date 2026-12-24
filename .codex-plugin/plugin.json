@@ -1,13 +1,13 @@
 {
   "name": "coderabbit",
-  "version": "1.3.0",
-  "description": "AI-powered code review, requested review fixes, and repository configuration, powered by CodeRabbit.",
+  "version": "1.3.1",
+  "description": "Review local changes, address PR feedback, and configure CodeRabbit in Codex.",
   "author": {
     "name": "CodeRabbit AI",
     "email": "support@coderabbit.ai",
     "url": "https://coderabbit.ai"
   },
-  "homepage": "https://docs.coderabbit.ai/cli/overview",
+  "homepage": "https://docs.coderabbit.ai/cli/codex-integration",
   "repository": "https://github.com/coderabbitai/skills",
   "license": "MIT",
   "keywords": [
@@ -19,8 +19,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "CodeRabbit",
-    "shortDescription": "Run AI-powered code review for your current changes",
-    "longDescription": "Review code changes, work through unresolved GitHub PR feedback, and configure CodeRabbit repository settings with the CLI.",
+    "shortDescription": "Review local changes and address PR feedback",
+    "longDescription": "Review local changes with the CodeRabbit CLI, work through GitHub PR feedback, and configure repository settings. For hosted CodeRabbit MCP, connect the server directly in Codex. You can skip installing this plugin and the CLI.",
     "developerName": "CodeRabbit",
     "category": "Developer Tools",
     "capabilities": [
