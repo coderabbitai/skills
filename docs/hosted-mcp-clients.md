@@ -39,11 +39,12 @@ connection account:read usage:read pull_requests:read review repositories:read s
 
 When a client supports selecting OAuth scopes, request only the permissions
 needed for your workflow. The full list above includes writes and actions that
-can consume usage. A client that requests no scopes receives only `connection`,
-which permits `connection_status`. Adding a server URL does not establish
-access to review or Security tools. Check the permissions on the consent screen;
-if the host cannot request the needed scopes, that workflow is not ready in
-that host. See [CodeRabbit's MCP documentation](https://docs.coderabbit.ai/api/mcp).
+can consume usage. To allow only `connection_status`, explicitly request
+`scope=connection`. If the client omits the OAuth `scope` parameter, the server
+offers `connection` and all supported read and write scopes for approval.
+This default excludes the `review` scope for local reviews. Check the consent
+screen and approve only the permissions you need. Your Git provider's access
+rules still apply. See [CodeRabbit's MCP documentation](https://docs.coderabbit.ai/api/mcp).
 
 These recipes use each host's documented configuration format. They do not
 establish a marketplace listing, a completed OAuth session, or MCP Apps support.
@@ -141,11 +142,13 @@ and [CodeRabbit OAuth scopes](https://docs.coderabbit.ai/api/mcp#choose-scopes).
    other settings and servers. For EU, replace the US URL before saving.
 3. Choose who handles sign-in and select your organization in the browser.
    - **Codex or Claude Code** — Leave **Settings → Labs → MCP gateway** off.
-     Start a new agent session and choose **Sign in** when prompted. With
-     this URL-only snippet, both clients default to the
-     [`connection` scope](https://docs.coderabbit.ai/api/mcp#choose-scopes),
-     which only allows `connection_status`. For additional access, configure
-     the required scopes in your agent and reuse that connection.
+     Start a new agent session and choose **Sign in** when prompted. The
+     snippet sets only the server URL. Check the [permissions](#permissions)
+     on the consent screen before approving. If you only want to check
+     `connection_status`, confirm that the agent requests just
+     [`connection`](https://docs.coderabbit.ai/api/mcp#choose-scopes).
+     If the permissions differ, cancel sign-in and configure the scopes
+     in your agent before trying again.
    - **Shared sign-in** — Enable **Settings → Labs → MCP gateway** to share
      one sign-in across agents that receive the server. This also affects
      other MCP servers in the environment. In **Settings → Tools**, choose
