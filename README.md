@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.7 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.8 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -221,7 +221,13 @@ readiness does not establish the version currently served by the Marketplace.
 
 #### Codex App
 
-Codex users can install the official CodeRabbit plugin by following the
+For hosted tools, ask Codex to **“Set up CodeRabbit MCP”** or follow the
+[hosted setup guide](https://docs.coderabbit.ai/api/mcp#connect-codex).
+Choose your organization and approve access in the browser. Codex can check
+the organization and region with `connection_status`. You can skip the plugin
+and the CodeRabbit CLI for this setup.
+
+For local reviews, install the CodeRabbit CLI and plugin using the
 [Codex app integration guide](https://docs.coderabbit.ai/cli/codex-integration#codex-app).
 
 Native Codex metadata in [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
