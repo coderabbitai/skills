@@ -1,7 +1,7 @@
 # Connect CodeRabbit through MCP
 
-The Claude plugin combines CodeRabbit's remote MCP connection
-with standalone CLI local reviews. It declares no automatic hooks. Source on
+The Claude and Codex source plugins combine CodeRabbit's remote MCP connection
+with standalone CLI local reviews. They declare no automatic hooks. Source on
 `main` and directory publication are separate; see
 [distribution status](../DISTRIBUTION_CHANNELS.md).
 
@@ -18,6 +18,12 @@ Leave `--scopes` unset. The default requests read and write access across
 supported features, including Triage, pull requests and coding tasks. Review
 the permissions before connecting. Your existing role and repository access
 still apply. Some actions can use credits.
+
+Run `codex mcp list` before signing in. The source plugin supplies the US
+server. For an EU organization, check for `https://mcp.eu.coderabbit.ai/`.
+Reuse the connection for your region. If the plugin points to the wrong
+region, configure your region under the same name and check the URL again
+before approving access. Preserve any deliberate restrictions.
 
 If the server is missing, add it once. For a US organization, run:
 

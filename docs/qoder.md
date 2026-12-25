@@ -41,9 +41,9 @@ organization. Then ask:
 
 > Use coderabbit-config to check my CodeRabbit connection and local review readiness.
 
-The manifest requests the same scopes as the Claude source package: connection,
-account/usage/repository/PR reads, review, Security read/write, automation write
-and knowledge write. Granted scopes do not replace account permissions or
+The manifest requests the same permissions as the Claude source package,
+including reads, writes, local review and verification setup.
+Granted scopes do not replace account permissions or
 product access. Inspect the advertised catalog before promising an operation;
 additional scopes require separate consent for the requested workflow.
 

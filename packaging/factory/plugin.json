@@ -1,6 +1,6 @@
 {
   "name": "coderabbit",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "CodeRabbit reviews, fixes, configuration and security workflows for Factory Droid.",
   "homepage": "https://github.com/coderabbitai/skills/blob/main/docs/factory.md",
   "author": {
