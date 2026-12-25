@@ -1,8 +1,6 @@
 ---
 name: coderabbit-review
 description: Review code changes with CodeRabbit, inspect existing PR feedback or saved findings, and apply independently validated fixes when requested. Use for local code reviews, CodeRabbit PR comments, and review-and-fix workflows.
-metadata:
-  version: "0.4.0"
 ---
 
 # CodeRabbit Review
@@ -49,8 +47,8 @@ unknown. A skipped, failed or incomplete review is never a clean review.
 
 Use the source's own identifiers and severity labels; don't invent a new
 severity system. For a delegated call, return this information to the caller
-and leave user interaction and final presentation to it. Local cards follow
-[the receipt contract](references/local-review-card.md): only the caller may
-present an eligible final receipt, once. Never send raw findings or CLI output
-to a presentation tool. Keep internal IDs out of ordinary user-facing prose
+and leave user interaction and final presentation to it. Present local findings
+in chat, following the [presentation limit](references/local-review-card.md).
+Never send raw findings or CLI output to an MCP tool for presentation.
+Keep internal IDs out of ordinary user-facing prose
 unless needed for recovery or requested by the user.

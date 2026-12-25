@@ -46,10 +46,8 @@ Use `--agent` for output optimized for AI agents:
 "/absolute/path/to/coderabbit" review --agent
 ```
 
-For an ordinary review, choose the presentation automatically. When the
-[review card preflight](local-review-card.md#before-the-review)
-passes, add `--review-card` to the same scoped command. Otherwise use the
-ordinary command. Honor an explicit request for text.
+Use the ordinary command and present local findings in chat, following the
+[presentation limit](local-review-card.md).
 
 Use the same approved context as the auth check. On a pre-review authentication
 failure, follow the linked recovery procedure before asking for login. Only a
@@ -83,19 +81,13 @@ Read `--agent` as NDJSON, not a single JSON document. Preserve the returned `cri
 
 A heartbeat indicates liveness, not completion. Wait for completion and inspect its status. `complete` with `status: review_skipped` and zero findings means no review ran; it is not evidence that analyzed code is clean. Errors or interrupted output also cannot establish a clean review.
 
-Present the findings once, in the inline card when it renders or directly in
-chat otherwise. Keep review scope, warnings, skipped files and reused-result
-status visible. Keep presentation checks, receipt IDs and fallback details out
-of ordinary review updates and replies. Explain them when the user asks about
-cards or troubleshooting. Always report a failed, skipped or incomplete review.
-Never send CLI stdout, NDJSON, findings, code, paths or logs to an MCP tool for presentation or as a
-capability probe. In particular, skip any presenter whose input requires
-`output` and `exitCode`.
+Present the findings once in chat. Keep review scope, warnings, skipped files
+and reused-result status visible. Always report a failed, skipped or incomplete
+review. Never send CLI stdout, NDJSON, findings, code, paths or logs to an MCP
+tool for presentation or as a capability probe.
 
-For a card-enabled run, follow the [receipt handoff](local-review-card.md#after-completion).
-A delegate returns findings and any eligible final receipt to the local caller;
-only the caller may make the single presentation call. With no usable ID,
-show the findings in chat and send nothing to MCP.
+A delegate returns the findings and completion status to its caller, which
+owns the final chat response. Do not start another review for presentation.
 
 In chat, list the actionable findings as the task list.
 

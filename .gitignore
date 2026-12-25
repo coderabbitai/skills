@@ -1,7 +1,0 @@
-.DS_Store
-.claude/settings.local.json
-.venv/
-.venv-*/
-__pycache__/
-node_modules/
-evals/results/

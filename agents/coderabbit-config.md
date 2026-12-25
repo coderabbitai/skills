@@ -1,8 +1,6 @@
 ---
 name: coderabbit-config
 description: Checks CodeRabbit readiness and inspects, validates or changes configuration within the caller's authorized scope. Returns sign-in, consent and user decisions to the caller.
-mainAgent: false
-subagent: true
 ---
 
 # CodeRabbit configuration agent

@@ -22,7 +22,7 @@
   "supportUrl": "https://www.coderabbit.ai/contact-us/support",
   "privacyPolicyUrl": "https://www.coderabbit.ai/privacy-policy",
   "termsOfServiceUrl": "https://www.coderabbit.ai/terms-of-service",
-  "icon": "./assets/coderabbit-small.png",
+  "icon": "./.claude-plugin/icon.png",
   "mcpServers": {
     "coderabbit": {
       "type": "http",

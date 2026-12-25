@@ -1,8 +1,6 @@
 ---
 name: coderabbit-autofix
 description: Apply fixes from existing CodeRabbit PR feedback or saved review findings. Use when the user asks to autofix or address CodeRabbit findings; use coderabbit-review for a new review or a review-and-fix cycle.
-metadata:
-  version: "0.2.0"
 ---
 
 # CodeRabbit Autofix
