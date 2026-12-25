@@ -1,17 +1,28 @@
 # Connected Codex candidate
 
-The source in this directory belongs to the connected `coderabbit` 1.4.0
-listing. Both ZIPs contain the same four skills, including `coderabbit-secure`. The portable listing
-uses the original OAuth declaration and review metadata. The native Codex
-reader uses its own manifest and native `scopes` field for the same hosted
-server and five scopes. The repository root's skills-only Codex package has
-its own version and release process.
+The source in this directory belongs to the connected `coderabbit` 1.5.0
+listing. Both ZIPs contain the same four skills, including `coderabbit-secure`.
+On a host with local execution, start a local code review with the
+`coderabbit-review` skill and the separately authenticated CodeRabbit CLI.
+The repository root's Codex package has its own version and release
+process.
+
+Both profiles request `connection read write review verify:setup` for the US
+hosted MCP server, using the [documented scope groups](https://docs.coderabbit.ai/api/mcp#choose-scopes).
+Local review and verification setup are separate from the read and write
+groups. Both packages request all three areas together.
+Review the requested permissions before approving a new connection.
+Existing grants may still reflect the older limited request.
+Available tools depend on the grant, organization role, repository access and
+plan; consent to connect does not approve individual writes or credit use.
 
 Secure operations require a connection with the repository and Security
 permissions for the requested action. See the [Secure connection guide](../../docs/mcp.md#coderabbit-secure).
 
 Both profiles wire the native setup action to `coderabbit-config`. The
-portable server-level OAuth extension follows [OpenAI's packaging reference](https://developers.openai.com/plugins/build/plugins).
+portable profile keeps its review metadata and declares the OAuth endpoints
+required for dynamic client registration by [OpenAI's packaging reference](https://developers.openai.com/plugins/build/plugins).
+These endpoints come from the server's [public OAuth metadata](https://mcp.coderabbit.ai/.well-known/oauth-authorization-server).
 The base Agent Plugins MCP schema currently rejects per-server extensions.
 Use the OpenAI portal to verify its importer before publication.
 

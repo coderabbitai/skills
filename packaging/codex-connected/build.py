@@ -36,6 +36,8 @@ def main():
             openai = manifest.pop("extensions")["com.openai"]
             manifest["interface"] = openai["interface"]
             manifest["onboardingSkill"] = openai["onboardingSkill"]
+            # Current Codex reads onboarding from the extension; retain the native field too.
+            manifest["extensions"] = {"com.openai": {"onboardingSkill": openai["onboardingSkill"]}}
             manifest.update(skills="./skills/", mcpServers="./.mcp.json")
             hosted = mcp["mcpServers"]["coderabbit"]
             auth = hosted["extensions"]["com.openai"]["auth"]

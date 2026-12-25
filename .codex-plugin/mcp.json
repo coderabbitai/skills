@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "coderabbit": {
-      "url": "https://mcp.coderabbit.ai/"
+      "url": "https://mcp.coderabbit.ai/",
+      "scopes": ["connection", "read", "write", "review", "verify:setup"]
     }
   }
 }

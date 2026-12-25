@@ -8,9 +8,12 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://mcp.coderabbit.ai/authorize",
+            "tokenUrl": "https://mcp.coderabbit.ai/token",
+            "registrationUrl": "https://mcp.coderabbit.ai/register",
             "client": { "mode": "dcr" },
-            "baseScopes": ["connection", "account:read", "usage:read", "pull_requests:read", "review"],
-            "defaultScopes": []
+            "baseScopes": ["connection"],
+            "defaultScopes": ["read", "write", "review", "verify:setup"]
           }
         }
       }
