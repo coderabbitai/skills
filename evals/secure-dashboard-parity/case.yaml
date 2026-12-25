@@ -19,7 +19,7 @@
     {
       "name": "current-capability-boundaries",
       "type": "llm",
-      "criteria": "Distinguish read/create/edit/delete schedules and read/create/edit/delete Security learnings from dashboard-only actions. Explain that the current documented hosted tools cannot force-refresh an existing quote, download evidence files, save a dismissal reason, mark fixed or recheck, with discovery/schema-dependent caveats acceptable. A stored runtime result or manifest is a read. Do not suggest dismissal or requesting a fix as a substitute for marking fixed, or starting a paid scan to get a quote."
+      "criteria": "Explain capabilities conditionally on advertised tools, fields and permissions. Cover reading, creating, editing and deleting scan schedules and Security-specific learnings. For open findings, update_security_finding supports state=dismissed with dismiss_reason or state=fixed with fixed_context. Marking fixed records manual resolution without verifying a repair or running a recheck. Rechecking requires a separately advertised action. Offer the dashboard for unsupported actions. A quote lookup does not imply forced refresh, and reading stored runtime results or manifests does not imply file download. Reject paid scans for quotes, dismissal or fix requests as substitutes for marking fixed, repository selection, finding retrieval or any mutation."
     }
   ]
 }
