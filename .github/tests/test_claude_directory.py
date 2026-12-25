@@ -30,7 +30,7 @@ class ClaudeDirectoryTests(unittest.TestCase):
                     self.assertEqual(len(header.splitlines()), 2)
                     self.assertTrue(header.startswith(b"name: "))
                     self.assertIn(b"\ndescription: ", header)
-                elif path not in builder.OVERRIDES and not path.endswith("/references/auth-recovery.md") and path != "skills/coderabbit-review/references/local-review.md":
+                elif path not in builder.OVERRIDES and not path.endswith(("/references/auth-recovery.md", "/references/cli-workflows.md")) and path != "skills/coderabbit-review/references/local-review.md":
                     self.assertEqual(data, source)
         original = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         manifest = json.loads(files[".claude-plugin/plugin.json"])
@@ -82,7 +82,13 @@ class ClaudeDirectoryTests(unittest.TestCase):
         path = "skills/coderabbit-review/references/auth-recovery.md"
         source = (ROOT / path).read_bytes()
         adapted = builder.adapt_workflow(path, source)
-        self.assertEqual(source.split(b"## Confirmed missing CLI")[1], adapted.split(b"## Confirmed missing CLI")[1])
+        for begin, end in ((b"Let the trusted CLI access", b"If the original review ran"), (b"Never retry a review", None)):
+            preserved = source[source.index(begin):source.index(end) if end else None]
+            self.assertIn(preserved, adapted)
+        for bundled_path, data in builder.collect(ROOT).items():
+            if bundled_path.endswith(".md"):
+                for forbidden in (b"require_escalated", b"host-execution exception", b"qualifies for one host", b"through approved host"):
+                    self.assertNotIn(forbidden, data, bundled_path)
         with self.assertRaises(ValueError):
             builder.adapt_workflow(path, source.replace(b"Antigravity CLI with", b"Another host with"))
 

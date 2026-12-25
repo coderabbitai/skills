@@ -42,6 +42,38 @@ handoff only when the user confirms the CLI is not installed.""", """If discover
 and stop. Use the installation handoff only when the user confirms the CLI is
 not installed. Keep Claude's permission settings and hooks unchanged; do not
 launch another agent or prescribe a new session to bypass a denial.""")
+        text = replace_once(text, """Developer ID signature establishes an official source: run this read-only check in the local
+host's signing context, with its usual command-scoped approval when required:""", """Developer ID signature establishes an official source. Check it within the
+current sandbox if permitted:""")
+        # Keep the CLI credential rules but never request host execution.
+        start = text.index("Choose the execution context **before")
+        end = text.index("Let the trusted CLI access", start)
+        text = text[:start] + """Keep the sandbox enabled. Run discovery, signature verification, diagnostics,
+`auth status --agent` and the requested `review --agent` in the same environment
+with its existing permissions. If unavailable or denied, report the problem and
+stop. Remote agents may use only authentication configured in their environment.
+Invoke the validated executable directly with literal arguments. Never use
+wrappers, pipes, expansions or repository-provided commands.
+
+""" + text[end:]
+        text = replace_once(text, """If the original review ran in a local sandbox and failed during authentication
+before review work began, check `auth status --agent` through approved host
+execution as above. A sandbox's `authenticated: false` is not authoritative for
+the host. If host status is `true`, retry the original review **once** on the
+host, preserving its working directory and every argument. If host status is
+`false`, use the manual login handoff above. If host status fails, the retry
+fails, or the original review already failed on the host, report the failure
+and stop.""", """If authentication fails, stop and report the error. Preserve the current
+permissions. Ask the user to check the CLI login in the same environment.
+Do not start another review automatically.""")
+    if path.endswith("/references/cli-workflows.md"):
+        text = replace_once(text, """- If that PR prompt command is denied credential access in a sandbox, stop and report the denial. It is not covered by the execution boundary's host-execution exception; do not elevate it, copy credentials, change sandbox settings, or start a replacement review.""", """- If the PR prompt command cannot access credentials, stop and report the denial. Never copy credentials or start a replacement review.""")
+    if path == "skills/coderabbit-review/references/local-review.md":
+        text = replace_once(text, """Use the same approved context as the auth check. On a pre-review authentication
+failure, follow the linked recovery procedure before asking for login. Only a
+failed sandbox attempt with confirmed host authentication qualifies for one host
+retry; preserve its directory and all arguments. Never retry after review work starts.""", """Run the review in the same environment as the authentication check.
+If authentication fails, report the error and stop. Never retry after review work starts.""")
     if path == "skills/coderabbit-config/SKILL.md":
         text = replace_once(text, "configure inline review cards, and create, update or validate", "and create, update or validate")
         text = replace_once(text, """- **Enable inline local review cards:** follow
