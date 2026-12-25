@@ -12,7 +12,7 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.8 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.4.9 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -103,7 +103,7 @@ your region, sign in and verify the connection. Hosted MCP needs no local CLI.
 
 Add CodeRabbit's hosted connection to Kiro, then complete its browser sign-in:
 
-[![Add CodeRabbit to Kiro (US)](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=CodeRabbit&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.coderabbit.ai%2F%22%2C%22oauthScopes%22%3A%5B%22connection%22%2C%22account%3Aread%22%2C%22usage%3Aread%22%2C%22pull_requests%3Aread%22%2C%22review%22%2C%22repositories%3Aread%22%2C%22security%3Aread%22%2C%22security%3Awrite%22%2C%22automations%3Awrite%22%2C%22knowledge%3Awrite%22%5D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D) · [![Add CodeRabbit to Kiro (EU)](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=CodeRabbit%20EU&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.eu.coderabbit.ai%2F%22%2C%22oauthScopes%22%3A%5B%22connection%22%2C%22account%3Aread%22%2C%22usage%3Aread%22%2C%22pull_requests%3Aread%22%2C%22review%22%2C%22repositories%3Aread%22%2C%22security%3Aread%22%2C%22security%3Awrite%22%2C%22automations%3Awrite%22%2C%22knowledge%3Awrite%22%5D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+[![Add CodeRabbit to Kiro (US)](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=CodeRabbit&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.coderabbit.ai%2F%22%2C%22oauthScopes%22%3A%5B%22connection%22%2C%22read%22%2C%22write%22%2C%22review%22%2C%22verify%3Asetup%22%5D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D) · [![Add CodeRabbit to Kiro (EU)](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=CodeRabbit%20EU&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.eu.coderabbit.ai%2F%22%2C%22oauthScopes%22%3A%5B%22connection%22%2C%22read%22%2C%22write%22%2C%22review%22%2C%22verify%3Asetup%22%5D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
 
 These links request the same OAuth scopes as the canonical Claude plugin,
 including the required `connection` scope. Choose the US or EU endpoint for
@@ -224,9 +224,8 @@ readiness does not establish the version currently served by the Marketplace.
 Codex users can install the official CodeRabbit plugin by following the
 [Codex app integration guide](https://docs.coderabbit.ai/cli/codex-integration#codex-app).
 
-Native Codex metadata in [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
-loads the shared skills. To use Deep Scan findings in the source plugin,
-[connect CodeRabbit MCP in Codex](docs/mcp.md#coderabbit-secure).
+The [source plugin](.codex-plugin/plugin.json) includes the shared skills
+and hosted MCP. [Check your region](docs/mcp.md#codex) before signing in.
 Marketplace publication is a separate step.
 
 For an at-a-glance inventory of active and repo-packaged distribution paths, see
