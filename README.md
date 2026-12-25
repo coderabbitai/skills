@@ -224,10 +224,10 @@ readiness does not establish the version currently served by the Marketplace.
 Codex users can install the official CodeRabbit plugin by following the
 [Codex app integration guide](https://docs.coderabbit.ai/cli/codex-integration#codex-app).
 
-Start with the plugin for local reviews. The [Codex source package](.codex-plugin/plugin.json)
-also includes hosted MCP. Check the connected organization with `connection_status`.
-If your installed version lacks the connection, [connect MCP directly](docs/mcp.md#codex).
-Marketplace publication is separate.
+Native Codex metadata in [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
+loads the shared skills. To use Deep Scan findings in the source plugin,
+[connect CodeRabbit MCP in Codex](docs/mcp.md#coderabbit-secure).
+Marketplace publication is a separate step.
 
 For an at-a-glance inventory of active and repo-packaged distribution paths, see
 [DISTRIBUTION_CHANNELS.md](DISTRIBUTION_CHANNELS.md).

@@ -4,7 +4,11 @@
       "url": "https://mcp.coderabbit.ai/",
       "oauth": {
         "scopes": [
-          "connection"
+          "connection",
+          "read",
+          "write",
+          "review",
+          "verify:setup"
         ]
       }
     }

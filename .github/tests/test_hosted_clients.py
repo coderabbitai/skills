@@ -13,13 +13,15 @@ class HostedClientTests(unittest.TestCase):
             'mcpServers': {'coderabbit': {'url': 'https://mcp.coderabbit.ai/'}},
         })
 
-    def test_mastracode_snippet_declares_only_the_connection_scope(self):
+    def test_mastracode_requests_the_same_permissions_as_the_plugin(self):
         snippet = json.loads((ROOT / 'packaging/hosted-clients/mastracode.json').read_text())
+        plugin = json.loads((ROOT / '.claude-plugin/plugin.json').read_text())
+        scopes = plugin['mcpServers']['coderabbit']['oauth']['scopes'].split()
         self.assertEqual(snippet, {
             'mcpServers': {
                 'coderabbit': {
                     'url': 'https://mcp.coderabbit.ai/',
-                    'oauth': {'scopes': ['connection']},
+                    'oauth': {'scopes': scopes},
                 },
             },
         })
