@@ -138,6 +138,8 @@ def collect(root):
     files = {
         ".claude-plugin/plugin.json": (json.dumps(manifest, indent=2) + "\n").encode(),
         ".claude-plugin/icon.png": read_regular(root, ".claude-plugin/icon.png"),
+        # Claude requires the complete image set from the live directory release.
+        "assets/coderabbit-small.png": read_regular(root, "assets/coderabbit-small.png"),
         "LICENSE": read_regular(root, "LICENSE"),
         "README.md": read_regular(root, "packaging/claude-directory/plugin-README.md"),
     }
