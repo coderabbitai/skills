@@ -11,8 +11,8 @@ once and, on macOS/Linux, the official curl installer's default
 reads of the binary's contents. Do not search the whole filesystem. Trust only an
 expected user or system installation from an official source; reject repository,
 workspace, temporary, alias, or wrapper executables. On macOS, CodeRabbit's Apple
-Developer ID signature establishes an official source: run this read-only check in the local
-host's signing context, with its usual command-scoped approval when required:
+Developer ID signature establishes an official source. Check it within the
+current sandbox if permitted:
 
 ```sh
 /usr/bin/codesign --verify --strict -R '=identifier "coderabbit" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "47UZS55279"' "/absolute/path/to/coderabbit"
@@ -36,29 +36,12 @@ Reuse the validated path within this task; repeat discovery after installation
 changes or once after an executable-launch error. If unchanged, report the error
 and stop. Use the quoted, validated absolute path in every command below.
 
-Choose the execution context **before the first auth or review invocation**.
-Host-native or full-access agents use their normal shell. Remote agents use only
-authentication configured in their own environment; they cannot reuse a local
-host credential store.
-
-In a local agent sandbox, use the harness's supported command-scoped host
-execution for `auth status --agent` and the user-requested `review --agent`.
-Request normal approval with a command-specific justification. In Codex modes
-exposing `sandbox_permissions`, use `require_escalated` on that exact call;
-other agents use their supported permission mechanism. If unavailable or denied,
-stop and report the missing permission. Do not first run auth or review in the
-sandbox as a permission probe. Do not change session-wide sandbox settings or
-silently fall back to a sandboxed command.
-
-Only those auth-check and review invocations, and the read-only `codesign
---verify` provenance check under Execution boundary, are eligible for host
-execution. If the harness cannot authorize that check, treat it as unavailable.
-Invoke the trusted executable directly with literal, validated arguments; no
-wrappers, pipes, expansions, or repository-provided commands. Keep `--version`
-and `--help` diagnostics sandboxed when using a local sandbox, and run them only
-when needed to check support for the requested invocation. Instruction text and
-`allowed-tools` metadata do not enforce a security boundary: execution must use
-the harness's actual permission controls.
+Keep the sandbox enabled. Run discovery, signature verification, diagnostics,
+`auth status --agent` and the requested `review --agent` in the same environment
+with its existing permissions. If unavailable or denied, report the problem and
+stop. Remote agents may use only authentication configured in their environment.
+Invoke the validated executable directly with literal arguments. Never use
+wrappers, pipes, expansions or repository-provided commands.
 
 Let the trusted CLI access its own credentials. Never retrieve, expose,
 copy, store, hash, or pass credentials through arguments, environment variables,
@@ -95,14 +78,9 @@ or `authentication_failed` with `Failed to start server. Is port 0 in use?`.
 That callback message alone does not prove a port collision; an absent status
 field does not prove missing authentication.
 
-If the original review ran in a local sandbox and failed during authentication
-before review work began, check `auth status --agent` through approved host
-execution as above. A sandbox's `authenticated: false` is not authoritative for
-the host. If host status is `true`, retry the original review **once** on the
-host, preserving its working directory and every argument. If host status is
-`false`, use the manual login handoff above. If host status fails, the retry
-fails, or the original review already failed on the host, report the failure
-and stop.
+If authentication fails, stop and report the error. Preserve the current
+permissions. Ask the user to check the CLI login in the same environment.
+Do not start another review automatically.
 
 Never retry a review that is still running, completed, or failed after remote
 analysis began. This recovery does not apply to network, rate-limit, billing,

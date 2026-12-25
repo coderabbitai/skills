@@ -49,10 +49,8 @@ Use `--agent` for output optimized for AI agents:
 Use the ordinary command and present local findings in chat, following the
 [presentation limit](local-review-card.md).
 
-Use the same approved context as the auth check. On a pre-review authentication
-failure, follow the linked recovery procedure before asking for login. Only a
-failed sandbox attempt with confirmed host authentication qualifies for one host
-retry; preserve its directory and all arguments. Never retry after review work starts.
+Run the review in the same environment as the authentication check.
+If authentication fails, report the error and stop. Never retry after review work starts.
 
 If the user asks to review a specific directory, append `--dir <path>`. The directory must be inside an initialized Git working tree.
 
