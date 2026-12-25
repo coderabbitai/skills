@@ -42,12 +42,14 @@ class ClaudeDirectoryTests(unittest.TestCase):
         self.assertFalse({"hooks", "commands", "settings"} & manifest.keys())
         self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
         self.assertEqual(files[".claude-plugin/icon.png"], (ROOT / ".claude-plugin/icon.png").read_bytes())
+        self.assertEqual(files["assets/coderabbit-small.png"], (ROOT / "assets/coderabbit-small.png").read_bytes())
 
     def test_only_installable_files_are_shipped(self):
         files = builder.collect(ROOT)
         for path in files:
             self.assertTrue(
-                path in {"README.md", "LICENSE", ".claude-plugin/plugin.json", ".claude-plugin/icon.png"}
+                path in {"README.md", "LICENSE", ".claude-plugin/plugin.json", ".claude-plugin/icon.png",
+                         "assets/coderabbit-small.png"}
                 or path.startswith(("skills/", "agents/")), path,
             )
         self.assertFalse(any(Path(p).suffix in {".py", ".sh", ".yaml", ".yml"} for p in files))
