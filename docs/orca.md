@@ -68,15 +68,30 @@ permissions each workflow needs. With the required access, you can also
 request a PR review, start a security scan or run Verify on a pull request.
 These actions can consume credits. Installing the plugin starts no runs.
 
-## Review and test local changes
+## Check a pull request with Verify
 
-The plugin runs no local commands. Install and sign in to the
-[CodeRabbit CLI](https://docs.coderabbit.ai/cli) separately, then run either
-command from your checkout.
+Give your agent the pull request URL and ask it to check the latest run first.
 
-- `coderabbit review --uncommitted` reviews staged and unstaged changes to tracked files.
-- `coderabbit verify --uncommitted` tests those changes in a hosted sandbox.
-  This requires CLI 0.9.7 or later and a [configured Verify environment](https://docs.coderabbit.ai/verify/setup).
+> Check whether Verify has tested the current commit. Summarize any existing
+> results. If a new run is needed, ask for my approval before starting it.
+
+The plugin runs no local commands. To use the
+[CodeRabbit CLI](https://docs.coderabbit.ai/cli) separately, install the
+latest version and sign in. From your GitHub repository checkout, replace
+`123` with your pull request number.
+
+1. Run `coderabbit verify pr status 123` to check the latest run.
+2. If the current commit has a completed run, read it with
+   `coderabbit verify pr results 123`. If a run is in progress, let it finish.
+3. If you need a new run, use `coderabbit verify pr start 123`. This can
+   consume credits. An agent should run it only with your explicit approval.
+
+## Review local changes
+
+Local Verify runs are currently unavailable. Push your changes and open or
+update a pull request to test them. You can still run
+`coderabbit review --uncommitted` to review staged and unstaged changes to
+tracked files.
 
 See [Orca's guide to plugin MCP servers](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md#mcp-servers)
 and the [CodeRabbit Privacy Notice](https://www.coderabbit.ai/privacy-policy).
