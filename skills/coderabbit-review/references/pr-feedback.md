@@ -120,6 +120,10 @@ found,” not “The review completed” or “The code is clean.” Report comp
 only from an authoritative review status tied to the selected head revision.
 If a review is still running, say so; don't estimate a fixed completion time.
 
+If CodeRabbit already reviewed the latest commit, use the existing feedback.
+Suggest `@coderabbitai full review` only when a review error requires starting
+over. Reviewing the entire PR again takes longer and can repeat comments.
+
 ## Interpret and validate findings
 
 Use each thread's root comment as the issue source of truth. Read replies when
