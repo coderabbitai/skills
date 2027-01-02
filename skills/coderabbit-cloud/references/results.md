@@ -7,13 +7,21 @@
    and turn status separately. For a status question, report the current
    state and stop. If input is needed, surface the question to the user.
    Never infer approval or answer on their behalf.
-3. For the first turn, use the original creation receipt from
-   `get_code_task_creation` and retain `creation.initial_turn.start_seq`
-   and `queue_item_id` together. Match a requested later turn using
-   `list_code_task_turns` and its known identifiers. Use
-   `get_code_task_turn` with `task_id` and `turn_start_seq` for the
-   matching result. A missing response is inconclusive. Avoid tight
-   polling, honor retry delays and report waiting or failed work honestly.
+3. Identify the requested turn before attributing a result.
+   - For an uncertain start, use `get_code_task_creation` with the original
+     repository and request IDs as described in Handoff. A turn listing
+     cannot confirm submission. When the creation receipt is available,
+     use `creation.initial_turn.start_seq` and `queue_item_id` together
+     for the first turn.
+   - If returning with only a task ID or looking for a later turn, use
+     `list_code_task_turns` with that ID. Follow `next_before_turn_start_seq`
+     as `before_turn_start_seq` for older pages as needed. Match the task
+     and the requested turn against the available identifiers. Ask if
+     ambiguous. If retention prevents a match, explain the gap. Never
+     assume the oldest retained turn was the first or guess by recency.
+   - Read the matched turn with `get_code_task_turn` using `task_id` and
+     its `start_seq` as `turn_start_seq`. A missing response is inconclusive.
+     Honor retry delays and report waiting or failed work honestly.
 4. Retrieve only the requested result:
    - For a plan, use the confirmed version with `get_code_task_plan`
      (`task_id`, `version`). Check `plan_version` on the task first.
