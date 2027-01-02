@@ -120,6 +120,12 @@ found,” not “The review completed” or “The code is clean.” Report comp
 only from an authoritative review status tied to the selected head revision.
 If a review is still running, say so; don't estimate a fixed completion time.
 
+If CodeRabbit already reviewed the latest commit, use the existing feedback.
+For new commits, let automatic review run when enabled. Suggest a full review
+only to recover from a failed or incomplete review that an incremental pass
+cannot finish. Rechecking the entire PR takes longer and can repeat comments.
+Never post a review command unless the user explicitly requests it for that PR.
+
 ## Interpret and validate findings
 
 Use each thread's root comment as the issue source of truth. Read replies when
