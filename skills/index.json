@@ -14,7 +14,7 @@
     },
     {
       "name": "coderabbit-cloud",
-      "version": "sha256-ee7e223b4716bea9e61720d0a7352ce075231fcf6ca848e1057ab1434d8f620e",
+      "version": "sha256-93f5451abf714ab1d76282ac62a79937c253c9b2c259f00101375c87427e5cf8",
       "files": [
         "SKILL.md",
         "references/handoff.md",
