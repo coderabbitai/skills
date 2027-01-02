@@ -121,11 +121,8 @@ only from an authoritative review status tied to the selected head revision.
 If a review is still running, say so; don't estimate a fixed completion time.
 
 If CodeRabbit already reviewed the latest commit, use the existing feedback.
-For new commits, let automatic review run when enabled. Suggest a full review
-only when an error prevented a review from completing and an incremental
-retry cannot recover it. Rechecking the entire PR takes longer and can repeat
-comments.
-Never post a review command unless the user explicitly requests it for that PR.
+Suggest `@coderabbitai full review` only when a review error requires starting
+over. Reviewing the entire PR again takes longer and can repeat comments.
 
 ## Interpret and validate findings
 
