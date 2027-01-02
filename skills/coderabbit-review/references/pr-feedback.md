@@ -122,8 +122,9 @@ If a review is still running, say so; don't estimate a fixed completion time.
 
 If CodeRabbit already reviewed the latest commit, use the existing feedback.
 For new commits, let automatic review run when enabled. Suggest a full review
-only to recover from a failed or incomplete review that an incremental pass
-cannot finish. Rechecking the entire PR takes longer and can repeat comments.
+only when an error prevented a review from completing and an incremental
+retry cannot recover it. Rechecking the entire PR takes longer and can repeat
+comments.
 Never post a review command unless the user explicitly requests it for that PR.
 
 ## Interpret and validate findings
