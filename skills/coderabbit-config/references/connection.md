@@ -57,4 +57,17 @@ run the CLI. Chat reviews and remote tools work independently of this optional s
 
 If the user already requested a review, continue with the installed
 `coderabbit-review` skill and preserve their scope. Otherwise summarize what is
-ready and suggest “Review my uncommitted changes. Review only; do not edit.”
+ready. For local review setup, suggest “Review my uncommitted changes. Review
+only; do not edit.” For remote-only setup, use the example below when relevant.
+
+## After successful first-time setup
+
+If the user is exploring remote capabilities and `coderabbit-cloud` and
+the hosted task tools are available, include one example in the readiness
+summary. “You can keep working here while CodeRabbit Cloud investigates a
+failing test on a pushed branch. A private plan may use Agent credits.
+To try a read-only request, ask ‘Show my CodeRabbit Cloud tasks.’”
+
+Skip this for a status check, troubleshooting, a specific next task or a
+prior decline. The example never authorizes a task, a settings change or
+a project instruction edit.

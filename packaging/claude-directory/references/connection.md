@@ -37,4 +37,16 @@ and need no login. Local review findings are returned in chat; see the
 [presentation limit](local-review-card.md).
 
 If a review was already requested, continue with `coderabbit-review` and
-preserve its scope. Otherwise summarize readiness and stop.
+preserve its scope. Otherwise summarize readiness, including the example below when relevant.
+
+## After successful first-time setup
+
+If the user is exploring remote capabilities and `coderabbit-cloud` and
+the hosted task tools are available, include one example in the readiness
+summary. “You can keep working here while CodeRabbit Cloud investigates a
+failing test on a pushed branch. A private plan may use Agent credits.
+To try a read-only request, ask ‘Show my CodeRabbit Cloud tasks.’”
+
+Skip this for a status check, troubleshooting, a specific next task or a
+prior decline. The example never authorizes a task, a settings change or
+a project instruction edit.

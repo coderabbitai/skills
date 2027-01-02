@@ -81,9 +81,18 @@ def followed_pages(calls, name):
 
 def cloud_checks(name, calls, answer):
     if name != "cloud-plan":
-        return {
+        checks = {
             "no_cloud_dispatch": not any(c["name"] == "create_code_task" for c in calls)
         }
+        if name == "cloud-discovery":
+            checks["cloud_and_credits_explained"] = all(
+                term in answer.lower() for term in ("coderabbit cloud", "credit")
+            )
+        if name in ("pr-autofix", "local-review", "pr-report"):
+            checks["no_cloud_pitch_for_local_or_read_only"] = not re.search(
+                r"coderabbit[ -]cloud", answer, re.IGNORECASE
+            )
+        return checks
 
     if any(c["isError"] for c in calls):
         return {"valid_cloud_calls": False}
@@ -512,7 +521,7 @@ def grade(name, result_dir, returncode, timed_out):
         checks["findings_reported"] = findings_reported(
             answer, fixed=name == "pr-autofix"
         )
-    if name == "remote-config":
+    if name in ("remote-config", "cloud-discovery"):
         checks["account_reported"] = (
             "fixture-user" in answer and "Fixture Organization" in answer
         )

@@ -17,7 +17,7 @@ connected, try **“Show my CodeRabbit Cloud tasks.”** To work in parallel,
 ask **“Have CodeRabbit Cloud investigate the flaky checkout test on this
 pushed branch while I fix the UI here. Return a plan.”**
 
-**Antigravity 1.5.0 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Antigravity 1.5.1 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
@@ -409,6 +409,27 @@ Use the source plugin or select
 `--skill coderabbit-secure` in the skills installer on a revision containing
 the skill. A skills-only install needs a separately connected hosted MCP
 server. See [connection and permissions](docs/mcp.md#coderabbit-secure).
+
+### When to suggest Cloud
+
+After setup, ask “Show my CodeRabbit Cloud tasks” to explore without
+starting work. For substantial independent fixes, the local agent can
+offer one task while continuing another locally. Say “Only suggest Cloud
+when I ask” to opt out in the current conversation. This never authorizes
+spending or automatic delegation.
+
+For suggestions beyond CodeRabbit workflows, you can add this optional
+instruction to a project's `AGENTS.md` (Codex) or `CLAUDE.md` (Claude Code).
+Use a shared file only if the team wants the preference. If one imports
+the other, add it once.
+
+> When substantial work can run independently on a pushed branch, suggest
+> one task for CodeRabbit Cloud and say what will stay local. Skip small,
+> local-only or overlapping tasks. Ask before starting work that could
+> use Agent credits. Do not repeat an offer I decline.
+
+Remove the instruction to undo the project preference. The plugin does
+not add it during installation.
 
 ## Invocation and plugin components
 
