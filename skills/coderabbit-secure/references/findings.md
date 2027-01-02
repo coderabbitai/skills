@@ -44,8 +44,19 @@ returned ID/link. A tracker receipt alone does not prove CodeRabbit linkage.
 Without the required permissions, leave the draft; do not silently request
 broader consent or substitute a different destination.
 
-**Fixes.** For a request to explain a fix, give the recommendation. For an
-authorized AI fix, use `fix_security_finding` only when advertised. Read
+**Fixes.** For a request to explain a fix, give the recommendation.
+For a substantial remediation request involving independent work, the
+local caller may offer one private CodeRabbit Cloud investigation on
+a pushed branch while working on a separate fix locally. Only offer
+when the Cloud skill and task tools are available and the user has
+not declined or requested local work only. Explain possible Agent credit
+use. Never send secrets or raw finding payloads. Skip this for triage,
+an existing fix task or a request for the built-in Security fix. If the
+user chooses a separate investigation, follow `coderabbit-cloud` before
+starting it. Never substitute a general task for a missing or denied
+Security action.
+
+For an authorized AI fix, use `fix_security_finding` only when advertised. Read
 current fix status first and reuse an existing task or PR. Request once;
 pending/running means accepted, not completed. Follow the advertised finding
 read to its task/PR. After an uncertain response, read status before retrying.

@@ -3,7 +3,7 @@
   "name": "coderabbit",
   "displayName": "CodeRabbit",
   "description": "Review code, fix findings, configure CodeRabbit, investigate security issues and delegate tasks to CodeRabbit Cloud through MCP.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Check my CodeRabbit connection and selected organization.",

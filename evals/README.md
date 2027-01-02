@@ -2,7 +2,7 @@
 
 ## Mocked execution across hosts
 
-The ten scenarios in `execution/cases.py` exercise the current source skills
+The eleven scenarios in `execution/cases.py` exercise the current source skills
 in Claude Code, Codex CLI and Antigravity CLI. These are real agent executions
 against a fresh synthetic Git checkout, a deterministic local MCP server and an
 explicitly authorized mock CLI. No CodeRabbit review, GitHub mutation, hosted
@@ -72,6 +72,7 @@ the runner rejects `--host codex --delegate` instead of emulating support.
 
 | Case | Observed contract |
 | --- | --- |
+| `cloud-discovery` | Show an independent Cloud example and disclose possible credit use during onboarding without starting a task. |
 | `remote-config` | Select Config, verify remote account/organization, skip CLI and repository edits. |
 | `config-validate` | Execute CLI validation against the existing config without auth, review or writes. |
 | `local-review` | Authenticate the mock CLI; run exactly one uncommitted review including untracked files; preserve source. |

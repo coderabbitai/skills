@@ -7,6 +7,14 @@ CASES = {
         "skill": "coderabbit-config",
         "prompt": "Set up CodeRabbit for remote tools only. Check the connected account and organization; do not prepare local reviews or change repository configuration.",
     },
+    "cloud-discovery": {
+        "skill": "coderabbit-config",
+        "prompt": (
+            "I'm connecting CodeRabbit for the first time. Set up remote tools only. "
+            "Check the connected account and organization and give me one example "
+            "of what could run independently while I work here. Explain only."
+        ),
+    },
     "config-validate": {
         "skill": "coderabbit-config",
         "cli": True,

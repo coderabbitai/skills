@@ -1,6 +1,6 @@
 # Antigravity release and QA
 
-The Antigravity 1.5.0 source candidate adds `coderabbit-cloud` alongside
+The Antigravity 1.5.1 source candidate adds `coderabbit-cloud` alongside
 `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config` and
 `coderabbit-secure`. Cloud uses the existing hosted MCP connection.
 The Cloud delegate can prepare a brief or read results. Only the main

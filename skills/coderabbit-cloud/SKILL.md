@@ -13,6 +13,10 @@ Never delegate recursively from a cloud worker.
 
 ## Choose the action
 
+- **Setup and connection checks.** When the user asks to set up remote
+  tools or check their connected account, use `coderabbit-config` first,
+  even when they also want an example of independent work. If the skill
+  is absent, point to the MCP setup guide. Setup alone never starts a task.
 - **Explain or propose.** For “could this run in the background?” describe
   one independent outcome, what stays local and what would be sent. Answer
   capability questions without launching work. A plan generated in Cloud
@@ -26,6 +30,23 @@ Never delegate recursively from a cloud worker.
 - **Check or collect.** Follow [Results](references/results.md) for the
   original task. A status, results or recovery request is read-only.
   Never create a replacement task to get a result.
+
+## Suggestion preferences
+
+Respect “only when I ask” and local-only instructions. If the user asks
+how to get proactive suggestions, offer this optional project instruction:
+
+> When substantial work can run independently on a pushed branch, suggest
+> one task for CodeRabbit Cloud and say what will stay local. Skip small,
+> local-only or overlapping tasks. Ask before starting work that could
+> use Agent credits. Do not repeat an offer I decline.
+
+Use the preference in this conversation. Saving it requires a separate
+request identifying the destination. For Codex, use the applicable
+`AGENTS.md`. For Claude Code, use the applicable `CLAUDE.md`. Check for
+imports and existing rules first. Show the exact change and explain who
+shares the file. Preserve unrelated instructions and never install hooks
+or infer spending permission. If the host cannot save it, show the snippet.
 
 ## Working agreement
 

@@ -2,6 +2,12 @@
 
 All notable changes to this repository are documented in this file.
 
+## Optional Cloud suggestions — source candidate
+
+- Introduce Cloud after relevant setup and offer one independent task
+  during eligible fix workflows. Keep local requests local. Include
+  an optional project instruction for broader suggestions.
+
 ## CodeRabbit Cloud — source candidate
 
 - Add `coderabbit-cloud` for private plans and proposed patches over hosted

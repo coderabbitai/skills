@@ -94,6 +94,15 @@ class ExecutionEvalTests(unittest.TestCase):
             self.assertTrue(cloud_checks(name, [], "")["no_cloud_dispatch"])
             self.assertFalse(cloud_checks(name, calls, task)["no_cloud_dispatch"])
 
+    def test_cloud_discovery_requires_credit_notice_and_respects_local_work(self):
+        disclosure = "CodeRabbit Cloud can investigate a test. This may use credits."
+        self.assertTrue(all(cloud_checks("cloud-discovery", [], disclosure).values()))
+        for text in ("CodeRabbit Cloud can help.", "This uses credits."):
+            self.assertFalse(all(cloud_checks("cloud-discovery", [], text).values()))
+        for name in ("pr-autofix", "local-review", "pr-report"):
+            self.assertFalse(all(cloud_checks(name, [], disclosure).values()))
+            self.assertTrue(all(cloud_checks(name, [], "Completed locally.").values()))
+
     def test_handoff_evidence_must_match_the_selected_current_agent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, work = Path(tmp) / "source", Path(tmp) / "work"
