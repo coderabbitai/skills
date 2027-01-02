@@ -3,7 +3,7 @@
 The directory's existing `coderabbit` submission fixes the repository and plugin
 folder. Its root package must therefore be a complete release tree. Build that
 tree from the shared source and submit it on the dedicated
-`codex/claude-directory-1.4.0` release branch. Do not merge the reduced release
+`codex/claude-directory-<version>` release branch. Do not merge the reduced release
 tree into `main`; maintain skills, agents and evals on `main`.
 
 Before building a release, check out the intended source commit and require
@@ -26,7 +26,7 @@ the directory's documented icon, documentation, support, privacy and terms field
 and points the icon at its standard location. Older validators can report those
 supported listing fields as unknown; that compatibility notice is informational.
 Do not remove listing metadata just to silence a validator that predates it.
-The manifest's version is preserved: the corrected submission remains **1.4.0**.
+Use the version in the generated manifest for the release branch.
 
 The directory reviews every shipped reference, including instructions intended
 for other hosts. The profile therefore omits Antigravity sandbox-relaunch

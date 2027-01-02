@@ -78,8 +78,8 @@ mode, approve their own execution, or run a second agent with permissions skippe
   project through an authorized tracker connection. Requested exports contain
   repository findings and must only be saved or sent to the selected destination.
 
-The remote server has a broader catalog than these four workflows. If separately
-authorized scopes and account permissions expose them, tools can deliver code
+The remote server has a broader catalog than these four workflows. Depending on
+the permissions you approve and your account access, tools can deliver code
 patches and publish PRs, post or delete task comments, create or delete reports,
 change repository settings, create or delete connections, and change roles or
 seat assignments. Those actions can send data, publish changes, delete saved
@@ -90,12 +90,11 @@ tool's schema for the actual operation and required permissions.
 
 ## Permissions and data
 
-The connection requests account, usage, PR and repository reads; review access;
-Security reads and writes; and automation and knowledge writes used by schedules
-and learnings. Availability still depends on the connected tool, your plan,
-repository access and granted OAuth scopes. Use Claude's normal consent flow
-to reconnect if a required scope is missing. This package does not request
-general configuration, connection-management or role-management write scopes.
+By default, the plugin requests all supported MCP permissions, including
+local review and read and write access to settings and connections.
+Clear any permissions you don't want before you approve. Your organization,
+plan and repository access still limit what you can do. To add a permission
+later, reconnect through Claude and approve it.
 
 Local reviews send the selected code changes and required repository context to
 CodeRabbit through the CLI. Remote MCP calls send the requested identifiers,
