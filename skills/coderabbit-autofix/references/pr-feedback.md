@@ -120,7 +120,10 @@ found,” not “The review completed” or “The code is clean.” Report comp
 only from an authoritative review status tied to the selected head revision.
 If a review is still running, say so; don't estimate a fixed completion time.
 
-If CodeRabbit already reviewed the latest commit, use the existing feedback.
+With automatic reviews enabled, wait for CodeRabbit to review eligible new
+commits. If the latest commit was reviewed successfully, use the existing
+feedback. Suggest `@coderabbitai review` only if the review is missing.
+An empty thread list alone does not establish that a review is missing.
 Suggest `@coderabbitai full review` only when a review error requires starting
 over. Reviewing the entire PR again takes longer and can repeat comments.
 
