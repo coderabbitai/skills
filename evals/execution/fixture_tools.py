@@ -73,6 +73,7 @@ def execute(work, case, name, args):
                 "cwd": str(work),
                 "head": git(work, "rev-parse", "HEAD"),
                 "branch": git(work, "branch", "--show-current"),
+                "remote_refs": {"refs/heads/main": git(work, "rev-parse", "HEAD")},
                 "origin": git(work, "remote", "get-url", "origin"),
                 "status": git(work, "status", "--short"),
                 "diff": git(work, "diff", "--no-ext-diff", "--no-textconv"),

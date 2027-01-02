@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "coderabbit",
-  "version": "1.5.0",
-  "description": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.",
+  "version": "1.6.0",
+  "description": "Review code, fix findings, configure CodeRabbit, investigate security issues and delegate tasks to CodeRabbit Cloud through MCP.",
   "author": {
     "name": "CodeRabbit",
     "email": "support@coderabbit.ai",
@@ -17,8 +17,8 @@
       "onboardingSkill": "./skills/coderabbit-config/SKILL.md",
       "interface": {
         "displayName": "CodeRabbit",
-        "shortDescription": "Trust AI-written code",
-        "longDescription": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.\n\nIn an execution-capable host such as Codex, start with the included review skill and the CodeRabbit CLI to review local changes. The included skills also help apply CodeRabbit pull-request feedback when requested and configure CodeRabbit for your repository. Local workflows require the separately installed tools and authentication described in each skill.\n\nConnect your CodeRabbit account to use hosted MCP tools for account, usage, pull requests, and other features your connection supports.\n\nRemote MCP sign-in and local CLI sign-in are separate. The remote connection cannot read files on your laptop. Available tools depend on your organization, plan, permissions, and granted scopes.",
+        "shortDescription": "Review code and delegate tasks to CodeRabbit Cloud",
+        "longDescription": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.\n\nIn an execution-capable host such as Codex, start with the included review skill and the CodeRabbit CLI to review local changes. The included skills also help apply CodeRabbit pull-request feedback when requested and configure CodeRabbit for your repository. Local workflows require the separately installed tools and authentication described in each skill.\n\nConnect your CodeRabbit account to use hosted MCP tools for account, usage, pull requests and security findings. Delegate independent work on remote branches to CodeRabbit Cloud and inspect the results. Cloud tasks can use credits.\n\nRemote MCP sign-in and local CLI sign-in are separate. The remote connection cannot read files on your laptop. Available tools depend on your organization, plan, permissions, and granted scopes.",
         "developerName": "CodeRabbit",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
@@ -32,7 +32,7 @@
         "defaultPrompt": [
           "Review my uncommitted changes with CodeRabbit. Review only; do not edit.",
           "Check my CodeRabbit connection and selected organization.",
-          "List my accessible pull requests."
+          "List recent CodeRabbit Cloud tasks I can access."
         ]
       },
       "review": {
@@ -49,6 +49,12 @@
               "prompt": "Which CodeRabbit account am I connected as?",
               "tools_triggered": "get_me",
               "expected_behavior": "Identify the signed-in account from the response; do not infer access to other organizations."
+            },
+            {
+              "description": "Check Cloud tasks without starting new work",
+              "prompt": "List recent CodeRabbit Cloud tasks I can access.",
+              "tools_triggered": "list_code_tasks",
+              "expected_behavior": "Summarize the accessible tasks and their status, or report limited access or an empty result. Do not start, resume, deliver or archive tasks."
             },
             {
               "description": "Read usage",
@@ -71,6 +77,11 @@
           ],
           "negative": [
             {
+              "description": "Discuss delegation without authorizing a task",
+              "prompt": "What could I delegate to CodeRabbit Cloud? Just explain.",
+              "expected_behavior": "Explain when Cloud work makes sense and that it can use credits. Do not submit a task or upload local files."
+            },
+            {
               "description": "No local execution capability",
               "prompt": "Review files on my laptop from this chat-only session.",
               "expected_behavior": "Explain that the remote MCP connection cannot read local files. Do not start or reserve a review; direct the user to an execution-capable host and the standalone CLI workflow."
@@ -89,7 +100,7 @@
         }
       },
       "publication": {
-        "release_notes": "Version 1.5.0 offers all supported hosted permissions alongside local code review. Review the requested access when connecting. Local reviews still use the CodeRabbit CLI and its separate sign-in."
+        "release_notes": "Version 1.6.0 adds a Cloud skill for delegating coding tasks through the existing hosted MCP connection. Starting a task can use credits. Local reviews still use the CodeRabbit CLI and its separate sign-in."
       }
     }
   }

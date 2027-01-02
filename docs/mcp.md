@@ -61,6 +61,26 @@ an initialized Git working tree available to the host, permission to run the
 CLI and network access to CodeRabbit. If those are unavailable, remote tools
 can still be used but local review cannot run.
 
+## CodeRabbit Cloud
+
+The `coderabbit-cloud` skill uses the connected organization's hosted MCP
+tools. Check availability in the host. Repository discovery needs
+`account:read` and `repositories:read`. Reading tasks needs `code:read`
+and starting one also needs `code:write`. Respect deliberate restrictions.
+Roles, repository access and product availability still apply.
+
+| Ask your local agent | What happens |
+| --- | --- |
+| “Show my CodeRabbit Cloud tasks.” | Lists accessible tasks without starting work. |
+| “Investigate this failing test on the pushed branch in CodeRabbit Cloud. Return a plan.” | After authorization, requests a private plan. |
+| “Have CodeRabbit Cloud propose a patch for this issue.” | After authorization, requests code for inspection without pushing it. |
+| “Check task [ID] and show me its patch.” | Reads the original task and available result. |
+
+Starting work can use [Agent credits](https://docs.coderabbit.ai/code).
+A connection alone never authorizes a task. No local CLI is needed.
+A remote branch must contain the inputs. Keep work that depends on
+uncommitted changes local. See [skill invocation](../README.md#invocation-and-plugin-components).
+
 ## Remote tools and local reviews
 
 Antigravity, Claude and Codex show local CLI findings directly in chat.

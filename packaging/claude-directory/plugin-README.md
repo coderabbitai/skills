@@ -1,8 +1,8 @@
 # CodeRabbit for Claude
 
 CodeRabbit reviews code changes, helps fix review findings, configures your
-CodeRabbit connection and repository, and investigates Deep Scan security
-findings.
+CodeRabbit connection and repository, investigates Deep Scan security findings
+and delegates requested work to CodeRabbit Cloud.
 
 **External AI-generated results:** CodeRabbit, Inc. operates the CodeRabbit
 service. When you request a new review, security analysis or service-generated
@@ -15,7 +15,7 @@ CodeRabbit's [service terms, section 3.3](https://www.coderabbit.ai/legal/terms-
 and [subprocessor list](https://trust.coderabbit.ai/subprocessors) describe its
 AI providers and data processing.
 
-This plugin provides four skills and four matching agents:
+The five skills each have a matching agent.
 
 | Skill | Use it for |
 | --- | --- |
@@ -23,12 +23,19 @@ This plugin provides four skills and four matching agents:
 | `coderabbit-autofix` | Validating and applying fixes from existing review findings. |
 | `coderabbit-config` | Connection readiness, local review setup, and repository configuration. |
 | `coderabbit-secure` | Security triage, findings, scans, schedules and follow-up. |
+| `coderabbit-cloud` | Delegate a task on a remote branch, check progress and inspect plans or patches. |
 
 Choose the skill from Claude's `/` picker or describe the task. Claude Code
 also supports plugin-qualified names such as `/coderabbit:coderabbit-review`.
 The matching agents delegate these workflows in a separate context. The review
 agent reports findings and proposed fixes; it does not change or publish code.
-All four agents preserve the caller's target and existing user authorization.
+The Cloud agent is read-only. It can prepare a brief or inspect task results.
+All five agents preserve the caller's target and existing user authorization.
+
+To try Cloud without starting work, ask “List recent CodeRabbit Cloud tasks
+I can access.” Starting a task sends the approved brief to CodeRabbit and
+can use Agent credits for a plan or proposed patch. Starting a task gives
+no permission to publish the changes.
 
 ## Connect and review
 
@@ -78,7 +85,7 @@ mode, approve their own execution, or run a second agent with permissions skippe
   project through an authorized tracker connection. Requested exports contain
   repository findings and must only be saved or sent to the selected destination.
 
-The remote server has a broader catalog than these four workflows. If separately
+The remote server has a broader catalog than these five workflows. If separately
 authorized scopes and account permissions expose them, tools can deliver code
 patches and publish PRs, post or delete task comments, create or delete reports,
 change repository settings, create or delete connections, and change roles or
@@ -90,12 +97,10 @@ tool's schema for the actual operation and required permissions.
 
 ## Permissions and data
 
-The connection requests account, usage, PR and repository reads; review access;
-Security reads and writes; and automation and knowledge writes used by schedules
-and learnings. Availability still depends on the connected tool, your plan,
+The connection requests hosted read and write access, including coding
+tasks, as well as local review and verification setup. Availability still depends on the connected tool, your plan,
 repository access and granted OAuth scopes. Use Claude's normal consent flow
-to reconnect if a required scope is missing. This package does not request
-general configuration, connection-management or role-management write scopes.
+to reconnect if a required scope is missing and you want to grant it.
 
 Local reviews send the selected code changes and required repository context to
 CodeRabbit through the CLI. Remote MCP calls send the requested identifiers,

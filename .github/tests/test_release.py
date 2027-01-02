@@ -289,7 +289,7 @@ class ConnectedPackageTests(unittest.TestCase):
                         names = package.namelist()
                         self.assertEqual(
                             {path.split('/')[1] for path in names if path.startswith('skills/')},
-                            {'coderabbit-review', 'coderabbit-autofix', 'coderabbit-config', 'coderabbit-secure'},
+                            {'coderabbit-review', 'coderabbit-autofix', 'coderabbit-config', 'coderabbit-secure', 'coderabbit-cloud'},
                         )
                         onboarding = (manifest if profile == 'native' else
                                       manifest['extensions']['com.openai'])['onboardingSkill']

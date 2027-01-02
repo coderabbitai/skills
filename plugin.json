@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "coderabbit",
   "displayName": "CodeRabbit",
-  "description": "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.",
-  "version": "1.4.9",
+  "description": "Review code, fix findings, configure CodeRabbit, investigate security issues and delegate tasks to CodeRabbit Cloud through MCP.",
+  "version": "1.5.0",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Check my CodeRabbit connection and selected organization.",

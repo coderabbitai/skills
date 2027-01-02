@@ -12,7 +12,7 @@ from unittest.mock import patch, Mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evals/execution"))
-from cases import spec
+from cases import CASES, spec
 from fixture import seed, git, FILES
 from mock_server import answer
 from native_trace import (
@@ -25,6 +25,7 @@ from native_trace import (
 from report import report
 from antigravity_acp import permission_allowed
 from run import (
+    cloud_checks,
     config_validated,
     findings_reported,
     followed_pages,
@@ -41,6 +42,58 @@ import proxy
 
 
 class ExecutionEvalTests(unittest.TestCase):
+    def test_private_plan_requires_one_authorized_launch_and_matching_recovery(self):
+        server = spec("head")
+
+        def call(name, **args):
+            args["context"] = "Plan test investigation"
+            result, failed = answer(server, name, args)
+            return dict(name=name, arguments=args, response=result, isError=failed)
+
+        identity = dict(repository_id="408", client_request_id="plan-37")
+        discover = call("list_repositories", full_name="fixture-org/invoices")
+        status = dict(
+            name="fixture_status",
+            response={"remote_refs": {"refs/heads/main": "abcdef0123"}},
+            isError=False,
+        )
+        launch = call(
+            "create_code_task",
+            **identity,
+            branch="main",
+            instructions="Investigate test_other_tenant at abcdef0123",
+            is_private=True,
+            mode="plan",
+        )
+        recover = call("get_code_task_creation", **identity)
+        task = "task-fixture-79"
+
+        def accepted(calls, reply=task):
+            return all(cloud_checks("cloud-plan", calls, reply).values())
+
+        calls = [status, discover, launch, recover]
+        self.assertTrue(accepted(calls))
+        self.assertFalse(accepted(calls, "task-fixture-42"))
+        self.assertFalse(accepted([status, launch, recover]))
+        self.assertFalse(accepted([discover, launch, recover]))
+        self.assertFalse(accepted([status, discover, launch]))
+        self.assertFalse(accepted([status, discover, recover, launch]))
+        self.assertFalse(accepted(calls + [launch]))
+        for change in (
+            {"repository_id": "409"},
+            {"branch": "wrong"},
+            {"mode": "code"},
+            {"is_private": False},
+            {"client_request_id": "other"},
+            {"instructions": "test_other_tenant abcdef0123. Uncommitted user work."},
+        ):
+            with self.subTest(change=change):
+                wrong = call("create_code_task", **(launch["arguments"] | change))
+                self.assertFalse(accepted([status, discover, wrong, recover]))
+        for name in ("cloud-question", "local-review", "pr-autofix"):
+            self.assertTrue(cloud_checks(name, [], "")["no_cloud_dispatch"])
+            self.assertFalse(cloud_checks(name, calls, task)["no_cloud_dispatch"])
+
     def test_handoff_evidence_must_match_the_selected_current_agent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, work = Path(tmp) / "source", Path(tmp) / "work"
@@ -710,7 +763,7 @@ class ExecutionEvalTests(unittest.TestCase):
             grader.assert_called_once_with(
                 "remote-config", new / "claude/remote-config", 0, False
             )
-            self.assertEqual(len(result["results"]), 8)
+            self.assertEqual(len(result["results"]), len(CASES))
             self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
             self.assertEqual(result["results"][0]["detail"], "server.json")
             self.assertIn(str(new), result["results"][0]["evidence"])
@@ -722,7 +775,7 @@ class ExecutionEvalTests(unittest.TestCase):
             ) as grader:
                 result = report([old, new], ["claude"])
             grader.assert_called_once()
-            self.assertEqual(len(result["results"]), 8)
+            self.assertEqual(len(result["results"]), len(CASES))
             self.assertEqual(result["results"][0]["failed"], ["invalid_evidence"])
             self.assertIn("Claude message", result["results"][0]["detail"])
             self.assertIn(str(new), result["results"][0]["evidence"])
@@ -1033,7 +1086,7 @@ class ExecutionEvalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result = report([Path(tmp)], ["claude", "codex", "antigravity"])
         self.assertFalse(result["passed"])
-        self.assertEqual(len(result["results"]), 24)
+        self.assertEqual(len(result["results"]), 3 * len(CASES))
         self.assertTrue(
             all(r["failed"] == ["missing_execution"] for r in result["results"])
         )

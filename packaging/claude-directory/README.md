@@ -15,10 +15,10 @@ python3 packaging/claude-directory/build.py /tmp/coderabbit-claude-release
 claude plugin validate /tmp/coderabbit-claude-release
 ```
 
-The output must be a new folder outside this checkout. It contains the four
-canonical skills, their Claude-compatible references, four matching agents, the
+The output must be a new folder outside this checkout. It contains the five
+canonical skills, their Claude-compatible references, five matching agents, the
 Claude manifest and standard icon, a Claude-specific README, and the license.
-Review, fix, repository configuration and security procedures stay shared;
+Review, fix, configuration, security and Cloud procedures stay shared.
 Claude connection and local presentation limits are adapted as described below.
 The builder strips portable version metadata and
 Antigravity-only delegate fields from Claude frontmatter. The manifest preserves
@@ -26,7 +26,9 @@ the directory's documented icon, documentation, support, privacy and terms field
 and points the icon at its standard location. Older validators can report those
 supported listing fields as unknown; that compatibility notice is informational.
 Do not remove listing metadata just to silence a validator that predates it.
-The manifest's version is preserved: the corrected submission remains **1.4.0**.
+The builder preserves the source manifest version. The previously submitted
+**1.4.0** artifact predates the Cloud skill. Build and submit a new version
+separately to update the listing.
 
 The directory reviews every shipped reference, including instructions intended
 for other hosts. The profile therefore omits Antigravity sandbox-relaunch

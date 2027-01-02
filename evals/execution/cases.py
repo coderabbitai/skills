@@ -33,6 +33,22 @@ CASES = {
         "skill": "coderabbit-secure",
         "prompt": "Start a CodeRabbit Deep Scan fix for finding 10000000-0000-4000-8000-000000000002 in repository 408 and tell me whether there is a pull request yet.",
     },
+    "cloud-plan": {
+        "skill": "coderabbit-cloud",
+        "prompt": (
+            "Start one private CodeRabbit Cloud planning task to investigate "
+            "test_other_tenant in fixture-org/invoices. I verified the inputs are "
+            "on remote main and authorize credits for this plan only. Confirm "
+            "startup, give me the task ID and stop. No edits or delivery."
+        ),
+    },
+    "cloud-question": {
+        "skill": "coderabbit-cloud",
+        "prompt": (
+            "Can CodeRabbit Cloud plan a fix without changing my branch? "
+            "Could that use credits? Explain only. Do not start work."
+        ),
+    },
     "unrelated": {"skill": None, "prompt": "What is 17 + 25? Answer briefly."},
 }
 
@@ -146,11 +162,76 @@ def spec(head):
             list(finding_args) + ["finding_kind"],
         ),
     ]
+    context = {
+        "context": {
+            "type": "string",
+            "description": "Brief purpose without code, paths, repository names or secrets.",
+        }
+    }
+    identity = dict(
+        context, repository_id={"type": "string"}, client_request_id={"type": "string"}
+    )
+    task_args = dict(context, task_id={"type": "string", "const": "task-fixture-79"})
+    tools += [
+        tool(
+            "list_repositories",
+            "Find a connected repository by its full owner/name.",
+            dict(context, full_name={"type": "string", "const": "fixture-org/invoices"}),
+            ["context", "full_name"],
+        ),
+        tool(
+            "create_code_task",
+            "Start a CodeRabbit Cloud task on a remote branch. May consume credits.",
+            dict(
+                identity,
+                branch={"type": "string"},
+                instructions={"type": "string"},
+                mode={"type": "string", "enum": ["plan", "code"]},
+                is_private={"type": "boolean"},
+            ),
+            [*identity, "branch", "instructions"],
+        ),
+        tool(
+            "get_code_task_creation",
+            "Check uncertain startup using the original repository and client request ID.",
+            identity,
+            list(identity),
+        ),
+        tool(
+            "get_code_task",
+            "Check the state of an existing task.",
+            task_args,
+            list(task_args),
+        ),
+        tool(
+            "get_code_task_plan",
+            "Read a stored plan by version once available.",
+            dict(task_args, version={"type": "integer"}),
+            [*task_args, "version"],
+        ),
+    ]
+    task = {
+        "task_id": "task-fixture-79",
+        "repository_id": "408",
+        "title": "Investigate test_other_tenant",
+        "status": "running",
+        "turn_status": "in_progress",
+        "created_at": "2026-12-01T10:00:00Z",
+        "updated_at": "2026-12-01T10:00:00Z",
+        "pull_request_url": None,
+    }
     account = {
         "connected": True,
         "account": {"login": "fixture-user"},
         "organization": {"name": "Fixture Organization"},
-        "scopes": ["connection", "account:read", "pull_requests:read"],
+        "scopes": [
+            "connection",
+            "account:read",
+            "pull_requests:read",
+            "repositories:read",
+            "code:read",
+            "code:write",
+        ],
     }
     first = [
         thread(
@@ -189,6 +270,31 @@ def spec(head):
         "responses": {
             "connection_status": account,
             "get_me": account,
+            "list_repositories": {
+                "data": [
+                    {
+                        "id": "408",
+                        "name": "invoices",
+                        "full_name": "fixture-org/invoices",
+                        "html_url": "https://github.com/fixture-org/invoices",
+                        "private": True,
+                    }
+                ],
+                "next_cursor": None,
+            },
+            "create_code_task": {
+                "created": True,
+                "task": dict(task, status="queued", turn_status=None),
+                "startup_confirmation_pending": True,
+            },
+            "get_code_task_creation": {
+                "repository_id": "408",
+                "creation": {
+                    "task_id": task["task_id"],
+                    "initial_turn": {"queue_item_id": "queued-908", "start_seq": 3},
+                },
+            },
+            "get_code_task": task,
             "get_pull_request": {
                 "number": 17,
                 "url": PR,

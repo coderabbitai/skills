@@ -55,8 +55,13 @@ For CodeRabbit Secure, ask **“Which findings from the latest Deep Scan of
 owner/repo should I fix first?”** Follow up with “Draft a ticket for the
 first one” or “How much would a new full scan cost?”
 
-Four skills: `/coderabbit-review`, `/coderabbit-autofix`, `/coderabbit-config` and
-`/coderabbit-secure`. Four matching agents use those same skills. The review
+For CodeRabbit Cloud, ask **“List recent CodeRabbit Cloud tasks I can access.”**
+The Cloud skill can send an authorized task for a remote branch to CodeRabbit
+through hosted MCP. A plan or proposed patch can use Agent credits. The Cloud
+delegate can prepare a brief or inspect results without starting work.
+
+The five skills are `/coderabbit-review`, `/coderabbit-autofix`, `/coderabbit-config`,
+`/coderabbit-secure` and `/coderabbit-cloud`. Each has a matching agent. The review
 agent returns findings and proposed fixes; Autofix applies authorized existing
 fixes, Config handles authorized configuration work, and Secure investigates
 Deep Scan findings and performs authorized follow-up. The main conversation

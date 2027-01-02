@@ -1,6 +1,6 @@
 # CodeRabbit plugin for Qoder
 
-The native `.qoder-plugin/plugin.json` manifest loads the four canonical skills
+The native `.qoder-plugin/plugin.json` manifest loads the five canonical skills
 and matching agents from this repository, plus the hosted CodeRabbit MCP
 connection. There are no Qoder-specific skill copies or automatic review hooks.
 
@@ -68,6 +68,10 @@ target project's Qoder session, ask:
 
 > Use coderabbit-review to review my uncommitted changes. Review only; do not edit.
 
+Ask `coderabbit-cloud` to list recent coding tasks through hosted MCP.
+The Cloud delegate is read-only. Starting a task on a remote branch
+requires authorization and can use Agent credits.
+
 Use `coderabbit-autofix` for existing findings and `coderabbit-secure` for Deep
 Scan triage. Name the repository for remote reads. A capability question does
 not authorize scans, finding changes, tickets or paid work.
@@ -84,7 +88,7 @@ unzip -t /tmp/coderabbit-qoder.zip
 ```
 
 In Qoder Desktop, open **Extensions → Add Plugins → Import plugin** and choose
-the ZIP. Verify the version, four skills and one connector, then authorize the
+the ZIP. Verify the version, five skills and one connector, then authorize the
 connector if needed. Source and ZIP installs use the same canonical content.
 No CLI executable or credentials are bundled. Only committed, explicitly
 selected files enter the archive; keep its size within Qoder's 20 MB limit.
