@@ -1,10 +1,11 @@
 # Antigravity release and QA
 
-The Antigravity 1.4.0 source candidate consolidates the existing `coderabbit`
-listing into `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config` and `coderabbit-secure`,
-with four matching thin delegates; the review delegate is report-only. Autofix addresses existing findings;
-review includes requested fixes in a review-and-fix cycle;
-configuration includes onboarding. These are independently published channels;
+The Antigravity 1.5.0 source candidate adds `coderabbit-cloud` alongside
+`coderabbit-review`, `coderabbit-autofix`, `coderabbit-config` and
+`coderabbit-secure`. Cloud uses the existing hosted MCP connection.
+The Cloud delegate can prepare a brief or read results. Only the main
+conversation can start an authorized task, which can use Agent credits.
+These are independently published channels;
 source versions do not establish live marketplace parity. The dated 1.3.0
 observations below describe the earlier package, not validation of this candidate.
 
@@ -30,7 +31,7 @@ not identical host behavior or permissions.
 - Local reviews use the separately authenticated CodeRabbit CLI. There is
   no automatic review hook, bundled CLI, or MCP-to-CLI credential transfer.
 - Workflow components live only in `skills/` and `agents/`; no `commands/`
-  directory is packaged. Native validation must report four skills, four agents,
+  directory is packaged. Native validation must report five skills, five agents,
   one MCP server and no warnings. Configuration uses `coderabbit-config`;
   review uses `coderabbit-review`.
 
@@ -77,7 +78,7 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
    isolated checkout for this reason.
 3. Test installation and connection in a dedicated Antigravity test profile.
    Run `agy plugin install /absolute/path/to/skills`, then `agy plugin list --json`.
-   Verify version, all four skills, four matching agents and the single
+   Verify version, all five skills, five matching agents and the single
    `coderabbit_coderabbit` MCP server. Inspect the marketplace overview too.
 4. Merge the reviewed change into `coderabbitai/skills` **main**. Google
    confirmed on 2026-11-17 that its weekly crawler reads that branch and
@@ -94,7 +95,8 @@ distinct package, not evidence of MCP in the standalone Codex distribution.
 
 | Check | Expected result |
 | --- | --- |
-| Fresh install | Correct branding, three starter prompts, Google overview, four skills and four matching agents; exactly one hosted MCP server. |
+| Cloud | Ask which tasks you can access. Check the result against your account or a clear access limitation. No tasks should start. |
+| Fresh install | Correct branding, three starter prompts, Google overview, five skills and five matching agents; exactly one hosted MCP server. |
 | OAuth | Native consent succeeds; cancellation stays disconnected; reconnect works. No secrets or codes are pasted into chat. |
 | Account and organization | `connection_status` or `get_me` reports the selected organization. A browser success page is insufficient. |
 | Scope parity | Inspect actual consent and granted capabilities. The Claude source manifest requests repository and Security access, plus automation and knowledge writes for schedule and learning changes. Google relies on discovery. Check a scoped findings read after sign-in. |

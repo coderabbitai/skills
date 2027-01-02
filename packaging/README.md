@@ -14,7 +14,7 @@ assemblers discussed below remain historical.
 > They remain in git history at `f0629e0`. Commands below that call them no
 > longer run from `main`.
 
-The current root Claude package is version 1.4.0 and uses the four canonical
+The current root Claude package is version 1.6.0 and uses the five canonical
 skills documented in [the main README](../README.md). Configuration and
 onboarding use `/coderabbit:coderabbit-config`; the historical setup skill and
 pinned-runtime review route below are not active root-plugin entry points.

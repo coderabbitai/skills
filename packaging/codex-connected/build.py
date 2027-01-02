@@ -18,7 +18,7 @@ def main():
     subprocess.run([sys.executable, str(root / '.github/release.py'), 'check'], check=True)
     manifest = json.loads((source / "plugin.json").read_text())
     mcp = json.loads((source / "mcp.json").read_text())
-    skills = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure")
+    skills = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure", "coderabbit-cloud")
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *(f"skills/{name}/" for name in skills)],
         cwd=root,

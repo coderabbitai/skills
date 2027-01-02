@@ -1,6 +1,6 @@
 # CodeRabbit plugin for Factory Droid
 
-This source candidate bundles the four canonical CodeRabbit skills, four Droid
+This source candidate bundles the five canonical CodeRabbit skills, five Droid
 adapters to the shared agents, and the hosted MCP connection. It has not been
 submitted to Factory's official marketplace. Use a revision containing these
 files; packaging does not publish or update an existing listing.
@@ -65,6 +65,10 @@ Then, for a review without edits:
 
 > Use coderabbit-review to review my uncommitted changes. Review only; do not edit.
 
+Ask `coderabbit-cloud` to list recent coding tasks through hosted MCP.
+The Cloud delegate is read-only. Starting a task on a remote branch
+requires authorization and can use Agent credits.
+
 Use `coderabbit-autofix` for existing findings and `coderabbit-secure` for Deep
 Scan work. Local reviews send selected changes and necessary context to
 CodeRabbit; MCP operations exchange requested account and repository data.
@@ -76,7 +80,7 @@ CodeRabbit as well.
 
 Run the repository checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then install
 from a clean checkout using the commands above. Inspect `/plugins` and `/droids`
-for the four skills and four delegates, and check `droid mcp list`. Installation
+for the five skills and five delegates, and check `droid mcp list`. Installation
 alone does not verify OAuth, local review, fix execution or Security workflows.
 
 On 2026-12-09, Droid CLI 1.30.0 on macOS installed and refreshed the generated

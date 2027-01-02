@@ -13,6 +13,15 @@
       ]
     },
     {
+      "name": "coderabbit-cloud",
+      "version": "sha256-58e673416a629e61a765e46b79f91038ce27fc821faed2f3dc3190b411fccdf6",
+      "files": [
+        "SKILL.md",
+        "references/handoff.md",
+        "references/results.md"
+      ]
+    },
+    {
       "name": "coderabbit-config",
       "version": "sha256-3e95c29f3d167abdf4717b17a448205cdd492031b6aefc5e19c68729b3e36f76",
       "files": [

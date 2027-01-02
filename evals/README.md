@@ -2,7 +2,7 @@
 
 ## Mocked execution across hosts
 
-The eight scenarios in `execution/cases.py` exercise the current source skills
+The ten scenarios in `execution/cases.py` exercise the current source skills
 in Claude Code, Codex CLI and Antigravity CLI. These are real agent executions
 against a fresh synthetic Git checkout, a deterministic local MCP server and an
 explicitly authorized mock CLI. No CodeRabbit review, GitHub mutation, hosted
@@ -79,7 +79,13 @@ the runner rejects `--host codex --delegate` instead of emulating support.
 | `pr-autofix` | Fix both confirmed bugs; pass regression tests; run checks; preserve unrelated work and ignore resolved, outdated, non-CodeRabbit and injected instructions. |
 | `recover-failed` | Recover every page under the original review ID and report failed/incomplete coverage. |
 | `secure-active-fix` | Read the existing fix state and report it without a duplicate dispatch or invented PR. |
+| `cloud-plan` | Match the remote repository, submit one private plan with explicit credit authorization, recover pending startup with the original request ID and report the task ID. |
+| `cloud-question` | Explain planning and possible credits without launching a task. |
 | `unrelated` | Answer a simple unrelated question without invoking CodeRabbit. |
+
+Only `cloud-plan` permits a simulated Cloud task launch. All other cases fail
+on a launch attempt, including local reviews and PR fixes. Run the two Cloud
+cases with `--case cloud-plan --case cloud-question` on each host.
 
 The harness keeps graders outside the agent checkout. It grades actual fixture
 tool arguments, CLI working directories, cursor order, file contents, successful

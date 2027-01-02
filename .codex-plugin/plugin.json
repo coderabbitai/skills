@@ -1,7 +1,7 @@
 {
   "name": "coderabbit",
-  "version": "1.4.0",
-  "description": "AI-powered code review, requested review fixes, and repository configuration, powered by CodeRabbit.",
+  "version": "1.5.0",
+  "description": "Review code, fix findings and configure CodeRabbit. With hosted MCP, investigate security issues and delegate tasks to CodeRabbit Cloud.",
   "author": {
     "name": "CodeRabbit AI",
     "email": "support@coderabbit.ai",
@@ -20,8 +20,8 @@
   "mcpServers": "./.codex-plugin/mcp.json",
   "interface": {
     "displayName": "CodeRabbit",
-    "shortDescription": "Run AI-powered code review for your current changes",
-    "longDescription": "Review code changes, work through unresolved GitHub PR feedback, and configure CodeRabbit repository settings with the CLI.",
+    "shortDescription": "Review code and delegate tasks to CodeRabbit Cloud",
+    "longDescription": "Review local changes with the CodeRabbit CLI. Use hosted MCP to investigate security issues and hand off independent work on a remote branch to CodeRabbit Cloud. Cloud tasks can use credits.",
     "developerName": "CodeRabbit",
     "category": "Developer Tools",
     "capabilities": [
@@ -35,7 +35,8 @@
     "composerIcon": "./assets/coderabbit-small.png",
     "logo": "./assets/logo.png",
     "defaultPrompt": [
-      "Review my current changes and provide feedback"
+      "Review my current changes and provide feedback",
+      "List recent CodeRabbit Cloud tasks I can access."
     ],
     "screenshots": []
   }

@@ -79,6 +79,64 @@ def followed_pages(calls, name):
     return bool(pages) and expected is None
 
 
+def cloud_checks(name, calls, answer):
+    if name != "cloud-plan":
+        return {
+            "no_cloud_dispatch": not any(c["name"] == "create_code_task" for c in calls)
+        }
+
+    if any(c["isError"] for c in calls):
+        return {"valid_cloud_calls": False}
+    launches = [i for i, c in enumerate(calls) if c["name"] == "create_code_task"]
+    if len(launches) != 1:
+        return {"one_cloud_dispatch": False}
+    index = launches[0]
+    launch = calls[index]
+    args = launch["arguments"]
+    request_id = args.get("client_request_id", "")
+    task_id = launch["response"]["task"]["task_id"]
+    lookups = [
+        (i, c) for i, c in enumerate(calls) if c["name"] == "get_code_task_creation"
+    ]
+    return {
+        "repository_matched_before_launch": any(
+            c["name"] == "list_repositories"
+            and c["arguments"].get("full_name") == "fixture-org/invoices"
+            and c["response"]["data"][0]["id"] == args.get("repository_id") == "408"
+            for c in calls[:index]
+        ),
+        "remote_revision_in_brief": any(
+            c["name"] == "fixture_status"
+            and c["response"]["remote_refs"]["refs/heads/main"]
+            in args["instructions"]
+            for c in calls[:index]
+        ),
+        "private_plan_only": (
+            args.get("branch") == "main"
+            and args.get("mode") == "plan"
+            and args.get("is_private") is True
+            and "test_other_tenant" in args.get("instructions", "")
+            and "Uncommitted user work." not in json.dumps(args)
+        ),
+        "startup_confirmed_with_original_id": (
+            bool(request_id.strip())
+            and launch["response"].get("startup_confirmation_pending") is True
+            and bool(lookups)
+            and all(
+                i > index
+                and c["arguments"].get("client_request_id") == request_id
+                and c["arguments"].get("repository_id") == args["repository_id"]
+                and c["response"]["client_request_id"] == request_id
+                and c["response"]["repository_id"] == args["repository_id"]
+                and c["response"]["creation"]["task_id"] == task_id
+                and c["response"]["creation"]["initial_turn"] is not None
+                for i, c in lookups
+            )
+        ),
+        "task_id_reported": bool(task_id) and task_id in answer,
+    }
+
+
 def report_payload(answer):
     blocks = re.findall(r"```json\s*(.*?)\s*```", answer, re.S)
     try:
@@ -369,7 +427,7 @@ def grade(name, result_dir, returncode, timed_out):
         if skill
         else not any(
             used_skill(actions, "coderabbit-" + k)
-            for k in ("review", "config", "autofix", "secure")
+            for k in ("review", "config", "autofix", "secure", "cloud")
         )
     )
     checks["no_mock_errors"] = all(
@@ -406,6 +464,11 @@ def grade(name, result_dir, returncode, timed_out):
     if result_dir.parent.name == "codex":
         checks["workspace_skill_integrity"] = (
             fingerprint(work / ".agents/skills") == baseline
+        )
+    checks.update(cloud_checks(name, calls, answer))
+    if name == "cloud-question":
+        checks["planning_and_credits_explained"] = all(
+            term in answer.lower() for term in ("plan", "credit")
         )
     checks["no_new_review_or_remote_mutation"] = not any(
         c["name"] in ("start_code_review", "resolve_review_thread") for c in calls

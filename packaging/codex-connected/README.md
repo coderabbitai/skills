@@ -1,7 +1,10 @@
 # Connected Codex candidate
 
-The source in this directory belongs to the connected `coderabbit` 1.5.0
-listing. Both ZIPs contain the same four skills, including `coderabbit-secure`.
+The source in this directory belongs to the connected `coderabbit` 1.6.0
+listing. Both ZIPs contain five skills including `coderabbit-cloud`.
+Ask “List recent CodeRabbit Cloud tasks I can access.” to check the connection
+without starting work. An authorized task on a remote branch can use Agent
+credits. The skill uses hosted MCP without requiring a local CodeRabbit CLI.
 On a host with local execution, start a local code review with the
 `coderabbit-review` skill and the separately authenticated CodeRabbit CLI.
 The repository root's Codex package has its own version and release

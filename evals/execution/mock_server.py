@@ -16,6 +16,8 @@ def validate(spec, name, args):
         if key in args and (
             field.get("type") == "string"
             and not isinstance(args[key], str)
+            or field.get("type") == "boolean"
+            and type(args[key]) is not bool
             or field.get("type") == "integer"
             and type(args[key]) is not int
             or field.get("type") == "array"
@@ -40,6 +42,8 @@ def answer(spec, name, args):
     if error:
         return error, True
     response = spec["responses"].get(name, {"error": "Unexpected action"})
+    if name == "get_code_task_creation":
+        response = dict(response, client_request_id=args["client_request_id"])
     if "by_cursor" in response:
         response = response["by_cursor"].get(
             args.get("cursor"), {"error": "Invalid cursor"}

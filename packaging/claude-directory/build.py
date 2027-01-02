@@ -12,7 +12,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure")
+NAMES = ("coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure", "coderabbit-cloud")
 OMITTED = {
     f"skills/{name}/references/antigravity-sandbox.md"
     for name in ("coderabbit-review", "coderabbit-autofix", "coderabbit-config")

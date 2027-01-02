@@ -12,14 +12,19 @@ CodeRabbit detects bugs, security issues, and quality risks before you merge.
 
 ## Quickstart
 
-**Antigravity 1.4.9 candidate:** [install the local source candidate](#antigravity-cli-plugin),
+**Cloud tasks in the source package.** With [hosted MCP](docs/mcp.md#coderabbit-cloud)
+connected, try **“Show my CodeRabbit Cloud tasks.”** To work in parallel,
+ask **“Have CodeRabbit Cloud investigate the flaky checkout test on this
+pushed branch while I fix the UI here. Return a plan.”**
+
+**Antigravity 1.5.0 candidate:** [install the local source candidate](#antigravity-cli-plugin),
 then ask **“Set up CodeRabbit”** to connect remote tools and
 check local review readiness with the native `coderabbit-config` skill.
 Authenticate the hosted connection through Antigravity's CodeRabbit account
 settings, then ask **“Check my CodeRabbit connection and selected organization.”**
 See the [Antigravity setup guide](.antigravity-plugin/README.md).
 
-**Claude source package (1.5.0):** run `/coderabbit-config` for the same two
+**Claude source package (1.6.0):** run `/coderabbit-config` for the same two
 readiness checks. See the [Claude MCP setup guide](docs/mcp.md). For a published
 marketplace copy, follow its [integration guide](https://docs.coderabbit.ai/cli/claude-code-integration).
 
@@ -79,7 +84,7 @@ Installation options for the skills installer:
 
 #### OpenCode V2 skills and MCP
 
-The [OpenCode source candidate](docs/opencode.md) loads the four shared skills
+The [OpenCode source candidate](docs/opencode.md) loads the five shared skills
 directly from this repository's HTTP catalog and connects the hosted MCP through
 OpenCode's native OAuth. Choose the US or EU configuration in that guide.
 The `main` catalog URL becomes available after the source change is merged;
@@ -150,7 +155,7 @@ organizations, [connect directly to the EU server](docs/orca.md#choose-your-regi
 #### Qoder Plugin
 
 The [Qoder source package](docs/qoder.md) uses `.qoder-plugin/plugin.json`
-alongside the other host manifests. It loads the same four skills and agents
+alongside the other host manifests. It loads the same five skills and agents
 and declares the hosted CodeRabbit MCP connection. Install a local checkout
 with Qoder CLI, or import a ZIP in Qoder Desktop using that guide.
 
@@ -192,7 +197,7 @@ gemini extensions install /absolute/path/to/skills
 ```
 
 The repository-root [`gemini-extension.json`](gemini-extension.json) packages
-the four portable skills and four matching delegates in the source candidate.
+the five portable skills and five matching delegates in the source candidate.
 Gemini discovers the extension's `skills/` and `agents/` directories natively;
 there are no packaged command wrappers. Use `/skills list` to inspect the skills,
 then ask for a task or name a skill, for example “Use coderabbit-review to review
@@ -211,7 +216,7 @@ agy plugin list
 ```
 
 The source candidate includes hosted MCP with native OAuth discovery through
-[`mcp_config.json`](mcp_config.json), four shared skills and four matching agents.
+[`mcp_config.json`](mcp_config.json), five shared skills and five matching agents.
 Ask “Set up CodeRabbit” to use `coderabbit-config` and
 check connection and review readiness. Local reviews
 still require the separately installed and authenticated CodeRabbit CLI.
@@ -237,7 +242,7 @@ For an at-a-glance inventory of active and repo-packaged distribution paths, see
 | --- | --- |
 | `skills/` | Portable CodeRabbit skills for agents that support `SKILL.md`. |
 | `.claude-plugin/` | Native Claude manifest with its remote MCP connection; no review hook. |
-| `agents/` | Four thin delegates using their matching canonical skills: Review, Autofix, Config and Secure. |
+| `agents/` | Five thin delegates for Review, Autofix, Config, Secure and Cloud. |
 | `.cursor-plugin/` | Cursor marketplace metadata. |
 | `.codex-plugin/` | Codex metadata referencing the shared skills. |
 | `gemini-extension.json` | Gemini CLI extension manifest. |
@@ -369,9 +374,20 @@ installed CLI to accept them; unavailable rules remain explicit recommendations.
 The YAML workflow does not write `.coderabbit` Markdown documents. See
 [schema and hosted support](skills/coderabbit-config/references/settings-schema.md).
 
-The source package now contains four skills. Published releases and cached
+The source package now contains five skills. Published releases and cached
 marketplace copies keep their existing names until separately updated; see
 [distribution status](DISTRIBUTION_CHANNELS.md).
+
+### [CodeRabbit Cloud](skills/coderabbit-cloud/SKILL.md)
+
+Ask for a private plan or proposed patch on a branch that's available
+remotely. A task can use Agent credits. Confirm the repository, branch
+and scope before starting. Continue working locally, then ask “What did
+CodeRabbit Cloud find on task [ID]?” You decide whether to apply the result.
+
+The skill uses [hosted MCP](docs/mcp.md#coderabbit-cloud) without a local
+CodeRabbit CLI. A standalone install needs an existing connection. The
+remote agent cannot see unpushed changes or your local conversation.
 
 ### [CodeRabbit Secure](skills/coderabbit-secure/SKILL.md)
 
@@ -396,22 +412,22 @@ server. See [connection and permissions](docs/mcp.md#coderabbit-secure).
 
 ## Invocation and plugin components
 
-Use the same four skill names on every host. Setup belongs to configuration;
+Use the same five skill names on every host. Setup belongs to configuration;
 autofix has its own entry point. The plugin packages skills and agents, with no
 separate command components or `cr-` aliases. Slash and dollar invocations below
 select native skills.
 
-| Host | Review | Autofix | Configuration | Deep Scan |
-| --- | --- | --- | --- | --- |
-| Claude Code (short aliases) | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` |
-| Codex plugin | `$coderabbit:coderabbit-review` | `$coderabbit:coderabbit-autofix` | `$coderabbit:coderabbit-config` | `$coderabbit:coderabbit-secure` |
-| Codex standalone skills | `$coderabbit-review` | `$coderabbit-autofix` | `$coderabbit-config` | `$coderabbit-secure` |
-| Antigravity | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` |
-| Gemini CLI skills | Ask for `coderabbit-review` | Ask for `coderabbit-autofix` | Ask for `coderabbit-config` | Ask for `coderabbit-secure` |
+| Host | Review | Autofix | Configuration | Deep Scan | Cloud |
+| --- | --- | --- | --- | --- | --- |
+| Claude Code (short aliases) | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` | `/coderabbit-cloud` |
+| Codex plugin | `$coderabbit:coderabbit-review` | `$coderabbit:coderabbit-autofix` | `$coderabbit:coderabbit-config` | `$coderabbit:coderabbit-secure` | `$coderabbit:coderabbit-cloud` |
+| Codex standalone skills | `$coderabbit-review` | `$coderabbit-autofix` | `$coderabbit-config` | `$coderabbit-secure` | `$coderabbit-cloud` |
+| Antigravity | `/coderabbit-review` | `/coderabbit-autofix` | `/coderabbit-config` | `/coderabbit-secure` | `/coderabbit-cloud` |
+| Gemini CLI skills | Ask for `coderabbit-review` | Ask for `coderabbit-autofix` | Ask for `coderabbit-config` | Ask for `coderabbit-secure` | Ask for `coderabbit-cloud` |
 
 Claude's short aliases work when no other command uses the same name. Fully
 qualified invocations are `/coderabbit:coderabbit-review`, `/coderabbit:coderabbit-autofix`,
-`/coderabbit:coderabbit-config` and `/coderabbit:coderabbit-secure`.
+`/coderabbit:coderabbit-config`, `/coderabbit:coderabbit-secure` and `/coderabbit:coderabbit-cloud`.
 See [Claude's naming rules](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name).
 In Codex, type `$` and select the CodeRabbit skill. The native plugin loader
 adds the `coderabbit:` namespace; an individually installed skill keeps its
@@ -429,6 +445,7 @@ agent that reads the skill and returns its result to the caller:
 | `coderabbit-autofix` | Authorized fixes from existing findings and relevant checks. |
 | `coderabbit-config` | Readiness checks and authorized configuration inspection, validation or changes. |
 | `coderabbit-secure` | Deep Scan investigation, prioritization and explicitly authorized follow-up. |
+| `coderabbit-cloud` | Read-only task inspection and handoff preparation. The caller handles authorized submission. |
 
 The caller passes the target, revision or finding source, requested actions and
 authorization already given by the user. It handles missing user decisions,
@@ -436,8 +453,8 @@ browser sign-in, host consent and final presentation. Agents do not duplicate
 the skill procedures or expand the delegated scope.
 
 In Claude Code, mention a delegate as `@agent-coderabbit:coderabbit-review`
-(substitute any of the four names). Claude, Gemini CLI and Antigravity package
-the `agents/` directory. Codex packages all four shared skills; its native plugin
+(substitute any of the five names). Claude, Gemini CLI and Antigravity package
+the `agents/` directory. Codex packages all five shared skills; its native plugin
 loader has no equivalent packaged-agent registration in the qualified version.
 Do not expect these Markdown delegates in Codex's agent picker.
 
@@ -455,7 +472,7 @@ Historical MCP pilot templates under `packaging/mcp/` are not active packages.
 ## Migrating existing installs
 
 Update the installed plugin through its normal host flow. For skills copied
-individually, install the four current skills and remove only the superseded
+individually, install the five current skills and remove only the superseded
 CodeRabbit `code-review`, `autofix` and `coderabbit-setup` copies after verifying
 the replacement. Otherwise stale copies can keep appearing in the picker.
 If Secure is missing, check the installed bundle: older connected Codex packages
@@ -473,7 +490,7 @@ or task after installing the replacement.
 
 ## Data and Privacy
 
-The native Claude plugin contains four portable skills, four matching delegates
+The native Claude plugin contains five portable skills, five matching delegates
 and a remote MCP connection. It declares no automatic hooks.
 
 - **Local commands**: reviews use the user's installed CodeRabbit CLI. The
@@ -482,6 +499,7 @@ and a remote MCP connection. It declares no automatic hooks.
 - **Data sent**: local reviews send selected changes and required repository
   context to CodeRabbit. MCP tools exchange requested account and repository
   data with CodeRabbit; the PR feedback workflow exchanges pull-request data with GitHub.
+  Cloud tasks send the authorized brief and remote repository and branch to CodeRabbit.
   Setup alone does not authorize an upload or start a review.
 - **Credentials**: Claude manages connector OAuth. The standalone CLI and `gh`
   manage their own logins. The plugin does not read Claude's OAuth store or

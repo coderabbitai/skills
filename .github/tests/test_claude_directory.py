@@ -17,7 +17,7 @@ SPEC.loader.exec_module(builder)
 class ClaudeDirectoryTests(unittest.TestCase):
     def test_complete_release_preserves_workflows_and_connection(self):
         files = builder.collect(ROOT)
-        names = {"coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure"}
+        names = {"coderabbit-review", "coderabbit-autofix", "coderabbit-config", "coderabbit-secure", "coderabbit-cloud"}
         self.assertEqual({Path(p).parent.name for p in files if p.endswith("/SKILL.md")}, names)
         self.assertEqual({Path(p).stem for p in files if p.startswith("agents/")}, names)
         for path, data in files.items():

@@ -2,6 +2,13 @@
 
 All notable changes to this repository are documented in this file.
 
+## CodeRabbit Cloud — source candidate
+
+- Add `coderabbit-cloud` for private plans and proposed patches over hosted
+  MCP. Check existing tasks and recover uncertain starts without submitting
+  a duplicate. The matching delegate only prepares briefs and reads results.
+- Keep local review and Autofix independent. No new hooks or OAuth scopes.
+
 ## Skill consolidation — source candidate
 
 - Standardize on `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config`

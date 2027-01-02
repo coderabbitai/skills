@@ -5,7 +5,7 @@ helping developers trust AI written code.
 
 This source candidate targets OpenCode V2. It combines an HTTP skill catalog
 served from this repository with CodeRabbit's hosted MCP connection. The catalog
-contains the four portable skills and their supporting files.
+contains the five portable skills and their supporting files.
 
 **Availability:** the examples below point to `main`. The HTTP catalog becomes
 available there after the source change is merged. No OpenCode marketplace
@@ -28,7 +28,8 @@ listed files from this repository. The skills remain maintained in the shared
 `skills/` directories. No separate OpenCode copies are maintained.
 
 The available skills are `coderabbit-review`, `coderabbit-autofix`, `coderabbit-config`,
-and `coderabbit-secure`. Explicit catalog entries have higher
+`coderabbit-secure` and `coderabbit-cloud`. Cloud requires hosted MCP access.
+Starting a task can use Agent credits. Explicit catalog entries have higher
 precedence than automatically discovered skill directories in OpenCode V2;
 avoid installing another copy with the same skill IDs unless that override is
 intentional.
